@@ -67,17 +67,17 @@ h1{font-size:40px;line-height:1.08;margin:0;font-weight:750;letter-spacing:.01em
 #list{min-height:40vh}
 .cover img,#miniCover img,#bigCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover.hasArt::after,#miniCover.hasArt::after,#bigCover.hasArt::after{display:none}
-/* Liquid Glass dynamic lyrics: dark translucent ink panel, restrained brass hairline */
+/* Liquid Glass dynamic lyrics: dark blue translucent glass, blue-white only */
 #lyrics{position:relative;width:min(100%,430px);height:clamp(168px,26dvh,212px);overflow:hidden;margin-top:16px;border-radius:28px;
-  background:linear-gradient(160deg,rgba(20,22,28,.86),rgba(7,9,13,.82) 55%,rgba(13,15,21,.85));
-  border:1px solid rgba(216,183,120,.16);
+  background:linear-gradient(160deg,rgba(16,52,92,.84),rgba(8,34,66,.82) 55%,rgba(12,44,80,.85));
+  border:1px solid rgba(168,208,240,.24);
   backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);
-  box-shadow:0 24px 54px rgba(20,32,48,.28),inset 0 1px 0 rgba(255,244,220,.14),inset 0 -1px 0 rgba(255,255,255,.04)}
+  box-shadow:0 24px 54px rgba(20,60,110,.28),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(168,208,240,.08)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  #lyrics{background:rgba(14,16,20,.90)}
+  #lyrics{background:rgba(10,40,74,.92)}
 }
 #lyrics::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
-  background:linear-gradient(115deg,rgba(255,246,226,.10),transparent 38%,transparent 72%,rgba(255,246,226,.05))}
+  background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 38%,transparent 72%,rgba(168,208,240,.07))}
 .lyricViewport{position:absolute;inset:0;overflow:hidden;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);
   mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
@@ -86,15 +86,15 @@ h1{font-size:40px;line-height:1.08;margin:0;font-weight:750;letter-spacing:.01em
 .lyricTrack{padding:86px 26px;will-change:transform;transition:opacity .45s ease,filter .45s ease}
 #lyrics.plain .lyricTrack{padding:22px 26px}
 #lyrics.switching .lyricTrack{opacity:0;filter:blur(6px)}
-#lyrics .line{padding:8px 6px;text-align:center;color:#fff7ea;font-size:17px;line-height:1.45;font-weight:560;
+#lyrics .line{padding:8px 6px;text-align:center;color:#f2f8ff;font-size:17px;line-height:1.45;font-weight:560;
   opacity:.16;filter:blur(1.6px);transform:translateY(4px) scale(.985);transform-origin:center;
   transition:opacity .6s ease,filter .6s ease,transform .6s cubic-bezier(.32,.72,.24,1)}
 #lyrics .line.d2{opacity:.34;filter:blur(1px)}
 #lyrics .line.d1{opacity:.58;filter:blur(.45px);transform:translateY(2px) scale(.995)}
-#lyrics .line.on{opacity:1;filter:blur(0);transform:scale(1.14);font-weight:730;color:#fffaf0;
-  text-shadow:0 2px 18px rgba(255,232,190,.28)}
+#lyrics .line.on{opacity:1;filter:blur(0);transform:scale(1.14);font-weight:730;color:#ffffff;
+  text-shadow:0 2px 18px rgba(140,200,255,.35)}
 #lyrics.plain .line{opacity:.78;filter:none;transform:none;font-size:15px}
-#lyrics .none{color:rgba(255,247,234,.75);font-size:15px;text-align:center;padding-top:6px;letter-spacing:.12em}
+#lyrics .none{color:rgba(220,238,255,.78);font-size:15px;text-align:center;padding-top:6px;letter-spacing:.12em}
 #miniLyric{color:var(--gold-deep);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   transition:opacity .28s ease,transform .28s ease}
 #miniLyric.fade{opacity:0;transform:translateY(3px)}
@@ -212,7 +212,15 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 #splash{position:fixed;inset:0;height:100dvh;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:radial-gradient(120% 70% at 85% -10%,rgba(147,197,253,.85),transparent 55%),radial-gradient(110% 65% at 10% 105%,rgba(34,211,238,.75),transparent 55%),linear-gradient(175deg,#1d4ed8 0%,#2563eb 34%,#0ea5e9 68%,#22d3ee 100%)}
 #splash::before{content:"";position:absolute;inset:0;background:radial-gradient(45% 32% at 50% 38%,rgba(255,255,255,.28),transparent 70%)}
 #splash .slogan{position:relative;margin-top:calc(25dvh - .6em);color:#fff;font-size:clamp(56px,16vw,84px);font-weight:900;font-style:italic;letter-spacing:.02em;text-align:center;line-height:1.15;padding:0 20px;text-shadow:0 6px 30px rgba(30,64,175,.45)}
-#splash .splashBrand{position:absolute;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;color:#fff;font-size:17px;font-weight:800;letter-spacing:.14em}
+#splash .splashBrand{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;color:#fff}
+#splash .splashBrandRow{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;letter-spacing:.14em}
+#splash .splashVersion{margin-top:9px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:300;letter-spacing:.22em;color:rgba(219,234,248,.88)}
+#splash .splashVersion i{width:5px;height:5px;border-radius:50%;background:#bfdbfe;flex:0 0 auto}
+#updatePrompt{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid rgba(168,208,240,.6);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);box-shadow:0 18px 44px rgba(74,134,196,.28);color:#2c5f8a;font-size:13px;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;max-width:calc(100vw - 32px);white-space:nowrap}
+#updatePrompt.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#updatePrompt button{border:0;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer}
+#updateApply{background:linear-gradient(145deg,#a8d0f0,#6aa9d8);color:#fff}
+#updateLater{background:transparent;color:#7d9db8}
 #splash .splashBrand img{width:52px;height:52px;border-radius:15px;box-shadow:0 8px 22px rgba(30,64,175,.4)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -223,7 +231,7 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><img src="icon.svg" alt=""><span>阿诺音乐</span></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.0.8</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon.svg" alt="阿诺音乐">
@@ -309,11 +317,16 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 </div>
 
 <input type="file" id="fileInput" accept="video/*,audio/*" multiple hidden>
+<div id="updatePrompt" role="status"><span id="updateText">新版本已准备好</span><button id="updateApply">更新</button><button id="updateLater">稍后</button></div>
 <audio id="audio" playsinline></audio>
 <script src="lame.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const audio=$('audio');
+/* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
+const APP_VERSION='V1.0.8',BUILD_ID='ano-1.0.8-20261228-0318',BUILD_TIME='2026-12-28 03:18 KST';
+window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
+const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
 
 const DEFAULT_ACCOUNT='宝宝';
@@ -990,7 +1003,32 @@ $('accountBtn').onclick=()=>{
 renderModes();
 const sessionUser=localStorage.getItem('sessionUser');
 if(sessionUser&&loadUsers()[sessionUser]){currentAccount=sessionUser;$('auth').classList.add('hide');refresh().catch(()=>setStatus('本地存储不可用'))}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* PWA update: detect, prompt gently, never interrupt playback, never touch IndexedDB */
+if('serviceWorker' in navigator){
+  let waitingWorker=null,updateApproved=false,updatePendingAfterPlay=false,lastUpdateCheck=0;
+  const prompt=$('updatePrompt'),applyBtn=$('updateApply'),laterBtn=$('updateLater'),updateText=$('updateText');
+  function showUpdate(worker){waitingWorker=worker;if(prompt)prompt.classList.add('show')}
+  function applyUpdate(){if(!waitingWorker)return;updateApproved=true;waitingWorker.postMessage({type:'SKIP_WAITING'})}
+  if(applyBtn)applyBtn.onclick=()=>{
+    if(audio&&!audio.paused&&!audio.ended){updatePendingAfterPlay=true;if(updateText)updateText.textContent='播放结束后自动更新';return}
+    applyUpdate();
+  };
+  if(laterBtn)laterBtn.onclick=()=>{if(prompt)prompt.classList.remove('show')};
+  ['pause','ended'].forEach(ev=>audio&&audio.addEventListener(ev,()=>{if(updatePendingAfterPlay){updatePendingAfterPlay=false;applyUpdate()}}));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateApproved)location.reload()});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;if(!nw)return;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed'&&navigator.serviceWorker.controller)showUpdate(nw);
+      });
+    });
+    const check=()=>{const now=Date.now();if(now-lastUpdateCheck<3600000)return;lastUpdateCheck=now;reg.update().catch(()=>{})};
+    check();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  }).catch(()=>{});
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 /* Splash Radial Edge Dissolve: 3s total, cannot skip.
    0-400ms full, 400-3000ms edges dissolve inward to center.
