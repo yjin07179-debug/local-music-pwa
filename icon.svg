@@ -1,1 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0d0b08"/><circle cx="256" cy="256" r="170" fill="none" stroke="#d8b36a" stroke-width="18"/><text x="256" y="330" font-size="210" text-anchor="middle" fill="#d8b36a" font-family="sans-serif">♪</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f2f9ff"/><stop offset=".55" stop-color="#d9ecfa"/><stop offset="1" stop-color="#b7d9f4"/>
+</linearGradient>
+<linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3f0fa"/>
+</linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="118" cy="104" r="34" fill="#ffffff" opacity=".65"/>
+<circle cx="424" cy="150" r="22" fill="#ffffff" opacity=".55"/>
+<circle cx="392" cy="404" r="40" fill="#ffffff" opacity=".45"/>
+<!-- ears -->
+<path d="M150 196 L128 92 Q126 72 146 84 L226 132 Z" fill="url(#fur)" stroke="#9cc6e8" stroke-width="10" stroke-linejoin="round"/>
+<path d="M362 196 L384 92 Q386 72 366 84 L286 132 Z" fill="url(#fur)" stroke="#9cc6e8" stroke-width="10" stroke-linejoin="round"/>
+<path d="M158 168 L146 112 L196 142 Z" fill="#f6c9d4"/>
+<path d="M354 168 L366 112 L316 142 Z" fill="#f6c9d4"/>
+<!-- head -->
+<ellipse cx="256" cy="282" rx="138" ry="122" fill="url(#fur)" stroke="#9cc6e8" stroke-width="10"/>
+<!-- headphones band -->
+<path d="M126 268 Q126 118 256 112 Q386 118 386 268" fill="none" stroke="#5b9bd5" stroke-width="34" stroke-linecap="round"/>
+<path d="M126 268 Q126 118 256 112 Q386 118 386 268" fill="none" stroke="#a8d0f0" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+<!-- ear cups -->
+<rect x="88" y="238" width="66" height="112" rx="32" fill="#5b9bd5"/>
+<rect x="358" y="238" width="66" height="112" rx="32" fill="#5b9bd5"/>
+<rect x="104" y="258" width="34" height="72" rx="17" fill="#a8d0f0"/>
+<rect x="374" y="258" width="34" height="72" rx="17" fill="#a8d0f0"/>
+<!-- happy closed eyes -->
+<path d="M182 282 Q202 262 222 282" fill="none" stroke="#2c3e50" stroke-width="11" stroke-linecap="round"/>
+<path d="M290 282 Q310 262 330 282" fill="none" stroke="#2c3e50" stroke-width="11" stroke-linecap="round"/>
+<!-- nose + mouth -->
+<path d="M244 314 Q256 306 268 314 Q256 328 244 314Z" fill="#f2a7bb"/>
+<path d="M256 322 Q256 338 238 340 M256 322 Q256 338 274 340" fill="none" stroke="#2c3e50" stroke-width="8" stroke-linecap="round"/>
+<!-- blush -->
+<ellipse cx="176" cy="322" rx="24" ry="13" fill="#f6c9d4" opacity=".85"/>
+<ellipse cx="336" cy="322" rx="24" ry="13" fill="#f6c9d4" opacity=".85"/>
+<!-- whiskers -->
+<path d="M150 312 L104 302 M152 334 L108 342 M362 312 L408 302 M360 334 L404 342" stroke="#9cc6e8" stroke-width="7" stroke-linecap="round"/>
+<!-- music notes -->
+<text x="402" y="96" font-size="72" fill="#5b9bd5" font-family="sans-serif" font-weight="bold">♪</text>
+<text x="52" y="448" font-size="56" fill="#8fc0e8" font-family="sans-serif" font-weight="bold">♫</text>
+<text x="420" y="462" font-size="48" fill="#8fc0e8" font-family="sans-serif" font-weight="bold">♪</text>
+</svg>
