@@ -184,10 +184,8 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 #authBtn{width:100%;padding:15px;border-radius:18px;color:#ffffff;font-weight:750;font-size:16px;background:linear-gradient(145deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));box-shadow:0 14px 34px rgba(106,169,216,.32)}
 #authMsg{color:var(--gold-deep);font-size:13px;min-height:18px;text-align:center;margin-top:12px}
 /* Splash 开屏 */
-#splash{position:fixed;inset:0;height:100dvh;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:radial-gradient(120% 70% at 85% -10%,rgba(147,197,253,.85),transparent 55%),radial-gradient(110% 65% at 10% 105%,rgba(34,211,238,.75),transparent 55%),linear-gradient(175deg,#1d4ed8 0%,#2563eb 34%,#0ea5e9 68%,#22d3ee 100%);transition:opacity 2s ease,filter 2s ease}
+#splash{position:fixed;inset:0;height:100dvh;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:radial-gradient(120% 70% at 85% -10%,rgba(147,197,253,.85),transparent 55%),radial-gradient(110% 65% at 10% 105%,rgba(34,211,238,.75),transparent 55%),linear-gradient(175deg,#1d4ed8 0%,#2563eb 34%,#0ea5e9 68%,#22d3ee 100%);animation:splashOverallFade 3s ease both}
 #splash::before{content:"";position:absolute;inset:-20%;background:radial-gradient(45% 32% at 50% 38%,rgba(255,255,255,.28),transparent 70%);animation:splashGlow 1.8s ease-in-out infinite alternate}
-#splash.out{opacity:0;filter:blur(14px) saturate(1.4);pointer-events:none}
-#splash.out .slogan,#splash.out .splashBrand{opacity:0;transform:translateY(-18px) scale(1.04);transition:opacity 2s ease,transform 2s ease}
 #splash .slogan{position:relative;margin-top:calc(25dvh - .6em);color:#fff;font-size:clamp(56px,16vw,84px);font-weight:900;font-style:italic;letter-spacing:.02em;text-align:center;line-height:1.15;padding:0 20px;text-shadow:0 6px 30px rgba(30,64,175,.45);animation:splashPop .7s cubic-bezier(.2,1.4,.36,1) both}
 #splash .slogan .free{display:inline-block;animation:splashSlide .7s .18s cubic-bezier(.2,1.4,.36,1) both}
 #splash .splashBrand{position:absolute;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;color:#fff;font-size:17px;font-weight:800;letter-spacing:.14em;animation:splashFade .8s .35s ease both}
@@ -195,6 +193,7 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 @keyframes splashPop{from{opacity:0;transform:scale(.72) translateY(26px)}to{opacity:1;transform:scale(1) translateY(0)}}
 @keyframes splashSlide{from{opacity:0;transform:translateX(46px) skewX(-8deg)}to{opacity:1;transform:translateX(0) skewX(0)}}
 @keyframes splashFade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splashOverallFade{from{opacity:1}to{opacity:0}}
 @keyframes splashGlow{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -899,11 +898,10 @@ const sessionUser=localStorage.getItem('sessionUser');
 if(sessionUser&&loadUsers()[sessionUser]){currentAccount=sessionUser;$('auth').classList.add('hide');refresh().catch(()=>setStatus('本地存储不可用'))}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-/* Splash: 5s total, cannot skip, gradient fade-out from 3s to 5s */
+/* Splash: 3s total, cannot skip, overall fade opacity 1 to 0 */
 (function(){
   const splash=$('splash');if(!splash)return;
-  setTimeout(()=>splash.classList.add('out'),3000);
-  setTimeout(()=>splash.remove(),5000);
+  setTimeout(()=>splash.remove(),3000);
 })();
 </script>
 </body>
