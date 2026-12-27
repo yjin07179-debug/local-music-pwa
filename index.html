@@ -96,6 +96,15 @@ input[type=text]{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px 
 input[type=text]:focus{border-color:rgba(216,189,131,.6)}
 input[type=text]::placeholder{color:#7d7565}
 #linkBtn{padding:0 20px;border-radius:18px;color:#171207;font-weight:700;background:linear-gradient(145deg,var(--gold-bright),var(--gold))}
+#accountBtn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--gold-bright);background:rgba(216,189,131,.10);border:1px solid var(--line);margin-bottom:18px;min-height:44px}
+#accountBtn .chev{color:var(--muted);font-size:12px}
+.acctRow{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:19px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);margin-bottom:10px;text-align:left}
+.acctRow.on{border-color:rgba(216,189,131,.6);background:linear-gradient(120deg,rgba(216,189,131,.16),rgba(255,255,255,.04))}
+.acctRow .an{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
+.acctRow.on .an{color:var(--gold-bright)}
+.acctRow .ac{color:var(--muted);font-size:12px}
+.acctDel{color:var(--muted);font-size:13px;padding:8px 9px;border-radius:14px}
+.sheetTitle{font-size:17px;font-weight:700;margin:0 2px 14px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
@@ -106,6 +115,7 @@ input[type=text]::placeholder{color:#7d7565}
   <div class="brand">本地音乐<small>OBSIDIAN EDITION</small></div>
   <button id="addBtn" aria-label="添加音乐">＋</button>
 </header>
+<button id="accountBtn" aria-label="切换账号"><span id="accountName"></span><span class="chev">切换 ⌄</span></button>
 <h1>我的音乐</h1>
 <div id="count">0 首</div>
 <div id="status"></div>
@@ -151,14 +161,34 @@ input[type=text]::placeholder{color:#7d7565}
   </div>
 </div>
 
+<div id="accountWrap" style="position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.52);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s">
+  <div id="accountSheet" class="glass" style="position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:12px 18px 20px;max-height:78dvh;overflow-y:auto">
+    <div class="grab"></div>
+    <div class="sheetTitle">切换账号</div>
+    <div id="accountList"></div>
+    <div class="linkRow">
+      <input type="text" id="newAccountInput" placeholder="新账号名字">
+      <button id="addAccountBtn" style="padding:0 20px;border-radius:18px;color:#171207;font-weight:700;background:linear-gradient(145deg,var(--gold-bright),var(--gold))">添加</button>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="fileInput" accept="video/*,audio/*" multiple hidden>
 <audio id="audio" playsinline></audio>
 <script src="lame.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const audio=$('audio');
-let tracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
+let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
 
+const DEFAULT_ACCOUNT='宝宝';
+let accounts=[];try{accounts=JSON.parse(localStorage.getItem('accounts')||'[]')}catch(e){}
+if(!Array.isArray(accounts)||!accounts.length)accounts=[DEFAULT_ACCOUNT];
+let currentAccount=localStorage.getItem('currentAccount')||DEFAULT_ACCOUNT;
+if(!accounts.includes(currentAccount))accounts.push(currentAccount);
+function saveAccounts(){localStorage.setItem('accounts',JSON.stringify(accounts));localStorage.setItem('currentAccount',currentAccount)}
+saveAccounts();
+function ownerOf(t){return t.owner||DEFAULT_ACCOUNT}
 function setStatus(t){$('status').textContent=t||''}
 function fmt(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function cleanName(n){return n.replace(/\.[^.]+$/,'').trim()||'未命名'}
@@ -184,7 +214,14 @@ async function dbAll(){const d=await db();return new Promise((res,rej)=>{const q
 async function dbPut(t){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks','readwrite').objectStore('tracks').put(t);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
 async function dbDel(id){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks','readwrite').objectStore('tracks').delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
 
-async function refresh(){tracks=await dbAll();render()}
+async function refresh(){
+  allTracks=await dbAll();
+  for(const t of allTracks){const o=ownerOf(t);if(!accounts.includes(o))accounts.push(o)}
+  saveAccounts();
+  tracks=allTracks.filter(t=>ownerOf(t)===currentAccount);
+  $('accountName').textContent=currentAccount;
+  render();
+}
 function render(){
   $('count').textContent=tracks.length+' 首 · 存在本机';
   const list=$('list');list.innerHTML='';
@@ -230,16 +267,16 @@ async function extractMp3(file){
 async function addFile(file){
   const name=cleanName(file.name);
   if(file.type.startsWith('audio/')){
-    await dbPut({id:Date.now()+Math.random(),name,blob:file,created:Date.now()});
+    await dbPut({id:Date.now()+Math.random(),name,blob:file,created:Date.now(),owner:currentAccount});
     return name;
   }
   setStatus('正在提取「'+name+'」的音频…');
   try{
     const {blob,duration}=await extractMp3(file);
-    await dbPut({id:Date.now()+Math.random(),name,blob,created:Date.now(),duration});
+    await dbPut({id:Date.now()+Math.random(),name,blob,created:Date.now(),duration,owner:currentAccount});
   }catch(e){
     /* Decode failed (some codecs): keep original file, player plays its audio track */
-    await dbPut({id:Date.now()+Math.random(),name,blob:file,created:Date.now()});
+    await dbPut({id:Date.now()+Math.random(),name,blob:file,created:Date.now(),owner:currentAccount});
     setStatus('此视频格式无法转码，已保存原文件播放其声音');
   }
   return name;
@@ -329,6 +366,53 @@ $('seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/100*aud
 
 function renderModes(){document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;localStorage.setItem('mode',mode);renderModes()});
+/* Accounts */
+const accountWrap=$('accountWrap');
+function openAccounts(){renderAccounts();accountWrap.style.opacity='1';accountWrap.style.visibility='visible'}
+function closeAccounts(){accountWrap.style.opacity='0';accountWrap.style.visibility='hidden'}
+$('accountBtn').onclick=openAccounts;
+accountWrap.addEventListener('click',e=>{if(e.target===accountWrap)closeAccounts()});
+function stopPlayer(){
+  audio.pause();audio.removeAttribute('src');audio.load();currentId=null;
+  $('now').textContent='未播放';$('miniName').textContent='未播放';$('miniState').textContent='点一首开始';
+  $('cur').textContent='0:00';$('dur').textContent='0:00';$('seek').value=0;setCover('本地音乐');
+}
+async function switchAccount(name){
+  if(name===currentAccount){closeAccounts();return}
+  currentAccount=name;saveAccounts();stopPlayer();closeAccounts();
+  await refresh();setStatus('已切换到「'+name+'」');
+}
+function renderAccounts(){
+  const box=$('accountList');box.innerHTML='';
+  accounts.forEach(name=>{
+    const n=allTracks.filter(t=>ownerOf(t)===name).length;
+    const row=document.createElement('div');row.className='acctRow'+(name===currentAccount?' on':'');
+    const nm=document.createElement('button');nm.className='an';nm.style.textAlign='left';
+    nm.textContent=(name===currentAccount?'✓ ':'')+name;
+    nm.onclick=()=>switchAccount(name);
+    const cnt=document.createElement('span');cnt.className='ac';cnt.textContent=n+' 首';
+    const del=document.createElement('button');del.className='acctDel';del.textContent='删除';
+    del.onclick=async()=>{
+      if(!confirm('删除账号「'+name+'」和它的 '+n+' 首音乐？'))return;
+      for(const t of allTracks.filter(t=>ownerOf(t)===name))await dbDel(t.id);
+      accounts=accounts.filter(a=>a!==name);
+      if(!accounts.length)accounts=[DEFAULT_ACCOUNT];
+      if(currentAccount===name){currentAccount=accounts[0];stopPlayer()}
+      saveAccounts();await refresh();renderAccounts();
+      setStatus('已删除账号「'+name+'」');
+    };
+    row.append(nm,cnt,del);box.appendChild(row);
+  });
+}
+$('addAccountBtn').onclick=async()=>{
+  const name=$('newAccountInput').value.trim();
+  if(!name){setStatus('先输入账号名字');return}
+  if(!accounts.includes(name))accounts.push(name);
+  $('newAccountInput').value='';
+  await switchAccount(name);
+};
+$('newAccountInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addAccountBtn').click()});
+
 renderModes();
 refresh().catch(()=>setStatus('本地存储不可用'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
