@@ -1,7 +1,7 @@
 /* 阿诺音乐 Service Worker — keep in sync with index.html version config */
-const APP_VERSION='V1.0.9';
-const BUILD_ID='ano-1.0.9-20261228-0326';
-const BUILD_TIME='2026-12-28 03:26 KST';
+const APP_VERSION='V1.1.0';
+const BUILD_ID='ano-1.1.0-20261228-0338';
+const BUILD_TIME='2026-12-28 03:38 KST';
 const CACHE='ano-music-'+BUILD_ID;
 const ASSETS=['.','index.html','manifest.webmanifest','icon.svg','lame.min.js'];
 

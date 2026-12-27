@@ -271,7 +271,7 @@ h1{font-size:34px}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.0.9</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.1.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon.svg" alt="阿诺音乐">
@@ -369,6 +369,20 @@ h1{font-size:34px}
 </div>
 
 <input type="file" id="fileInput" accept="video/*,audio/*" multiple hidden>
+<input type="file" id="backupInput" accept=".zip,application/zip" hidden>
+<div id="privacyWrap" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
+ <div class="glass" style="margin:12px;padding:20px 22px calc(20px + env(safe-area-inset-bottom));max-height:82dvh;overflow-y:auto;width:100%">
+  <h3 id="privacyTitle" style="margin:0 0 12px">隐私说明</h3>
+  <div style="font-size:14px;line-height:1.75;color:var(--text)">
+   <p>阿诺音乐是本地播放器。你的音乐文件、歌单、歌词缓存和设置保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里，不会上传到我们的服务器，我们也没有服务器接收你的音乐。</p>
+   <p>账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，不联网注册，也无法跨设备同步。忘记密码无法找回；清除浏览器数据会删除账号和音乐，请先导出备份。</p>
+   <p>为匹配封面、歌词和完整版信息，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面/曲目信息）、LRCLIB（歌词）、Internet Archive（完整版音频查找与下载）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
+   <p>抖音链接提取在你的浏览器里直接请求该链接，平台通常会拦截，失败时应用会如实提示，不会绕过平台限制。请只提取你有权保存的内容。</p>
+   <p>删除：在歌曲菜单里删除音乐会从本机移除该文件；退出登录不会删除音乐。彻底清除可删除全部歌曲，或清除浏览器站点数据。导出备份文件包含你的音乐，请妥善保管。</p>
+  </div>
+  <button id="privacyClose" class="menuBtn" style="justify-content:center;margin-top:8px">知道了</button>
+ </div>
+</div>
 <div id="updatePrompt" role="status"><span id="updateText">新版本已准备好</span><button id="updateApply">更新</button><button id="updateLater">稍后</button></div>
 <audio id="audio" playsinline></audio>
 <script src="lame.min.js"></script>
@@ -376,7 +390,7 @@ h1{font-size:34px}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.0.9',BUILD_ID='ano-1.0.9-20261228-0326',BUILD_TIME='2026-12-28 03:26 KST';
+const APP_VERSION='V1.1.0',BUILD_ID='ano-1.1.0-20261228-0338',BUILD_TIME='2026-12-28 03:38 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -414,7 +428,13 @@ setCover('阿诺音乐');
 /* IndexedDB */
 function db(){return new Promise((res,rej)=>{const r=indexedDB.open('local-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function dbAll(){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks').objectStore('tracks').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>a.created-b.created));q.onerror=()=>rej(q.error)})}
-async function dbPut(t){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks','readwrite').objectStore('tracks').put(t);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+function storageError(e){
+  if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||'')))
+    return new Error('设备存储空间不足，保存失败。原有音乐未受影响，请清理空间或先导出备份。');
+  return new Error('本地保存失败，原有音乐未受影响。'+(e&&e.message?'（'+e.message+'）':''));
+}
+async function dbPut(t){try{const d=await db();await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('写入被中止'));tx.objectStore('tracks').put(t)})}catch(e){throw storageError(e)}}
+async function dbGet(id){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks').objectStore('tracks').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function dbDel(id){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks','readwrite').objectStore('tracks').delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
 
 async function refresh(){
@@ -654,12 +674,18 @@ function blobDuration(blob){
   });
 }
 
+const AUDIO_EXT=/\.(mp3|m4a|aac|wav|ogg|opus|flac|webm)$/i;
+const VIDEO_EXT=/\.(mp4|mov|m4v|webm|mkv|avi)$/i;
 async function addFile(file,options={}){
   const name=cleanName(file.name);
-  const sourceType=options.sourceType||(file.type.startsWith('video/')?'video':'import');
+  const isAudio=file.type.startsWith('audio/')||(!file.type&&AUDIO_EXT.test(file.name));
+  const isVideo=file.type.startsWith('video/')||(!file.type&&VIDEO_EXT.test(file.name));
+  if(!isAudio&&!isVideo)throw new Error('不支持的格式：'+file.name+'，未添加。');
+  const sourceType=options.sourceType||(isVideo?'video':'import');
   const sourceMeta={sourceType,sourceUrl:options.sourceUrl||'',candidateTitle:options.candidateTitle||''};
-  if(file.type.startsWith('audio/')){
+  if(isAudio){
     const duration=await blobDuration(file);
+    if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
     const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
     if(sourceType!=='link')enrich(t);
@@ -668,13 +694,16 @@ async function addFile(file,options={}){
   setStatus('正在提取「'+name+'」的音频…');
   try{
     const {blob,duration}=await extractMp3(file);
+    if(!blob.size||!duration)throw new Error('empty');
     const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
     if(sourceType!=='link')enrich(t);
     return t;
   }catch(e){
-    /* Decode failed (some codecs): keep original file, player plays its audio track */
+    if(e&&/存储|保存失败/.test(e.message))throw e;
+    /* Extract failed: keep original only if it actually plays, never a fake track */
     const duration=await blobDuration(file);
+    if(!duration)throw new Error('「'+name+'」提取失败且原文件无法播放，未添加。');
     const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
     if(sourceType!=='link')enrich(t);
@@ -682,6 +711,7 @@ async function addFile(file,options={}){
     return t;
   }
 }
+
 
 /* Add sheet */
 const sheetWrap=$('sheetWrap');
@@ -692,12 +722,12 @@ $('importAudioBtn').onclick=()=>{const f=$('fileInput');f.accept='audio/*';close
 $('importVideoBtn').onclick=()=>{const f=$('fileInput');f.accept='video/*';closeSheet();f.click()};
 $('fileInput').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';e.target.accept='video/*,audio/*';
-  const added=[];
+  const added=[];const fails=[];
   for(const f of files){
-    try{added.push(await addFile(f))}catch(err){setStatus('添加失败：'+f.name)}
+    try{added.push(await addFile(f))}catch(err){fails.push(err.message||('添加失败：'+f.name))}
     await refresh();
   }
-  if(files.length)setStatus('已添加 '+files.length+' 首');
+  if(files.length)setStatus((added.length?'已添加 '+added.length+' 首。':'')+(fails.length?'\n'+fails.join('\n'):''));
   added.filter(t=>t&&t.sourceType==='video').forEach(t=>queueIdentify(t,{candidateTitle:t.name}));
 };
 
@@ -767,7 +797,7 @@ async function enrich(t,termOverride){
     changed=true;
   }
   if(changed){
-    await dbPut(t);
+    try{if(!(await dbGet(t.id)))return;await dbPut(t)}catch(e){setStatus(e.message);return}
     const cur=tracks.find(x=>x.id===t.id);if(cur){cur.artwork=t.artwork;cur.lyrics=t.lyrics;cur.identify=t.identify;cur.name=t.name}
     render();
     if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
@@ -1154,6 +1184,7 @@ $('miniNext').onclick=()=>step(1);
 $('miniInfo').onclick=()=>$('nowPlaying').classList.add('open');
 $('miniCover').onclick=()=>$('nowPlaying').classList.add('open');
 $('closeBtn').onclick=()=>$('nowPlaying').classList.remove('open');
+audio.onerror=()=>{if(currentId)setStatus('这首音乐无法播放，文件可能已损坏。原文件仍保留，可删除后重新导入。')};
 audio.onplay=()=>{resumeLyricAnim();document.body.classList.add('playing');$('playBtn').textContent='⏸';$('miniPlay').textContent='⏸';$('miniState').textContent='正在播放'};
 audio.onpause=()=>{freezeLyricAnim();document.body.classList.remove('playing');$('playBtn').textContent='▶';$('miniPlay').textContent='▶';if(currentId)$('miniState').textContent='已暂停'};
 audio.onended=()=>{if(mode==='one'){audio.currentTime=0;audio.play()}else step(1)};
@@ -1222,6 +1253,9 @@ $('settingsBtn').onclick=()=>{
   openMenu(currentAccount,[
     {icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},
     {icon:'＋',label:'添加音乐',fn:openSheet},
+    {icon:'⇩',label:'导出备份',fn:()=>exportBackup()},
+    {icon:'⇧',label:'恢复备份',fn:()=>$('backupInput').click()},
+    {icon:'◐',label:'隐私说明',fn:()=>{$('privacyWrap').style.display='flex'}},
     {icon:'⏻',label:'退出登录',fn:()=>{
       if(!confirm('退出登录？'))return;
       localStorage.removeItem('sessionUser');
@@ -1231,6 +1265,192 @@ $('settingsBtn').onclick=()=>{
     }}
   ]);
 };
+
+/* ===== Backup / Restore (V1.1.0 Reliability) =====
+   ZIP (store-only, CRC32) with manifest.json + original audio blobs.
+   Restore validates the whole package (CRC, size, SHA-256) BEFORE any
+   write; a corrupt package leaves existing data untouched. */
+const BACKUP_FORMAT='ano-music-backup',BACKUP_VERSION=1;
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function sha256Hex(bytes){
+  if(crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',bytes);
+    return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+  return '';
+}
+function extOf(t){
+  const m=/\.([a-z0-9]{2,5})$/i.exec(t.blob&&t.blob.name||'');
+  if(m)return m[1].toLowerCase();
+  const map={'audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/opus':'opus','audio/flac':'flac','audio/webm':'webm','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'};
+  return map[t.blob&&t.blob.type]||'bin';
+}
+function zipStore(entries){ /* entries: [{name,bytes:Uint8Array}] */
+  const enc=new TextEncoder();const chunks=[];const central=[];let offset=0;
+  const now=new Date();
+  const dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((now.getSeconds()>>1)&31);
+  const dosDate=(((now.getFullYear()-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  for(const e of entries){
+    const nameBytes=enc.encode(e.name),crc=crc32(e.bytes),size=e.bytes.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+    lh.setUint16(8,0,true);lh.setUint16(10,dosTime,true);lh.setUint16(12,dosDate,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,size,true);lh.setUint32(22,size,true);
+    lh.setUint16(26,nameBytes.length,true);lh.setUint16(28,0,true);
+    chunks.push(new Uint8Array(lh.buffer),nameBytes,e.bytes);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);
+    ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,dosTime,true);ch.setUint16(14,dosDate,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,size,true);ch.setUint32(24,size,true);
+    ch.setUint16(28,nameBytes.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),nameBytes);
+    offset+=30+nameBytes.length+size;
+  }
+  const centralSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
+}
+function unzipStore(bytes){ /* returns Map name->Uint8Array, throws on any corruption */
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let eocd=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-22-65536);i--){
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+  }
+  if(eocd<0)throw new Error('不是有效的备份文件（找不到 ZIP 目录）。');
+  const count=dv.getUint16(eocd+10,true),cdOffset=dv.getUint32(eocd+16,true);
+  const dec=new TextDecoder();const out=new Map();let p=cdOffset;
+  for(let n=0;n<count;n++){
+    if(p+46>bytes.length||dv.getUint32(p,true)!==0x02014b50)throw new Error('备份文件已损坏（目录损坏）。');
+    const method=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true);
+    const csize=dv.getUint32(p+20,true),usize=dv.getUint32(p+24,true);
+    const nameLen=dv.getUint16(p+28,true),extraLen=dv.getUint16(p+30,true),commentLen=dv.getUint16(p+32,true);
+    const localOffset=dv.getUint32(p+42,true);
+    const name=dec.decode(bytes.subarray(p+46,p+46+nameLen));
+    if(method!==0)throw new Error('备份文件使用了不支持的压缩方式。');
+    if(localOffset+30>bytes.length||dv.getUint32(localOffset,true)!==0x04034b50)throw new Error('备份文件已损坏（条目损坏）。');
+    const lNameLen=dv.getUint16(localOffset+26,true),lExtraLen=dv.getUint16(localOffset+28,true);
+    const dataStart=localOffset+30+lNameLen+lExtraLen;
+    if(dataStart+csize>bytes.length)throw new Error('备份文件不完整（数据截断）。');
+    const data=bytes.slice(dataStart,dataStart+csize);
+    if(data.length!==usize||crc32(data)!==crc)throw new Error('备份文件校验失败（'+name+' 已损坏），已拒绝恢复。');
+    out.set(name,data);
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return out;
+}
+async function buildBackupBlob(){
+  const mine=allTracks.filter(t=>ownerOf(t)===currentAccount);
+  const entries=[];const songs=[];
+  for(const t of mine){
+    const bytes=new Uint8Array(await t.blob.arrayBuffer());
+    const file='audio/'+t.id+'.'+extOf(t);
+    entries.push({name:file,bytes});
+    songs.push({id:t.id,name:t.name,file,format:extOf(t),mime:t.blob.type||'',size:bytes.length,
+      sha256:await sha256Hex(bytes),duration:t.duration||0,created:t.created||0,
+      artwork:t.artwork||'',lyrics:t.lyrics||null,identify:t.identify||null,
+      sourceType:t.sourceType||'import',sourceUrl:t.sourceUrl||'',candidateTitle:t.candidateTitle||''});
+  }
+  const manifest={format:BACKUP_FORMAT,backupVersion:BACKUP_VERSION,appVersion:APP_VERSION,
+    buildId:BUILD_ID,exportedAt:new Date().toISOString(),account:currentAccount,
+    songs,playlists:loadPlaylists()};
+  entries.unshift({name:'manifest.json',bytes:new TextEncoder().encode(JSON.stringify(manifest,null,2))});
+  return {blob:zipStore(entries),manifest};
+}
+async function exportBackup(){
+  try{
+    setStatus('正在打包备份…');
+    const {blob,manifest}=await buildBackupBlob();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='阿诺音乐备份-'+new Date().toISOString().slice(0,10)+'.zip';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    setStatus('备份已导出：'+manifest.songs.length+' 首歌、'+manifest.playlists.length+' 个歌单。请妥善保管备份文件。');
+    return manifest;
+  }catch(e){setStatus('导出备份失败：'+(e.message||e));throw e}
+}
+async function validateBackup(file){
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const files=unzipStore(bytes);
+  const raw=files.get('manifest.json');
+  if(!raw)throw new Error('备份文件缺少 manifest.json，已拒绝恢复。');
+  let manifest;try{manifest=JSON.parse(new TextDecoder().decode(raw))}catch(e){throw new Error('备份清单损坏，已拒绝恢复。')}
+  if(manifest.format!==BACKUP_FORMAT||!Array.isArray(manifest.songs))
+    throw new Error('这不是阿诺音乐备份文件，已拒绝恢复。');
+  if(manifest.backupVersion>BACKUP_VERSION)
+    throw new Error('备份版本较新（v'+manifest.backupVersion+'），请先更新应用再恢复。');
+  for(const s of manifest.songs){
+    const data=files.get(s.file);
+    if(!data)throw new Error('备份缺少音频文件「'+s.name+'」，已拒绝恢复。');
+    if(data.length!==s.size)throw new Error('「'+s.name+'」大小校验失败，已拒绝恢复。');
+    if(s.sha256){const h=await sha256Hex(data);
+      if(h&&h!==s.sha256)throw new Error('「'+s.name+'」完整性校验失败，已拒绝恢复。')}
+  }
+  return {manifest,files};
+}
+async function restoreBackup(file,mode){
+  /* Validate everything first; on any failure nothing is written. */
+  const {manifest,files}=await validateBackup(file);
+  const existing=new Map(allTracks.filter(t=>ownerOf(t)===currentAccount).map(t=>[t.id,t]));
+  const toWrite=[];let skipped=0;
+  for(const s of manifest.songs){
+    if(mode==='merge'&&existing.has(s.id)){skipped++;continue}
+    const data=files.get(s.file);
+    toWrite.push({id:s.id,name:s.name,blob:new Blob([data],{type:s.mime||'audio/mpeg'}),
+      created:s.created||Date.now(),duration:s.duration||0,owner:currentAccount,
+      artwork:s.artwork||'',lyrics:s.lyrics||undefined,identify:s.identify||undefined,
+      sourceType:s.sourceType||'import',sourceUrl:s.sourceUrl||'',candidateTitle:s.candidateTitle||''});
+  }
+  const d=await db();
+  await new Promise((res,rej)=>{
+    const tx=d.transaction('tracks','readwrite');const store=tx.objectStore('tracks');
+    tx.oncomplete=()=>res();tx.onerror=()=>rej(storageError(tx.error));tx.onabort=()=>rej(storageError(tx.error));
+    if(mode==='replace')for(const id of existing.keys())store.delete(id);
+    for(const t of toWrite)store.put(t);
+  });
+  /* Playlists: merge by id (union trackIds) or replace wholesale */
+  const incoming=Array.isArray(manifest.playlists)?manifest.playlists:[];
+  if(mode==='replace'){savePlaylists(incoming)}
+  else{
+    const cur=loadPlaylists();
+    for(const pl of incoming){
+      const found=cur.find(x=>x.id===pl.id);
+      if(found)found.trackIds=[...new Set([...found.trackIds,...(pl.trackIds||[])])];
+      else cur.push(pl);
+    }
+    savePlaylists(cur);
+  }
+  stopPlayer();await refresh();
+  return {restored:toWrite.length,skipped,playlists:incoming.length,mode};
+}
+$('backupInput').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  let info;
+  try{setStatus('正在校验备份文件…');info=await validateBackup(file)}
+  catch(err){setStatus(err.message+' 原有音乐未受影响。');return}
+  const m=info.manifest;
+  openMenu('恢复备份（'+m.songs.length+' 首 · '+(m.exportedAt||'').slice(0,10)+'）',[
+    {icon:'＋',label:'合并恢复（推荐，不删现有）',fn:async()=>{
+      try{const r=await restoreBackup(file,'merge');
+        setStatus('恢复完成：新增 '+r.restored+' 首'+(r.skipped?'，跳过已存在 '+r.skipped+' 首':'')+'，歌单 '+r.playlists+' 个。')}
+      catch(err){setStatus('恢复失败：'+err.message+' 原有音乐未受影响。')}
+    }},
+    {icon:'🗑',label:'完全替换现有音乐',danger:true,fn:async()=>{
+      if(!confirm('完全替换会删除当前账号现有全部音乐和歌单，再恢复备份。确定继续？'))return;
+      if(!confirm('再次确认：现有音乐将被删除且无法撤销。建议先导出备份。确定替换？'))return;
+      try{const r=await restoreBackup(file,'replace');
+        setStatus('替换恢复完成：'+r.restored+' 首，歌单 '+r.playlists+' 个。')}
+      catch(err){setStatus('恢复失败：'+err.message+' 原有音乐未受影响。')}
+    }}
+  ]);
+};
+$('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
+$('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
+window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,
+  dbAll,dbPut,dbDel,addFile,refresh,loadPlaylists,savePlaylists,
+  get tracks(){return tracks},get allTracks(){return allTracks},
+  get currentAccount(){return currentAccount}};
 
 renderModes();
 const sessionUser=localStorage.getItem('sessionUser');
