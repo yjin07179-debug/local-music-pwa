@@ -14,7 +14,7 @@
 <style>
 :root{
   --bg:#eef6fd;--gold:#6aa9d8;--gold-bright:#a8d0f0;--gold-deep:#4a86c4;
-  --text:#2c3e50;--muted:#7a93a8;--line:rgba(106,169,216,.28);
+  --text:#2c3e50;--muted:#55738c;--line:rgba(106,169,216,.28);
   --glass:rgba(255,255,255,.55);--glass-strong:rgba(255,255,255,.80);
   --radius:26px;
 }
@@ -110,7 +110,7 @@ h1{font-size:40px;line-height:1.08;margin:0;font-weight:750;letter-spacing:.01em
 /* Now playing */
 #nowPlaying{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 26px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(620px 460px at 50% -8%,rgba(106,169,216,.24),transparent 64%),linear-gradient(170deg,#f7fbff,var(--bg) 58%,#dceefb);transform:translateY(103%);transition:transform .42s cubic-bezier(.32,.72,.24,1);visibility:hidden}
 #nowPlaying.open{transform:none;visibility:visible}
-#closeBtn{align-self:center;width:56px;height:30px;color:var(--muted);font-size:22px}
+#closeBtn{align-self:center;width:56px;height:44px;min-height:44px;color:var(--muted);font-size:22px}
 #bigCover{width:min(56vw,290px);aspect-ratio:1;border-radius:30px;position:relative;overflow:hidden;margin-top:4vh;box-shadow:0 34px 80px rgba(106,169,216,.30),inset 0 1px 0 rgba(255,255,255,.2);transition:opacity .4s ease}
 #bigCover::after{content:"♪";position:absolute;inset:0;display:grid;place-items:center;color:rgba(74,134,196,.94);font-size:96px;text-shadow:0 10px 36px rgba(255,255,255,.8)}
 #now{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:24px;font-weight:720;margin-top:20px;text-align:center}
@@ -121,7 +121,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px;margin:0}
 .ctrlBtn{width:56px;height:56px;border-radius:50%;font-size:25px;color:var(--text)}
 #playBtn{width:68px;height:68px;border-radius:50%;font-size:27px;color:#ffffff;background:linear-gradient(145deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));box-shadow:0 16px 36px rgba(106,169,216,.34)}
 .modes{display:flex;gap:8px;margin-top:14px;padding:5px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(106,169,216,.20)}
-.mode{padding:9px 17px;border-radius:999px;font-size:13px;color:var(--muted);min-height:40px}
+.mode{padding:9px 17px;border-radius:999px;font-size:13px;color:var(--muted);min-height:44px}
 .mode.on{background:linear-gradient(145deg,var(--gold-bright),var(--gold));color:#ffffff;font-weight:700}
 /* Add sheet */
 #sheetWrap{position:fixed;inset:0;z-index:40;background:rgba(70,110,150,.35);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
@@ -134,7 +134,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px;margin:0}
 .linkRow{display:flex;gap:9px;margin-top:4px}
 input[type=text]{flex:1;min-width:0;background:rgba(255,255,255,.75);border:1px solid var(--line);color:var(--text);border-radius:18px;padding:14px;font-size:15px;min-height:50px;outline:none}
 input[type=text]:focus{border-color:rgba(106,169,216,.6)}
-input[type=text]::placeholder{color:#9db8cc}
+input[type=text]::placeholder{color:#5f7d94}
 #linkBtn{padding:0 20px;border-radius:18px;color:#ffffff;font-weight:700;background:linear-gradient(145deg,var(--gold-bright),var(--gold))}
 #accountBtn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--gold-deep);background:rgba(255,255,255,.65);border:1px solid var(--line);min-height:44px;flex:0 0 auto}
 #accountBtn .chev{color:var(--muted);font-size:12px}
@@ -205,7 +205,7 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 .authCard{width:min(100%,380px);padding:20px}
 .authCard input{width:100%;background:rgba(255,255,255,.75);border:1px solid var(--line);color:var(--text);border-radius:18px;padding:14px;font-size:16px;min-height:52px;outline:none;margin-bottom:12px}
 .authCard input:focus{border-color:rgba(106,169,216,.65)}
-.authCard input::placeholder{color:#9db8cc}
+.authCard input::placeholder{color:#5f7d94}
 #authBtn{width:100%;padding:15px;border-radius:18px;color:#ffffff;font-weight:750;font-size:16px;background:linear-gradient(145deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));box-shadow:0 14px 34px rgba(106,169,216,.32)}
 #authMsg{color:var(--gold-deep);font-size:13px;min-height:18px;text-align:center;margin-top:12px}
 /* Splash 开屏 */
@@ -218,7 +218,7 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 #splash .splashVersion i{width:5px;height:5px;border-radius:50%;background:#bfdbfe;flex:0 0 auto}
 #updatePrompt{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid rgba(168,208,240,.6);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);box-shadow:0 18px 44px rgba(74,134,196,.28);color:#2c5f8a;font-size:13px;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;max-width:calc(100vw - 32px);white-space:nowrap}
 #updatePrompt.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#updatePrompt button{border:0;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer}
+#updatePrompt button{border:0;border-radius:999px;padding:8px 16px;min-height:44px;font-size:13px;font-weight:700;cursor:pointer}
 #updateApply{background:linear-gradient(145deg,#a8d0f0,#6aa9d8);color:#fff}
 #updateLater{background:transparent;color:#7d9db8}
 #splash .splashBrand img{width:52px;height:52px;border-radius:15px;box-shadow:0 8px 22px rgba(30,64,175,.4)}
@@ -234,7 +234,7 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 .searchBox{display:flex;align-items:center;gap:9px;padding:0 16px;border-radius:18px;background:rgba(255,255,255,.78);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .searchBox svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;flex:0 0 auto}
 #searchInput{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;color:var(--text);min-height:50px}
-#searchInput::placeholder{color:#9db8cc}
+#searchInput::placeholder{color:#5f7d94}
 .pageHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font-size:34px}
 #newPlaylistBtn{color:var(--gold-deep);font-size:14px;font-weight:650;padding:8px 4px;min-height:44px}
@@ -262,6 +262,8 @@ h1{font-size:34px}
 #menuWrap.open{opacity:1;visibility:visible}
 #menuSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:12px 18px 20px;transform:translateY(24px);transition:transform .34s cubic-bezier(.32,.72,.24,1);max-height:76dvh;overflow-y:auto}
 #menuWrap.open #menuSheet{transform:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7fc4;outline-offset:2px}
+.moreBtn{min-width:44px;min-height:44px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
   #lyrics .line{filter:none}
@@ -271,15 +273,15 @@ h1{font-size:34px}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.1.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.2.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon.svg" alt="阿诺音乐">
   <h2>阿诺音乐</h2>
   <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="authCard glass">
-    <input type="text" id="authName" placeholder="账号名字" autocomplete="username">
-    <input type="password" id="authPass" placeholder="密码" autocomplete="current-password">
+    <input type="text" id="authName" aria-label="账号名字" placeholder="账号名字" autocomplete="username">
+    <input type="password" id="authPass" aria-label="密码" placeholder="密码" autocomplete="current-password">
     <button id="authBtn">注册登录</button>
     <div id="authMsg"></div>
   </div>
@@ -292,9 +294,9 @@ h1{font-size:34px}
     <button class="headBtn" id="settingsBtn" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></button>
   </div>
 </header>
-<div id="searchWrap"><div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input type="text" id="searchInput" placeholder="搜索歌曲或歌单" autocomplete="off"></div></div>
+<div id="searchWrap"><div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input type="text" id="searchInput" aria-label="搜索歌曲或歌单" placeholder="搜索歌曲或歌单" autocomplete="off"></div></div>
 <div id="pageHead"></div>
-<div id="status"></div>
+<div id="status" role="status" aria-live="polite"></div>
 <main id="list"></main>
 
 <div id="mini">
@@ -331,7 +333,7 @@ h1{font-size:34px}
     <button class="sheetBtn" id="importAudioBtn"><span>♪</span>导入音乐</button>
     <button class="sheetBtn" id="importVideoBtn"><span>▷</span>提取视频音频</button>
     <div class="linkRow">
-      <input type="text" id="linkInput" placeholder="粘贴抖音分享链接">
+      <input type="text" id="linkInput" aria-label="抖音分享链接" placeholder="粘贴抖音分享链接">
       <button id="linkBtn">提取</button>
     </div>
   </div>
@@ -378,7 +380,8 @@ h1{font-size:34px}
    <p>账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，不联网注册，也无法跨设备同步。忘记密码无法找回；清除浏览器数据会删除账号和音乐，请先导出备份。</p>
    <p>为匹配封面、歌词和完整版信息，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面/曲目信息）、LRCLIB（歌词）、Internet Archive（完整版音频查找与下载）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
    <p>抖音链接提取在你的浏览器里直接请求该链接，平台通常会拦截，失败时应用会如实提示，不会绕过平台限制。请只提取你有权保存的内容。</p>
-   <p>删除：在歌曲菜单里删除音乐会从本机移除该文件；退出登录不会删除音乐。彻底清除可删除全部歌曲，或清除浏览器站点数据。导出备份文件包含你的音乐，请妥善保管。</p>
+   <p>删除：在歌曲菜单里删除音乐会从本机移除该文件；退出登录不会删除音乐。在「更多」里可删除本机账号与全部数据（音乐、歌单、账号），删除后无法恢复。导出备份文件包含你的音乐，请妥善保管。</p>
+   <p>应用不含广告、统计分析或行为追踪，不收集设备标识。除上述封面/歌词/完整版查询和你主动粘贴的链接外，不向第三方发送数据。完整数据流说明见仓库 PRIVACY.md 与 DATA_FLOW.md。</p>
   </div>
   <button id="privacyClose" class="menuBtn" style="justify-content:center;margin-top:8px">知道了</button>
  </div>
@@ -390,7 +393,7 @@ h1{font-size:34px}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.1.0',BUILD_ID='ano-1.1.0-20261228-0338',BUILD_TIME='2026-12-28 03:38 KST';
+const APP_VERSION='V1.2.0',BUILD_ID='ano-1.2.0-20261228-0348',BUILD_TIME='2026-12-28 03:48 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -426,7 +429,12 @@ function setCover(name,track){
 setCover('阿诺音乐');
 
 /* IndexedDB */
-function db(){return new Promise((res,rej)=>{const r=indexedDB.open('local-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function db(){return new Promise((res,rej)=>{const r=indexedDB.open('local-music',2);
+r.onupgradeneeded=()=>{const d=r.result;
+  if(!d.objectStoreNames.contains('tracks'))d.createObjectStore('tracks',{keyPath:'id'});
+  if(!d.objectStoreNames.contains('staging'))d.createObjectStore('staging',{keyPath:'id'});
+  if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'key'})};
+r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('本地数据库被其他页面占用，请关闭其他阿诺音乐页面后重试。'))})}
 async function dbAll(){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks').objectStore('tracks').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>a.created-b.created));q.onerror=()=>rej(q.error)})}
 function storageError(e){
   if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||'')))
@@ -447,7 +455,7 @@ async function refresh(){
 }
 /* Playlists: custom playlists reference track IDs only, audio never duplicated.
    Stored per account in localStorage; IndexedDB tracks untouched. */
-let view={type:'home'}; /* home | all | playlist(id) */
+let view={type:'home'};let renderLimit=120; /* home | all | playlist(id) */
 let searchQuery='';
 function playlistsKey(){return 'playlists:'+currentAccount}
 function loadPlaylists(){try{const v=JSON.parse(localStorage.getItem(playlistsKey())||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
@@ -584,7 +592,12 @@ function render(){
     if(songs.length){
       const lab=document.createElement('div');lab.className='sectionLabel';lab.textContent='歌曲';list.appendChild(lab);
       const box=document.createElement('div');box.id='songList';box.style.display='flex';box.style.flexDirection='column';box.style.gap='10px';
-      songs.forEach(t=>box.appendChild(trackRow(t,null)));
+      const frag=document.createDocumentFragment();
+      songs.slice(0,renderLimit).forEach(t=>frag.appendChild(trackRow(t,null)));
+      box.appendChild(frag);
+      if(songs.length>renderLimit){const m=document.createElement('button');m.className='menuBtn';m.style.justifyContent='center';
+        m.textContent='显示更多（已显示 '+renderLimit+' / '+songs.length+'）';
+        m.onclick=()=>{renderLimit+=200;render()};box.appendChild(m)}
       list.appendChild(box);
     }
     if(!pls.length&&!songs.length)list.innerHTML='<div class="emptyList">没有找到相关歌曲或歌单</div>';
@@ -632,7 +645,12 @@ function render(){
     return;
   }
   const box=document.createElement('div');box.style.display='flex';box.style.flexDirection='column';box.style.gap='10px';
-  songs.forEach(t=>box.appendChild(trackRow(t,pl)));
+  const frag=document.createDocumentFragment();
+  songs.slice(0,renderLimit).forEach(t=>frag.appendChild(trackRow(t,pl)));
+  box.appendChild(frag);
+  if(songs.length>renderLimit){const m=document.createElement('button');m.className='menuBtn';m.style.justifyContent='center';
+    m.textContent='显示更多（已显示 '+renderLimit+' / '+songs.length+'）';
+    m.onclick=()=>{renderLimit+=200;render()};box.appendChild(m)}
   list.appendChild(box);
 }
 function clearSearch(){
@@ -797,7 +815,15 @@ async function enrich(t,termOverride){
     changed=true;
   }
   if(changed){
-    try{if(!(await dbGet(t.id)))return;await dbPut(t)}catch(e){setStatus(e.message);return}
+    try{
+      /* Atomic read-modify-write: never resurrect a deleted/restored-away track */
+      const d=await db();
+      await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');const st=tx.objectStore('tracks');
+        const q=st.get(t.id);
+        q.onsuccess=()=>{if(q.result){const cur=q.result;cur.artwork=t.artwork;cur.lyrics=t.lyrics;
+          if(t.identify)cur.identify=t.identify;st.put(cur)}};
+        tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
+    }catch(e){setStatus(e.message);return}
     const cur=tracks.find(x=>x.id===t.id);if(cur){cur.artwork=t.artwork;cur.lyrics=t.lyrics;cur.identify=t.identify;cur.name=t.name}
     render();
     if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
@@ -1247,7 +1273,9 @@ $('searchBtn').onclick=()=>{
   if(w.classList.contains('open'))setTimeout(()=>$('searchInput').focus(),60);
   else if(searchQuery){searchQuery='';$('searchInput').value='';render()}
 };
-$('searchInput').addEventListener('input',e=>{searchQuery=e.target.value;render()});
+let searchTimer=null;
+$('searchInput').addEventListener('input',e=>{const v=e.target.value;clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{searchQuery=v;renderLimit=120;render()},90)});
 $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu()});
 $('settingsBtn').onclick=()=>{
   openMenu(currentAccount,[
@@ -1256,6 +1284,11 @@ $('settingsBtn').onclick=()=>{
     {icon:'⇩',label:'导出备份',fn:()=>exportBackup()},
     {icon:'⇧',label:'恢复备份',fn:()=>$('backupInput').click()},
     {icon:'◐',label:'隐私说明',fn:()=>{$('privacyWrap').style.display='flex'}},
+    {icon:'✕',label:'删除本机账号与全部数据',danger:true,fn:async()=>{
+      if(!confirm('删除当前账号的全部音乐、歌单和账号？此操作无法恢复，建议先导出备份。'))return;
+      if(!confirm('再次确认删除？'))return;
+      await deleteAccountData();setStatus('本机账号与全部数据已删除。');
+    }},
     {icon:'⏻',label:'退出登录',fn:()=>{
       if(!confirm('退出登录？'))return;
       localStorage.removeItem('sessionUser');
@@ -1266,7 +1299,7 @@ $('settingsBtn').onclick=()=>{
   ]);
 };
 
-/* ===== Backup / Restore (V1.1.0 Reliability) =====
+/* ===== Backup / Restore (V1.2.0 Reliability) =====
    ZIP (store-only, CRC32) with manifest.json + original audio blobs.
    Restore validates the whole package (CRC, size, SHA-256) BEFORE any
    write; a corrupt package leaves existing data untouched. */
@@ -1389,8 +1422,39 @@ async function validateBackup(file){
   }
   return {manifest,files};
 }
+function faultPoint(point){
+  if(window.__anoFault===point){
+    const e=new Error('模拟中断：'+point);
+    if(point==='stagingQuota'){e.name='QuotaExceededError'}
+    throw e;
+  }
+}
+function txDone(tx){return new Promise((res,rej)=>{tx.oncomplete=()=>res();
+  tx.onerror=()=>rej(storageError(tx.error));tx.onabort=()=>rej(storageError(tx.error||new Error('写入被中止')))})}
+async function clearStaging(){
+  const d=await db();const tx=d.transaction('staging','readwrite');
+  tx.objectStore('staging').clear();await txDone(tx);
+}
+/* Recovery: staging-phase journal => rollback (original intact).
+   committing-phase with commit marker => roll forward playlists.
+   committing without marker => commit tx never landed, rollback. */
+async function recoverRestore(){
+  let journal=null;
+  try{journal=JSON.parse(localStorage.getItem('restoreJournal')||'null')}catch(e){}
+  if(!journal)return {recovered:false};
+  const d=await db();
+  const marker=await new Promise(res=>{const q=d.transaction('meta').objectStore('meta').get('restoreCommit');
+    q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)});
+  if(journal.phase==='committing'&&marker&&marker.journalId===journal.id){
+    if(marker.account===currentAccount)savePlaylists(marker.playlists||[]);
+    await clearStaging();localStorage.removeItem('restoreJournal');
+    return {recovered:true,action:'roll-forward'};
+  }
+  await clearStaging();localStorage.removeItem('restoreJournal');
+  return {recovered:true,action:'rollback'};
+}
 async function restoreBackup(file,mode){
-  /* Validate everything first; on any failure nothing is written. */
+  /* 1) Validate whole package before any write. */
   const {manifest,files}=await validateBackup(file);
   const existing=new Map(allTracks.filter(t=>ownerOf(t)===currentAccount).map(t=>[t.id,t]));
   const toWrite=[];let skipped=0;
@@ -1402,27 +1466,83 @@ async function restoreBackup(file,mode){
       artwork:s.artwork||'',lyrics:s.lyrics||undefined,identify:s.identify||undefined,
       sourceType:s.sourceType||'import',sourceUrl:s.sourceUrl||'',candidateTitle:s.candidateTitle||''});
   }
-  const d=await db();
-  await new Promise((res,rej)=>{
-    const tx=d.transaction('tracks','readwrite');const store=tx.objectStore('tracks');
-    tx.oncomplete=()=>res();tx.onerror=()=>rej(storageError(tx.error));tx.onabort=()=>rej(storageError(tx.error));
-    if(mode==='replace')for(const id of existing.keys())store.delete(id);
-    for(const t of toWrite)store.put(t);
-  });
-  /* Playlists: merge by id (union trackIds) or replace wholesale */
   const incoming=Array.isArray(manifest.playlists)?manifest.playlists:[];
-  if(mode==='replace'){savePlaylists(incoming)}
+  let finalPlaylists;
+  if(mode==='replace'){finalPlaylists=incoming}
   else{
-    const cur=loadPlaylists();
+    finalPlaylists=loadPlaylists();
     for(const pl of incoming){
-      const found=cur.find(x=>x.id===pl.id);
+      const found=finalPlaylists.find(x=>x.id===pl.id);
       if(found)found.trackIds=[...new Set([...found.trackIds,...(pl.trackIds||[])])];
-      else cur.push(pl);
+      else finalPlaylists.push(pl);
     }
-    savePlaylists(cur);
+  }
+  const journalId='rj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  const journal={id:journalId,phase:'staging',mode,account:currentAccount,
+    prevPlaylists:loadPlaylists(),startedAt:new Date().toISOString()};
+  try{
+    localStorage.setItem('restoreJournal',JSON.stringify(journal));
+    /* 2) Stage into staging store; original tracks untouched. */
+    faultPoint('stagingQuota');
+    const d=await db();
+    {
+      const tx=d.transaction('staging','readwrite');const st=tx.objectStore('staging');
+      st.clear();for(const t of toWrite)st.put(t);
+      if(window.__anoFault==='stagingWriteFail')tx.abort();
+      await txDone(tx);
+    }
+    faultPoint('afterStaging');
+    /* 3) Verify staged copies (count + size + SHA-256). */
+    const staged=await new Promise((res,rej)=>{const q=d.transaction('staging').objectStore('staging').getAll();
+      q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+    if(staged.length!==toWrite.length)throw new Error('恢复校验失败（暂存数量不一致），已回滚。');
+    const songById=new Map(manifest.songs.map(x=>[x.id,x]));
+    for(const t of staged){
+      const meta=songById.get(t.id);if(!meta)continue;
+      const bytes=new Uint8Array(await t.blob.arrayBuffer());
+      if(bytes.length!==meta.size)throw new Error('恢复校验失败（「'+t.name+'」大小不一致），已回滚。');
+      if(meta.sha256){const h=await sha256Hex(bytes);
+        if(h&&h!==meta.sha256)throw new Error('恢复校验失败（「'+t.name+'」完整性不一致），已回滚。')}
+    }
+    faultPoint('beforeCommit');
+    /* 4) Atomic commit: tracks + staging clear + commit marker in one tx. */
+    journal.phase='committing';
+    localStorage.setItem('restoreJournal',JSON.stringify(journal));
+    {
+      const tx=d.transaction(['tracks','staging','meta'],'readwrite');
+      const store=tx.objectStore('tracks');
+      if(mode==='replace')for(const id of existing.keys())store.delete(id);
+      for(const t of toWrite)store.put(t);
+      tx.objectStore('staging').clear();
+      tx.objectStore('meta').put({key:'restoreCommit',journalId,account:currentAccount,playlists:finalPlaylists});
+      if(window.__anoFault==='commitWriteFail')tx.abort();
+      await txDone(tx);
+    }
+    faultPoint('afterCommit');
+    savePlaylists(finalPlaylists);
+    localStorage.removeItem('restoreJournal');
+  }catch(e){
+    /* Rollback / roll-forward depending on whether commit landed. */
+    try{await recoverRestore()}catch(_){}
+    throw (e&&e.name==='QuotaExceededError')?storageError(e):e;
   }
   stopPlayer();await refresh();
   return {restored:toWrite.length,skipped,playlists:incoming.length,mode};
+}
+async function deleteAccountData(){
+  const mine=allTracks.filter(t=>ownerOf(t)===currentAccount);
+  const d=await db();
+  const tx=d.transaction(['tracks','staging'],'readwrite');
+  for(const t of mine)tx.objectStore('tracks').delete(t.id);
+  tx.objectStore('staging').clear();
+  await txDone(tx);
+  localStorage.removeItem(playlistsKey());
+  const users=loadUsers();delete users[currentAccount];saveUsers(users);
+  accounts=accounts.filter(a=>a!==currentAccount);
+  localStorage.removeItem('sessionUser');saveAccounts();
+  stopPlayer();await refresh();
+  $('auth').classList.remove('hide');
+  return {deletedTracks:mine.length};
 }
 $('backupInput').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
@@ -1447,14 +1567,14 @@ $('backupInput').onchange=async e=>{
 };
 $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
-window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,
+window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
   dbAll,dbPut,dbDel,addFile,refresh,loadPlaylists,savePlaylists,
   get tracks(){return tracks},get allTracks(){return allTracks},
   get currentAccount(){return currentAccount}};
 
 renderModes();
 const sessionUser=localStorage.getItem('sessionUser');
-if(sessionUser&&loadUsers()[sessionUser]){currentAccount=sessionUser;$('auth').classList.add('hide');refresh().catch(()=>setStatus('本地存储不可用'))}
+if(sessionUser&&loadUsers()[sessionUser]){currentAccount=sessionUser;$('auth').classList.add('hide');recoverRestore().catch(()=>{}).finally(()=>refresh().catch(()=>setStatus('本地存储不可用')))}
 /* PWA update: detect, prompt gently, never interrupt playback, never touch IndexedDB */
 if('serviceWorker' in navigator){
   let waitingWorker=null,updateApproved=false,updatePendingAfterPlay=false,lastUpdateCheck=0;
