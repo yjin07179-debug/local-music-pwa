@@ -1,41 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#bfe6ff"/>
-      <stop offset=".45" stop-color="#79bdf2"/>
-      <stop offset="1" stop-color="#2f8fe0"/>
+      <stop offset="0" stop-color="#35a8f5"/><stop offset="1" stop-color="#0f6fd6"/>
     </linearGradient>
-    <radialGradient id="glow" cx=".78" cy=".12" r=".75">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
-      <stop offset=".45" stop-color="#ffffff" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="bubble" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#eef7ff"/>
+    <linearGradient id="bud" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eaf6ff"/><stop offset="1" stop-color="#cfe9ff"/>
     </linearGradient>
-    <linearGradient id="txt" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1f6fc4"/>
-      <stop offset="1" stop-color="#35a0e8"/>
-    </linearGradient>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
-      <feDropShadow dx="0" dy="26" stdDeviation="26" flood-color="#155e9e" flood-opacity=".35"/>
+    <filter id="sh" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#084a8a" flood-opacity=".4"/>
     </filter>
   </defs>
-  <rect x="8" y="8" width="1008" height="1008" rx="228" fill="url(#bg)"/>
-  <rect x="8" y="8" width="1008" height="1008" rx="228" fill="url(#glow)"/>
-  <rect x="8" y="8" width="1008" height="1008" rx="228" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="6"/>
-  <circle cx="856" cy="168" r="92" fill="#ffffff" opacity=".16"/>
-  <circle cx="138" cy="858" r="120" fill="#ffffff" opacity=".13"/>
-  <circle cx="902" cy="812" r="42" fill="#ffffff" opacity=".2"/>
-  <g filter="url(#shadow)">
-    <path fill="url(#bubble)" d="M512 178c205 0 356 128 356 296 0 168-151 296-356 296-62 0-121-12-173-34l-150 92c-18 11-41-3-39-24l12-128C205 623 156 555 156 474c0-168 151-296 356-296z"/>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <circle cx="450" cy="512" r="320" fill="#ffffff"/>
+  <text x="450" y="598" text-anchor="middle" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="225" font-weight="900" letter-spacing="8" fill="#1283dd">阿诺</text>
+  <g filter="url(#sh)" transform="rotate(16 790 520)">
+    <path fill="url(#bud)" d="M790 300c88 0 150 62 150 142 0 58-30 104-76 128v190c0 44-32 76-74 76s-74-32-74-76V570c-46-24-76-70-76-128 0-80 62-142 150-142z"/>
+    <ellipse cx="742" cy="372" rx="58" ry="34" fill="#ffffff" opacity=".95" transform="rotate(-24 742 372)"/>
+    <circle cx="790" cy="442" r="54" fill="#1283dd"/>
+    <circle cx="790" cy="442" r="54" fill="none" stroke="#bfe4ff" stroke-width="10"/>
+    <circle cx="772" cy="424" r="14" fill="#ffffff" opacity=".9"/>
+    <rect x="752" y="640" width="76" height="14" rx="7" fill="#bcdfff"/>
+    <circle cx="790" cy="790" r="17" fill="#1283dd"/>
   </g>
-  <ellipse cx="392" cy="302" rx="190" ry="66" fill="#ffffff" opacity=".85" transform="rotate(-12 392 302)"/>
-  <text x="492" y="568" text-anchor="middle" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="252" font-weight="900" letter-spacing="6" fill="url(#txt)">阿诺</text>
-  <g fill="#2f8fe0">
-    <path d="M742 300v150.5c-14-10-32-16-52-16-42 0-76 27-76 61s34 61 76 61 76-27 76-61V372l86-22v108.5c-14-10-32-16-52-16-42 0-76 27-76 61s34 61 76 61 76-27 76-61V300l-134 34z" transform="translate(-58,-72) scale(.82)"/>
-  </g>
-  <circle cx="796" cy="252" r="13" fill="#7cc4ff"/>
-  <circle cx="238" cy="692" r="10" fill="#a8d8ff"/>
 </svg>
