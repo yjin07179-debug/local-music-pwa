@@ -438,7 +438,7 @@ let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'se
 /* Douyin parse backend (Cloudflare Worker, see cloudflare-worker/README.md).
    Fill PARSE_API_DEFAULT after deploy, or set it in 更多 → 链接解析后端.
    Empty = no backend, link import falls back to save-to-album guide. */
-const PARSE_API_DEFAULT='';
+const PARSE_API_DEFAULT='https://ano-music-douyin-parse.3013918215.workers.dev';
 function parseApi(){return (localStorage.getItem('parseApi')||PARSE_API_DEFAULT||'').replace(/\/+$/,'')}
 function setParseApi(){
   const cur=parseApi();
