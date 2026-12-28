@@ -389,9 +389,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
    <h3 id="aboutTitle">阿诺音乐</h3>
    <div class="aboutVer" id="aboutVersion">V1.5.1</div>
   </div>
-  <div class="changelog"><b>V1.5.1 更新说明</b>
-   · 邮箱验证改为6位验证码<br>
-   · 界面更简洁
+  <div class="changelog"><b>V1.5.2 更新说明</b>
+   · 提取双线路自动切换，国内也能提取<br>
+   · 一条线路不通自动换另一条
   </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -405,14 +405,32 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.1',BUILD_ID='ano-1.5.1-20261228-1820',BUILD_TIME='2026-12-28 18:20 KST';
+const APP_VERSION='V1.5.2',BUILD_ID='ano-1.5.2-20261228-2120',BUILD_TIME='2026-12-28 21:20 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
 /* Built-in Douyin extraction service (hidden from UI in V1.5.1).
    Ignore any stale local override so users never need to configure it. */
-const PARSE_API_DEFAULT='https://ano-music-douyin-parse.3013918215.workers.dev';
-function parseApi(){return PARSE_API_DEFAULT}
+/* Dual-line extraction endpoints, tried in order with automatic fallback.
+   Line 1: Supabase Edge Function (ano-parse, Seoul) - second channel for
+   mainland networks where workers.dev is blocked.
+   Line 2: Cloudflare Worker on workers.dev (proven overseas).
+   The last line that worked on this device is remembered and tried first.
+   Media proxy URLs are built from the responding line's origin by the
+   Worker, so downloads automatically follow the line that parsed. */
+const PARSE_API_ENDPOINTS=[
+  'https://lxlclmsbhcqapgrkstlf.supabase.co/functions/v1/ano-parse',
+  'https://ano-music-douyin-parse.3013918215.workers.dev'
+].filter(Boolean);
+let lastParseApi='';
+function parseApis(){
+  const pref=localStorage.getItem('parseApiPreferred')||'';
+  return PARSE_API_ENDPOINTS.includes(pref)
+    ? [pref,...PARSE_API_ENDPOINTS.filter(a=>a!==pref)]
+    : [...PARSE_API_ENDPOINTS];
+}
+function parseApi(){return parseApis()[0]||''}
+window.PARSE_API_ENDPOINTS=PARSE_API_ENDPOINTS;
 
 const DEFAULT_ACCOUNT='宝宝';
 function normalizeAccount(name){return String(name==null?'':name).trim()}
@@ -903,9 +921,9 @@ $('fileInput').onchange=async e=>{
 function parseUrl(text){const m=text.match(/https?:\/\/[^\s，。]+/);return m?m[0]:null}
 const parseCache=new Map(); /* url -> {at,result} session cache, media URLs expire so 10 min only */
 let linkBusy=false,lastLinkFail=null,parseWarmedAt=0;
-function warmParseApi(){ /* wake the Worker while the user pastes, hides cold start */
-  const api=parseApi();if(!api||Date.now()-parseWarmedAt<300000)return;parseWarmedAt=Date.now();
-  fetch(api+'/health').catch(()=>{});
+function warmParseApi(){ /* wake every line while the user pastes, hides cold start */
+  if(Date.now()-parseWarmedAt<300000)return;parseWarmedAt=Date.now();
+  for(const api of parseApis())fetch(api+'/health').catch(()=>{});
 }
 async function fetchTimeout(url,opts={},timeout=15000){
   const c=new AbortController();const timer=setTimeout(()=>c.abort(),timeout);
@@ -922,19 +940,37 @@ async function withRetry(fn,attempts=2){
   }
   throw err;
 }
-async function parseLink(api,shareText,url){
-  const hit=parseCache.get(url);
-  if(hit&&Date.now()-hit.at<600000)return hit.result;
-  const j=await withRetry(async()=>{
-    const r=await fetchTimeout(api+'/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:shareText})},15000);
+async function parseLinkOn(api,shareText,attempts){
+  return withRetry(async()=>{
+    const r=await fetchTimeout(api+'/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:shareText})},12000);
     const body=await r.json().catch(()=>null);
     if(r.ok&&body&&body.ok)return body;
     const e=new Error((body&&body.error)||('提取服务返回 '+r.status));
-    if(r.status<500&&body)e.noRetry=true; /* platform refused: retrying same link won't help */
+    if(r.status<500&&body)e.noRetry=true; /* platform refused: other lines would get the same answer */
     throw e;
-  });
-  parseCache.set(url,{at:Date.now(),result:j});
-  return j;
+  },attempts);
+}
+async function parseLink(shareText,url){
+  const hit=parseCache.get(url);
+  if(hit&&Date.now()-hit.at<600000)return hit.result;
+  const apis=parseApis();
+  let lastErr=null;
+  for(let i=0;i<apis.length;i++){
+    try{
+      /* one attempt per line when a fallback exists, so a blocked line
+         fails over fast instead of retrying into the same wall */
+      const j=await parseLinkOn(apis[i],shareText,apis.length>1?1:2);
+      lastParseApi=apis[i];
+      try{localStorage.setItem('parseApiPreferred',apis[i])}catch(e){}
+      parseCache.set(url,{at:Date.now(),result:j});
+      return j;
+    }catch(e){
+      if(e&&e.noRetry)throw e;
+      lastErr=e;
+      if(i<apis.length-1)setStatus('当前线路不通，正在自动切换备用线路…');
+    }
+  }
+  throw lastErr||new Error('提取服务不可用');
 }
 async function downloadMedia(mediaUrl,onProgress){
   return withRetry(async()=>{
@@ -971,7 +1007,8 @@ $('statusRetry').onclick=()=>{hideLinkFailure();extractLink()};
 $('statusCopyDiag').onclick=async()=>{
   if(!lastLinkFail)return;
   let host='';try{host=new URL(lastLinkFail.url).hostname}catch(e){}
-  let apiHost='';try{apiHost=new URL(parseApi()).hostname}catch(e){}
+  const apiHost=parseApis().map(a=>{try{return new URL(a).hostname}catch(e){return a}}).join(' / ')
+    +(lastParseApi?'（上次成功：'+(()=>{try{return new URL(lastParseApi).hostname}catch(e){return lastParseApi}})()+'）':'');
   const diag=['阿诺音乐提取诊断','版本：'+APP_VERSION+' ('+BUILD_ID+')','时间：'+lastLinkFail.at,
     '失败阶段：'+lastLinkFail.stage,'错误：'+lastLinkFail.error,'链接域名：'+host,
     '提取服务：'+(apiHost||'未配置'),'联网状态：'+(navigator.onLine?'在线':'离线'),
@@ -998,7 +1035,7 @@ async function extractLink(){
   try{
     if(api){
       setStatus('1/4 正在解析链接…');
-      const j=await parseLink(api,shareText,url);
+      const j=await parseLink(shareText,url);
       if(j.cover){const img=new Image();img.src=j.cover} /* preload cover in parallel with download */
       const candidates=[...new Set([j.proxyAudioUrl,j.audioUrl,j.proxyVideoUrl,j.videoUrl].filter(Boolean))];
       if(!candidates.length)throw new Error('解析成功但没有可下载的音频/视频地址。');
