@@ -188,14 +188,21 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 .authCard input:focus{border-color:rgba(106,169,216,.65)}
 .authCard input::placeholder{color:#5f7d94}
 #authBtn{width:100%;padding:15px;border-radius:18px;color:#ffffff;font-weight:750;font-size:16px;background:linear-gradient(145deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));box-shadow:0 14px 34px rgba(106,169,216,.32)}
-#authMsg{color:var(--gold-deep);font-size:13px;min-height:18px;text-align:center;margin-top:12px}
+#authMsg{color:var(--gold-deep);font-size:13px;min-height:18px;text-align:center;margin-top:12px;line-height:1.6}
+#auth{overflow-y:auto;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 24px)}
+.authRow{display:flex;gap:10px;margin-top:10px}
+.authRow button{flex:1;padding:12px;border-radius:16px;font-weight:700;color:var(--gold-deep);background:rgba(255,255,255,.7);border:1px solid var(--line)}
+.authDivider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:16px 0 12px}
+.authDivider::before,.authDivider::after{content:"";flex:1;height:1px;background:var(--line)}
+#localBtn{width:100%;padding:13px;border-radius:18px;font-weight:700;color:var(--gold-deep);background:rgba(255,255,255,.7);border:1px solid var(--line)}
+#guestBtn{width:100%;margin-top:8px;color:var(--muted);font-size:14px;font-weight:650}
 /* Splash 开屏 */
-#splash{position:fixed;inset:0;height:100dvh;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:radial-gradient(120% 70% at 85% -10%,rgba(147,197,253,.85),transparent 55%),radial-gradient(110% 65% at 10% 105%,rgba(34,211,238,.75),transparent 55%),linear-gradient(175deg,#1d4ed8 0%,#2563eb 34%,#0ea5e9 68%,#22d3ee 100%)}
+#splash{position:fixed;inset:0;height:100dvh;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:linear-gradient(175deg,#eaf5ff 0%,#dbeafe 38%,#bfdbfe 72%,#93c5fd 100%)}
 #splash::before{content:"";position:absolute;inset:0;background:radial-gradient(45% 32% at 50% 38%,rgba(255,255,255,.28),transparent 70%)}
-#splash .slogan{position:relative;margin-top:calc(25dvh - .6em);color:#fff;font-size:clamp(56px,16vw,84px);font-weight:900;font-style:italic;letter-spacing:.02em;text-align:center;line-height:1.15;padding:0 20px;text-shadow:0 6px 30px rgba(30,64,175,.45)}
-#splash .splashBrand{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;color:#fff}
+#splash .slogan{position:relative;margin-top:calc(25dvh - .6em);color:#1e3a8a;font-size:clamp(56px,16vw,84px);font-weight:900;font-style:italic;letter-spacing:.02em;text-align:center;line-height:1.15;padding:0 20px;text-shadow:0 4px 24px rgba(255,255,255,.65)}
+#splash .splashBrand{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;color:#1e3a8a}
 #splash .splashBrandRow{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;letter-spacing:.14em}
-#splash .splashVersion{margin-top:9px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:300;letter-spacing:.22em;color:rgba(219,234,248,.88)}
+#splash .splashVersion{margin-top:9px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:300;letter-spacing:.22em;color:rgba(30,58,138,.72)}
 #splash .splashVersion i{width:5px;height:5px;border-radius:50%;background:#bfdbfe;flex:0 0 auto}
 #updatePrompt{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid rgba(168,208,240,.6);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);box-shadow:0 18px 44px rgba(74,134,196,.28);color:#2c5f8a;font-size:13px;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;max-width:calc(100vw - 32px);white-space:nowrap}
 #updatePrompt.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -269,17 +276,23 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.3.6</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.4.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
   <h2>阿诺音乐</h2>
   <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="authCard glass">
-    <input type="text" id="authName" aria-label="账号名字" placeholder="账号名字" autocomplete="username">
+    <input type="email" id="authName" aria-label="邮箱" placeholder="邮箱（云端账号）" autocomplete="email" inputmode="email">
     <input type="password" id="authPass" aria-label="密码" placeholder="密码" autocomplete="current-password">
-    <button id="authBtn">注册登录</button>
-    <div id="authMsg"></div>
+    <button id="authBtn">云端登录</button>
+    <div class="authRow"><button id="registerBtn">注册账号</button><button id="forgotBtn">忘记密码</button></div>
+    <div id="authMsg" role="status" aria-live="polite"></div>
+    <div class="authDivider">本地游客（不联网）</div>
+    <input type="text" id="localName" aria-label="本地账号名字" placeholder="本地账号名字" autocomplete="username">
+    <input type="password" id="localPass" aria-label="本地密码" placeholder="本地密码" autocomplete="current-password">
+    <button id="localBtn">本地进入</button>
+    <button id="guestBtn">游客直接进入</button>
   </div>
 </div>
 <header class="topbar">
@@ -349,12 +362,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
  <div class="glass" style="margin:12px;padding:20px 22px calc(20px + env(safe-area-inset-bottom));max-height:82dvh;overflow-y:auto;width:100%">
   <h3 id="privacyTitle" style="margin:0 0 12px">隐私说明</h3>
   <div style="font-size:14px;line-height:1.75;color:var(--text)">
-   <p>阿诺音乐是本地播放器。你的音乐文件、歌单、歌词缓存和设置保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里，不会上传到我们的服务器，我们也没有服务器接收你的音乐。</p>
-   <p>账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，不联网注册，也无法跨设备同步。忘记密码无法找回；清除浏览器数据会删除账号和音乐，请先导出备份。</p>
+   <p>阿诺音乐默认是本地播放器：不登录云端账号时，音乐文件、歌单、歌词缓存和设置只保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里。登录云端账号后，为实现换设备同步，你的歌曲信息、歌单、收藏和音频文件会上传到 Supabase 云端（音频存放在只有你本人可访问的私有存储桶中）。</p>
+   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱链接找回；换设备登录同一邮箱即可同步收藏、歌单和音频。本地游客账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，忘记本地密码无法找回；清除浏览器数据会删除本机数据，云端账号的数据仍可重新登录恢复，仍建议定期导出备份。</p>
    <p>为匹配封面和歌词，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面）、LRCLIB（歌词）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
    <p>抖音链接提取：若你配置了解析后端，分享链接会发送到该后端（你自己部署的免费云函数）解析公开分享页并代理下载媒体；未配置时浏览器直接请求通常会被平台拦截，应用会如实提示并建议保存到相册再提取。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
    <p>删除：在歌曲菜单里删除音乐会从本机移除该文件；退出登录不会删除音乐。在「更多」里可删除本机账号与全部数据（音乐、歌单、账号），删除后无法恢复。导出备份文件包含你的音乐，请妥善保管。</p>
-   <p>应用不含广告、统计分析或行为追踪，不收集设备标识。除上述封面/歌词查询和你主动粘贴的链接外，不向第三方发送数据。完整数据流说明见仓库 PRIVACY.md 与 DATA_FLOW.md。</p>
+   <p>应用不含广告、统计分析或行为追踪，不收集设备标识。除上述封面/歌词查询、你主动粘贴的链接，以及登录云端账号后的同步数据（Supabase）外，不向第三方发送数据。完整数据流说明见仓库 PRIVACY.md 与 DATA_FLOW.md。</p>
   </div>
   <button id="privacyClose" class="menuBtn" style="justify-content:center;margin-top:8px">知道了</button>
  </div>
@@ -365,12 +378,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.3.6</div>
-   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.3.6-20261228-1622</span><br>构建时间：<span id="aboutTime">2026-12-28 16:22 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
+   <div class="aboutVer" id="aboutVersion">V1.4.0</div>
+   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.4.0-20261228-1646</span><br>构建时间：<span id="aboutTime">2026-12-28 16:46 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
   </div>
-  <div class="changelog"><b>V1.3.6 更新说明</b>
-   · 去掉歌曲菜单手动「剪掉最后2秒」按钮，抖音导入自动剪最后2秒保留<br>
-   · 保留 PNG 桌面图标与收藏/歌单修复
+  <div class="changelog"><b>V1.4.0 更新说明</b>
+   · 新增云端账号：邮箱注册/登录/找回密码，换设备登录收藏、歌单和音频自动同步<br>
+   · 首次云端登录自动迁移本机歌曲并上传；本地游客账号保留，不登录也能用
   </div>
   <div id="aboutStatus" role="status" aria-live="polite"></div>
   <div id="aboutDiag" class="aboutMeta" style="margin:0 2px 10px"></div>
@@ -384,11 +397,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <div id="updatePrompt" role="status"><span id="updateText">新版本已准备好</span><button id="updateApply">更新</button><button id="updateLater">稍后</button></div>
 <audio id="audio" playsinline></audio>
 <script src="lame.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.3.6',BUILD_ID='ano-1.3.6-20261228-1622',BUILD_TIME='2026-12-28 16:22 KST';
+const APP_VERSION='V1.4.0',BUILD_ID='ano-1.4.0-20261228-1646',BUILD_TIME='2026-12-28 16:46 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -543,7 +557,7 @@ function loadPlaylists(){
   if(merged.length)savePlaylists(merged);
   return merged;
 }
-function savePlaylists(pl){localStorage.setItem(playlistsKey(),JSON.stringify(pl))}
+function savePlaylists(pl){localStorage.setItem(playlistsKey(),JSON.stringify(pl));scheduleCloudSync()}
 function playlistTracks(pl){return pl.trackIds.map(id=>tracks.find(t=>t.id===id)).filter(Boolean)}
 function artistOf(t){return (t&&(t.author||(t.identify&&t.identify.artist)))||'阿诺音乐'}
 function coverEl(t,cls,fallbackName){
@@ -570,10 +584,11 @@ function playlistMenu(pl){
     {icon:'＋',label:'添加歌曲',fn:()=>addSongsMenu(pl)},
     {icon:'✎',label:'重命名歌单',fn:()=>{
       const n=prompt('歌单名称',pl.name);if(!n||!n.trim())return;
-      const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);if(x){x.name=n.trim();savePlaylists(all);render()}
+      const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);if(x){x.name=n.trim();x.updatedAt=Date.now();savePlaylists(all);render()}
     }},
     {icon:'🗑',label:'删除歌单',danger:true,fn:()=>{
       if(!confirm('删除歌单「'+pl.name+'」？歌曲不会被删除'))return;
+      cloudDeletePlaylist(pl);
       savePlaylists(loadPlaylists().filter(y=>y.id!==pl.id));
       if(view.type==='playlist'&&view.id===pl.id)view={type:'home'};
       render();
@@ -591,10 +606,23 @@ function addSongsMenu(pl){
   }})));
 }
 function trackMenu(t,pl){
+  const favPl=loadPlaylists().find(x=>x.name==='收藏'||x.name==='我的收藏');
+  const isFav=!!(favPl&&favPl.trackIds.includes(t.id));
   const items=[
+    {icon:isFav?'♥':'♡',label:isFav?'取消收藏':'收藏',fn:()=>{
+      const all=loadPlaylists();
+      let fav=all.find(x=>x.name==='收藏'||x.name==='我的收藏');
+      if(!fav){fav={id:Date.now()+Math.random(),name:'收藏',trackIds:[],created:Date.now(),updatedAt:Date.now()};all.push(fav)}
+      if(fav.trackIds.includes(t.id)){
+        cloudDeletePlaylistItem(fav,t);
+        fav.trackIds=fav.trackIds.filter(id=>id!==t.id);
+        setStatus('已取消收藏');
+      }else{fav.trackIds.push(t.id);setStatus('已收藏')}
+      fav.updatedAt=Date.now();savePlaylists(all);render();
+    }},
     {icon:'✎',label:'重命名',fn:async()=>{
       const n=prompt('音乐名称',t.name);if(!n||!n.trim())return;
-      t.name=stripDouyinSuffix(n.trim());delete t.artwork;delete t.lyrics;await dbPut(t);
+      t.name=stripDouyinSuffix(n.trim());t.updatedAt=Date.now();delete t.artwork;delete t.lyrics;await dbPut(t);scheduleCloudSync();
       if(t.id===currentId){$('now').textContent=t.name;$('miniName').textContent=t.name;setCover(t.name,t)}
       render();scheduleRenameEnrich(t);
     }},
@@ -610,12 +638,14 @@ function trackMenu(t,pl){
     }}
   ];
   if(pl)items.push({icon:'－',label:'从歌单移除',fn:()=>{
+    cloudDeletePlaylistItem(pl,t);
     const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);
     if(x){x.trackIds=x.trackIds.filter(id=>id!==t.id);savePlaylists(all)}
     render();
   }});
   items.push({icon:'🗑',label:'删除音乐',danger:true,fn:async()=>{
     if(!confirm('删除「'+t.name+'」？'))return;
+    await cloudDeleteTrack(t);
     await dbDel(t.id);
     savePlaylists(loadPlaylists().map(x=>({...x,trackIds:x.trackIds.filter(id=>id!==t.id)})));
     if(t.id===currentId)stopPlayer();
@@ -626,7 +656,7 @@ function trackMenu(t,pl){
 function createPlaylist(firstTrackId){
   const n=prompt('歌单名称','我的歌单');if(!n||!n.trim())return;
   const all=loadPlaylists();
-  all.push({id:Date.now()+Math.random(),name:n.trim(),trackIds:firstTrackId?[firstTrackId]:[],created:Date.now()});
+  all.push({id:Date.now()+Math.random(),name:n.trim(),trackIds:firstTrackId?[firstTrackId]:[],created:Date.now(),updatedAt:Date.now()});
   savePlaylists(all);setStatus('已创建歌单「'+n.trim()+'」');render();
 }
 function playlistRow(name,count,coverTrack,onTap,onMore){
@@ -650,7 +680,7 @@ function trackRow(t,pl){
   const info=document.createElement('button');info.className='info';
   info.innerHTML='<div class="name"></div><div class="meta"></div>';
   info.children[0].textContent=(t.id===currentId?'♪ ':'')+t.name;
-  info.children[1].textContent=artistOf(t)+(t.duration?' · '+fmt(t.duration):'');
+  info.children[1].textContent=artistOf(t)+(t.duration?' · '+fmt(t.duration):'')+(t.blob?'':' · 云端');
   info.onclick=()=>play(t.id);
   const more=document.createElement('button');more.className='moreBtn';more.textContent='···';
   more.setAttribute('aria-label','更多操作');more.onclick=()=>trackMenu(t,pl);
@@ -800,8 +830,9 @@ async function addFile(file,options={}){
       try{const r=await extractMp3(file,options.trimEndSeconds);if(r.trimmed&&r.blob.size){blob=r.blob;duration=r.duration}}
       catch(e){/* decode failed: keep original audio rather than losing the import */}
     }
-    const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
+    const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
+    scheduleCloudSync();
     enrich(t);
     return t;
   }
@@ -809,8 +840,9 @@ async function addFile(file,options={}){
   try{
     const {blob,duration}=await extractMp3(file,options.trimEndSeconds||0);
     if(!blob.size||!duration)throw new Error('empty');
-    const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
+    const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
+    scheduleCloudSync();
     enrich(t);
     return t;
   }catch(e){
@@ -818,8 +850,9 @@ async function addFile(file,options={}){
     /* Extract failed: keep original only if it actually plays, never a fake track */
     const duration=await blobDuration(file);
     if(!duration)throw new Error('「'+name+'」提取失败且原文件无法播放，未添加。');
-    const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
+    const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
+    scheduleCloudSync();
     enrich(t);
     setStatus('此视频格式无法转码，已保存原文件播放其声音');
     return t;
@@ -957,6 +990,7 @@ async function enrich(t,termOverride){
         tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
     }catch(e){setStatus(e.message);return}
     const cur=tracks.find(x=>x.id===t.id);if(cur){cur.artwork=t.artwork;cur.lyrics=t.lyrics;cur.name=t.name}
+    scheduleCloudSync();
     render();
     if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
   }
@@ -1112,9 +1146,23 @@ function fetchJson(url,timeout=4000){
   return job;
 }
 /* Player */
-function play(id){
+async function play(id){
   const t=tracks.find(x=>x.id===id);if(!t)return;
   currentId=id;
+  if(!t.blob){
+    setStatus('正在从云端下载「'+t.name+'」…');
+    try{
+      t.blob=await downloadCloudBlob(t);
+      t.updatedAt=Date.now();
+      await dbPut(t);
+      const all=allTracks.find(x=>x.id===t.id);if(all)all.blob=t.blob;
+      setStatus('');
+    }catch(e){
+      setStatus('云端下载失败：'+cloudErr(e)+'。请检查网络后重试。');
+      return;
+    }
+    if(currentId!==id)return; /* user switched while downloading */
+  }
   if(objectUrl)URL.revokeObjectURL(objectUrl);
   objectUrl=URL.createObjectURL(t.blob);
   audio.src=objectUrl;$('now').textContent=t.name;$('miniName').textContent=t.name;$('miniArtist').textContent=artistOf(t);setCover(t.name,t);renderLyrics(t,0);enrich(t);
@@ -1162,7 +1210,362 @@ $('seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/100*aud
 
 function renderModes(){document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;localStorage.setItem('mode',mode);renderModes()});
-/* Auth: register / login, one account per person */
+/* ===== Supabase cloud account + sync (V1.4.0) =====
+   Email account, cross-device sync of tracks metadata + playlists +
+   favorites, audio blobs in private bucket `audio` at <uid>/<trackId>.<ext>,
+   lazy download on play when no local blob. Local guest account unchanged.
+   Schema-tolerant: unknown columns are stripped from writes one by one
+   (PostgREST PGRST204), so extra/missing optional columns never break sync;
+   failures are reported honestly and local data is never touched. */
+const SUPABASE_URL='https://lxlclmsbhcqapgrkstlf.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_9rMreON3XpegCujkB3A8mg_Vig3qCoT';
+let supabaseClient=null,cloudUser=null,cloudSyncing=false,cloudSyncTimer=null,
+    cloudSyncPending=false,cloudSuppressSchedule=false,enteringCloudFor=null;
+try{
+  if(window.supabase&&window.supabase.createClient)
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,
+      {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+}catch(e){supabaseClient=null}
+function cloudEmail(){return cloudUser?normalizeAccount(cloudUser.email).toLowerCase():''}
+function isCloudAccount(){return !!cloudUser&&currentAccount===cloudEmail()}
+function cloudErr(e){return (e&&(e.message||e.error_description||e.msg))||String(e||'未知错误')}
+function cloudUuid(){
+  if(crypto&&crypto.randomUUID)return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0;return (c==='x'?r:(r&0x3|0x8)).toString(16)});
+}
+function scheduleCloudSync(){
+  if(cloudSuppressSchedule||!cloudUser)return;
+  if(cloudSyncing){cloudSyncPending=true;return}
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer=setTimeout(()=>{syncNow(false).catch(()=>{})},1200);
+}
+/* Upsert/insert that adapts to the actual schema: on "column not found"
+   drop that field and retry; on missing unique constraint fall back to
+   plain insert; duplicate-key on insert counts as already-synced. */
+async function cloudWrite(table,row,opts){
+  opts=opts||{};
+  let payload={...row},insert=!!opts.insert,onConflict=opts.onConflict||null;
+  for(let i=0;i<16;i++){
+    let q=supabaseClient.from(table);
+    q=insert?q.insert(payload):q.upsert(payload,onConflict?{onConflict}:undefined);
+    const {error}=await q;
+    if(!error)return {ok:true,payload};
+    const msg=error.message||'';
+    const m=/Could not find the '([^']+)' column/.exec(msg)
+      ||/column (?:[a-zA-Z0-9_]+\.)?"?([a-zA-Z0-9_]+)"? (?:of relation|does not exist)/.exec(msg);
+    if(m&&Object.prototype.hasOwnProperty.call(payload,m[1])){delete payload[m[1]];continue}
+    if(insert&&error.code==='23505')return {ok:true,duplicate:true,payload};
+    if(onConflict&&/no unique|unique constraint|ON CONFLICT/i.test(msg)){insert=true;onConflict=null;continue}
+    return {ok:false,error};
+  }
+  return {ok:false,error:new Error(table+' 字段无法适配云端表结构')};
+}
+async function cloudSelect(table){
+  let r=await supabaseClient.from(table).select('*').eq('user_id',cloudUser.id);
+  if(r.error&&/user_id/.test(r.error.message||''))
+    r=await supabaseClient.from(table).select('*'); /* RLS still scopes rows */
+  if(r.error)throw r.error;
+  return r.data||[];
+}
+function trackCloudRow(t){
+  return {id:t.cloudId,user_id:cloudUser.id,title:t.name,name:t.name,
+    artist:artistOf(t)==='阿诺音乐'?'':artistOf(t),author:t.author||'',
+    cover:t.artwork||'',cover_url:t.artwork||'',
+    lyrics:t.lyrics?JSON.stringify(t.lyrics):null,
+    duration:t.duration||0,storage_path:t.storagePath||null,
+    source_url:t.sourceUrl||'',source_type:t.sourceType||'import',
+    mime:(t.blob&&t.blob.type)||'',content_type:(t.blob&&t.blob.type)||'',
+    size:(t.blob&&t.blob.size)||0,file_size:(t.blob&&t.blob.size)||0,
+    deleted_at:null,updated_at:new Date(t.updatedAt||Date.now()).toISOString()};
+}
+function parseCloudLyrics(v){
+  if(!v)return undefined;
+  if(typeof v==='object')return v;
+  try{return JSON.parse(v)}catch(e){return {type:'plain',lines:String(v).split(/\r?\n/).map(x=>[null,x])}}
+}
+async function uploadCloudBlob(t){
+  const path=cloudUser.id+'/'+t.cloudId+'.'+extOf(t);
+  const {error}=await supabaseClient.storage.from('audio')
+    .upload(path,t.blob,{contentType:(t.blob&&t.blob.type)||'audio/mpeg',upsert:true});
+  if(error)throw error;
+  t.storagePath=path;
+  return path;
+}
+async function downloadCloudBlob(t){
+  if(!supabaseClient||!cloudUser)throw new Error('未登录云端账号');
+  let path=t.storagePath||'';
+  if(path.startsWith('audio/'))path=path.slice('audio/'.length);
+  if(!path&&t.cloudId){
+    const {data,error}=await supabaseClient.storage.from('audio').list(cloudUser.id);
+    if(error)throw error;
+    const hit=(data||[]).find(f=>f.name.startsWith(t.cloudId));
+    if(hit)path=cloudUser.id+'/'+hit.name;
+  }
+  if(!path)throw new Error('云端没有这首歌的音频文件');
+  const {data,error}=await supabaseClient.storage.from('audio').download(path);
+  if(error)throw error;
+  t.storagePath=path;
+  return data;
+}
+async function cloudDeleteTrack(t){
+  if(!isCloudAccount()||!t.cloudId)return;
+  try{
+    /* Soft-delete tombstone first so other devices do not resurrect it;
+       if the schema has no deleted_at, fall back to hard delete. */
+    const r=await cloudWrite('tracks',{id:t.cloudId,user_id:cloudUser.id,
+      deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'id'});
+    if(!r.ok||!(r.payload&&'deleted_at' in r.payload)){
+      await supabaseClient.from('tracks').delete().eq('id',t.cloudId).eq('user_id',cloudUser.id);
+    }
+    if(t.storagePath){
+      const path=t.storagePath.startsWith('audio/')?t.storagePath.slice(6):t.storagePath;
+      await supabaseClient.storage.from('audio').remove([path]);
+    }
+    await supabaseClient.from('favorites').delete().eq('user_id',cloudUser.id).eq('track_id',t.cloudId);
+    await supabaseClient.from('playlist_items').delete().eq('track_id',t.cloudId);
+  }catch(e){setStatus('云端删除失败（本机已删除）：'+cloudErr(e))}
+}
+async function cloudDeletePlaylist(pl){
+  if(!isCloudAccount()||!pl.cloudPlaylistId)return;
+  try{
+    await supabaseClient.from('playlist_items').delete().eq('playlist_id',pl.cloudPlaylistId);
+    const r=await cloudWrite('playlists',{id:pl.cloudPlaylistId,user_id:cloudUser.id,
+      deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'id'});
+    if(!r.ok||!(r.payload&&'deleted_at' in r.payload))await supabaseClient.from('playlists').delete()
+      .eq('id',pl.cloudPlaylistId).eq('user_id',cloudUser.id);
+  }catch(e){/* next sync reports persistent errors */}
+}
+async function cloudDeletePlaylistItem(pl,t){
+  if(!isCloudAccount()||!pl.cloudPlaylistId||!t.cloudId)return;
+  try{
+    await supabaseClient.from('playlist_items').delete()
+      .eq('playlist_id',pl.cloudPlaylistId).eq('track_id',t.cloudId);
+    if(pl.name==='收藏'||pl.name==='我的收藏')
+      await supabaseClient.from('favorites').delete().eq('user_id',cloudUser.id).eq('track_id',t.cloudId);
+  }catch(e){}
+}
+async function syncNow(manual){
+  if(!supabaseClient||!cloudUser||!isCloudAccount())
+    return {ok:false,error:'未登录云端账号'};
+  if(cloudSyncing){cloudSyncPending=true;return {ok:false,error:'正在同步'}}
+  cloudSyncing=true;
+  const errors=[];
+  try{
+    if(manual)setStatus('正在同步云端…');
+    /* profile (best effort, schema varies) */
+    await cloudWrite('profiles',{id:cloudUser.id,user_id:cloudUser.id,
+      email:cloudEmail(),display_name:cloudEmail(),
+      updated_at:new Date().toISOString()},{onConflict:'id'}).catch(()=>{});
+    /* ---- pull ---- */
+    let cloudTracks=[],cloudPlaylists=[],cloudItems=[],cloudFavs=[];
+    try{cloudTracks=await cloudSelect('tracks')}catch(e){errors.push('歌曲表：'+cloudErr(e))}
+    try{cloudPlaylists=await cloudSelect('playlists')}catch(e){errors.push('歌单表：'+cloudErr(e))}
+    try{cloudItems=await cloudSelect('playlist_items')}catch(e){errors.push('歌单歌曲表：'+cloudErr(e))}
+    try{cloudFavs=await cloudSelect('favorites')}catch(e){errors.push('收藏表：'+cloudErr(e))}
+    allTracks=await dbAll();
+    const mine=allTracks.filter(t=>ownerOf(t)===currentAccount);
+    const byCloudId=new Map(mine.filter(t=>t.cloudId).map(t=>[t.cloudId,t]));
+    let pulled=0;
+    for(const row of cloudTracks){
+      if(!row||!row.id)continue;
+      const local=byCloudId.get(row.id);
+      if(row.deleted_at){
+        if(local){await dbDel(local.id);byCloudId.delete(row.id)}
+        continue;
+      }
+      const cloudUpdated=row.updated_at?Date.parse(row.updated_at)||0:0;
+      if(local){
+        if(cloudUpdated>(local.updatedAt||0)){
+          local.name=stripDouyinSuffix(row.title||row.name||local.name)||local.name;
+          local.author=row.author||row.artist||local.author||'';
+          if(row.cover||row.cover_url)local.artwork=row.cover||row.cover_url;
+          const ly=parseCloudLyrics(row.lyrics);if(ly)local.lyrics=ly;
+          if(row.duration)local.duration=row.duration;
+          if(row.storage_path)local.storagePath=row.storage_path;
+          local.updatedAt=cloudUpdated;
+          await dbPut(local);
+        }else if(row.storage_path&&!local.storagePath){
+          local.storagePath=row.storage_path;await dbPut(local);
+        }
+      }else{
+        const t={id:Date.now()+Math.random(),cloudId:row.id,
+          name:stripDouyinSuffix(row.title||row.name||'云端音乐')||'云端音乐',
+          blob:null,created:cloudUpdated||Date.now(),updatedAt:cloudUpdated||Date.now(),
+          duration:row.duration||0,owner:currentAccount,
+          author:row.author||row.artist||'',artwork:row.cover||row.cover_url||'',
+          lyrics:parseCloudLyrics(row.lyrics),storagePath:row.storage_path||'',
+          sourceType:row.source_type||'cloud',sourceUrl:row.source_url||'',candidateTitle:''};
+        await dbPut(t);mine.push(t);byCloudId.set(row.id,t);pulled++;
+      }
+    }
+    /* playlists + items + favorites merge (union, explicit deletes propagate) */
+    const localByCloudTrack=new Map(mine.filter(t=>t.cloudId).map(t=>[t.cloudId,t.id]));
+    let playlists=loadPlaylists();
+    const plByCloud=new Map(playlists.filter(p=>p.cloudPlaylistId).map(p=>[p.cloudPlaylistId,p]));
+    for(const row of cloudPlaylists){
+      if(!row||!row.id)continue;
+      if(row.deleted_at){
+        const dead=plByCloud.get(row.id);
+        if(dead){playlists=playlists.filter(x=>x!==dead);plByCloud.delete(row.id)}
+        continue;
+      }
+      let pl=plByCloud.get(row.id);
+      if(!pl){
+        pl={id:Date.now()+Math.random(),cloudPlaylistId:row.id,
+          name:row.name||row.title||'云端歌单',trackIds:[],created:Date.now(),updatedAt:0};
+        playlists.push(pl);plByCloud.set(row.id,pl);
+      }else if((row.updated_at?Date.parse(row.updated_at)||0:0)>(pl.updatedAt||0)){
+        pl.name=row.name||row.title||pl.name;
+      }
+    }
+    const itemsByPlaylist=new Map();
+    for(const it of cloudItems){
+      if(!it||!it.playlist_id||!it.track_id)continue;
+      if(!itemsByPlaylist.has(it.playlist_id))itemsByPlaylist.set(it.playlist_id,[]);
+      itemsByPlaylist.get(it.playlist_id).push(it);
+    }
+    for(const [cloudPlId,items] of itemsByPlaylist){
+      const pl=plByCloud.get(cloudPlId);if(!pl)continue;
+      items.sort((a,b)=>((a.position??a.sort_order??0)-(b.position??b.sort_order??0)));
+      for(const it of items){
+        const localId=localByCloudTrack.get(it.track_id);
+        if(localId!==undefined&&!pl.trackIds.includes(localId))pl.trackIds.push(localId);
+      }
+    }
+    if(cloudFavs.length){
+      let fav=playlists.find(p=>p.name==='收藏'||p.name==='我的收藏');
+      if(!fav){fav={id:Date.now()+Math.random(),name:'收藏',trackIds:[],created:Date.now(),updatedAt:Date.now()};playlists.push(fav)}
+      for(const f of cloudFavs){
+        const localId=localByCloudTrack.get(f.track_id);
+        if(localId!==undefined&&!fav.trackIds.includes(localId))fav.trackIds.push(localId);
+      }
+    }
+    cloudSuppressSchedule=true;
+    try{savePlaylists(playlists)}finally{cloudSuppressSchedule=false}
+    /* ---- push ---- */
+    allTracks=await dbAll();
+    const pushTracks=allTracks.filter(t=>ownerOf(t)===currentAccount);
+    let pushed=0,uploaded=0;
+    for(const t of pushTracks){
+      if(!t.cloudId){t.cloudId=cloudUuid();await dbPut(t)}
+      if(t.blob&&!t.storagePath){
+        try{await uploadCloudBlob(t);await dbPut(t);uploaded++}
+        catch(e){errors.push('音频上传「'+t.name+'」：'+cloudErr(e))}
+      }
+      const r=await cloudWrite('tracks',trackCloudRow(t),{onConflict:'id'});
+      if(r.ok)pushed++;else errors.push('歌曲同步「'+t.name+'」：'+cloudErr(r.error));
+    }
+    playlists=loadPlaylists();
+    const cloudIdByLocal=new Map(pushTracks.map(t=>[t.id,t.cloudId]));
+    for(const pl of playlists){
+      if(!pl.cloudPlaylistId)pl.cloudPlaylistId=cloudUuid();
+      const r=await cloudWrite('playlists',{id:pl.cloudPlaylistId,user_id:cloudUser.id,
+        name:pl.name,title:pl.name,deleted_at:null,
+        updated_at:new Date(pl.updatedAt||Date.now()).toISOString()},{onConflict:'id'});
+      if(!r.ok){errors.push('歌单同步「'+pl.name+'」：'+cloudErr(r.error));continue}
+      let pos=0;
+      for(const localId of pl.trackIds){
+        const cloudTrackId=cloudIdByLocal.get(localId);if(!cloudTrackId)continue;
+        const ir=await cloudWrite('playlist_items',{playlist_id:pl.cloudPlaylistId,
+          track_id:cloudTrackId,user_id:cloudUser.id,position:pos,sort_order:pos},
+          {onConflict:'playlist_id,track_id'});
+        if(!ir.ok)errors.push('歌单歌曲同步：'+cloudErr(ir.error));
+        pos++;
+        if(pl.name==='收藏'||pl.name==='我的收藏'){
+          const fr=await cloudWrite('favorites',{user_id:cloudUser.id,track_id:cloudTrackId},
+            {onConflict:'user_id,track_id'});
+          if(!fr.ok)errors.push('收藏同步：'+cloudErr(fr.error));
+        }
+      }
+    }
+    cloudSuppressSchedule=true;
+    try{savePlaylists(playlists);await refresh()}finally{cloudSuppressSchedule=false}
+    if(errors.length)
+      setStatus('云同步部分失败（本机音乐不受影响）：\n'+[...new Set(errors)].slice(0,4).join('\n'));
+    else if(manual||pulled||uploaded)
+      setStatus('云同步完成：歌曲 '+pushTracks.length+' 首 · 歌单 '+playlists.length+' 个'
+        +(uploaded?' · 新上传音频 '+uploaded+' 首':''));
+    return {ok:!errors.length,errors,pulled,pushed,uploaded};
+  }catch(e){
+    setStatus('云同步失败（本机音乐不受影响）：'+cloudErr(e));
+    return {ok:false,errors:[cloudErr(e)]};
+  }finally{
+    cloudSyncing=false;
+    if(cloudSyncPending){cloudSyncPending=false;scheduleCloudSync()}
+  }
+}
+/* First cloud login on this device: copy local guest songs/playlists into
+   the cloud account (guest originals kept), then sync uploads them. */
+async function migrateLocalToCloud(user){
+  const email=normalizeAccount(user.email).toLowerCase();
+  const flag='cloudMigrated:'+user.id;
+  if(localStorage.getItem(flag))return 0;
+  allTracks=await dbAll();
+  if(allTracks.some(t=>ownerOf(t)===email)){localStorage.setItem(flag,'1');return 0}
+  let sourceOwner=currentAccount;
+  let source=allTracks.filter(t=>ownerOf(t)===sourceOwner&&t.blob);
+  if(!source.length&&sourceOwner!==DEFAULT_ACCOUNT){
+    sourceOwner=DEFAULT_ACCOUNT;
+    source=allTracks.filter(t=>ownerOf(t)===sourceOwner&&t.blob);
+  }
+  if(!source.length){localStorage.setItem(flag,'1');return 0}
+  const idMap=new Map();let n=0;
+  for(const t of source){
+    const copy={...t,id:Date.now()+Math.random()+n,owner:email,updatedAt:Date.now()};
+    delete copy.cloudId;delete copy.storagePath;
+    await dbPut(copy);idMap.set(t.id,copy.id);n++;
+  }
+  const sourcePlaylists=sourceOwner===currentAccount?loadPlaylists()
+    :parsePlaylists(localStorage.getItem('playlists:'+sourceOwner));
+  if(sourcePlaylists.length){
+    const existing=parsePlaylists(localStorage.getItem('playlists:'+email));
+    for(const pl of sourcePlaylists){
+      const copy={id:Date.now()+Math.random(),name:pl.name,created:pl.created||Date.now(),
+        updatedAt:Date.now(),trackIds:pl.trackIds.map(id=>idMap.get(id)).filter(id=>id!==undefined)};
+      if(copy.trackIds.length||!existing.some(x=>x.name===copy.name))existing.push(copy);
+    }
+    localStorage.setItem('playlists:'+email,JSON.stringify(existing));
+  }
+  localStorage.setItem(flag,'1');
+  return n;
+}
+async function enterCloud(user){
+  if(!user||enteringCloudFor===user.id)return;
+  enteringCloudFor=user.id;
+  cloudUser=user;
+  try{
+    const migrated=await migrateLocalToCloud(user);
+    setActiveAccount(cloudEmail());
+    $('auth').classList.add('hide');
+    view={type:'home'};searchQuery='';
+    stopPlayer();
+    await refresh();
+    setStatus('云端账号 '+cloudEmail()
+      +(migrated?'，已迁移本机 '+migrated+' 首歌，正在上传同步…':'，正在同步…'));
+    syncNow(true).catch(()=>{});
+  }catch(e){
+    setStatus('云端登录后初始化失败：'+cloudErr(e));
+  }finally{enteringCloudFor=null}
+}
+function cloudAuthError(e){
+  const m=cloudErr(e);
+  if(/Invalid login credentials/i.test(m))return '邮箱或密码不对';
+  if(/Email not confirmed/i.test(m))return '请先去邮箱点确认链接，再登录';
+  if(/already registered|already exists/i.test(m))return '这个邮箱已注册，请直接登录';
+  if(/rate limit|too many/i.test(m))return '操作太频繁，请稍后再试';
+  if(/Password should be at least/i.test(m))return '密码至少 6 位';
+  return m;
+}
+function cloudCredentials(){
+  const email=$('authName').value.trim().toLowerCase(),pass=$('authPass').value;
+  if(!supabaseClient){$('authMsg').textContent='云端服务加载失败，请检查网络后刷新；也可以先用本地游客进入。';return null}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('authMsg').textContent='输入正确的邮箱';return null}
+  if(!pass){$('authMsg').textContent='输入密码';return null}
+  return {email,pass};
+}
+
+/* Auth: cloud email account + local guest account */
 function loadUsers(){try{return JSON.parse(localStorage.getItem('users')||'{}')}catch(e){return{}}}
 function saveUsers(u){localStorage.setItem('users',JSON.stringify(u))}
 async function hashPass(salt,pass){
@@ -1182,25 +1585,55 @@ async function enterApp(name){
   setStatus('欢迎回来，'+name);
 }
 $('authBtn').onclick=async()=>{
-  const name=$('authName').value.trim(),pass=$('authPass').value;
-  if(!name||!pass){$('authMsg').textContent='输入账号名字和密码';return}
+  const c=cloudCredentials();if(!c)return;
+  $('authMsg').textContent='正在登录…';
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:c.email,password:c.pass});
+  if(error){$('authMsg').textContent=cloudAuthError(error);return}
+  $('authMsg').textContent='';
+  await enterCloud(data.user);
+};
+$('registerBtn').onclick=async()=>{
+  const c=cloudCredentials();if(!c)return;
+  if(c.pass.length<6){$('authMsg').textContent='密码至少 6 位';return}
+  $('authMsg').textContent='正在注册…';
+  const {data,error}=await supabaseClient.auth.signUp({email:c.email,password:c.pass,
+    options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+  if(error){$('authMsg').textContent=cloudAuthError(error);return}
+  if(data.session&&data.user){$('authMsg').textContent='';await enterCloud(data.user)}
+  else $('authMsg').textContent='注册成功，请去邮箱点确认链接，再回来登录。';
+};
+$('forgotBtn').onclick=async()=>{
+  const email=$('authName').value.trim().toLowerCase();
+  if(!supabaseClient){$('authMsg').textContent='云端服务加载失败，请检查网络后刷新。';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('authMsg').textContent='先输入邮箱，再点忘记密码';return}
+  $('authMsg').textContent='正在发送重置邮件…';
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,
+    {redirectTo:window.location.origin+window.location.pathname});
+  $('authMsg').textContent=error?cloudAuthError(error):'重置邮件已发送，请去邮箱点链接设置新密码。';
+};
+$('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('authBtn').click()});
+async function localAuth(){
+  const name=$('localName').value.trim(),pass=$('localPass').value;
+  if(!name||!pass){$('authMsg').textContent='输入本地账号名字和密码';return}
   const users=loadUsers();
-  /* Canonicalize a legacy spaced username key to the trimmed name. */
   if(!users[name]){
     const legacyKey=Object.keys(users).find(k=>normalizeAccount(k)===name);
     if(legacyKey){users[name]=users[legacyKey];delete users[legacyKey];saveUsers(users)}
   }
   const u=users[name];
   if(u){
-    if(await hashPass(u.salt,pass)!==u.hash){$('authMsg').textContent='密码不对';return}
+    if(await hashPass(u.salt,pass)!==u.hash){$('authMsg').textContent='本地密码不对';return}
   }else{
     const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
     users[name]={salt,hash:await hashPass(salt,pass),created:Date.now()};
     saveUsers(users);
   }
+  cloudUser=null;
   await enterApp(name);
-};
-$('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('authBtn').click()});
+}
+$('localBtn').onclick=localAuth;
+$('localPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('localBtn').click()});
+$('guestBtn').onclick=async()=>{cloudUser=null;await enterApp(DEFAULT_ACCOUNT)};
 function stopPlayer(){
   audio.pause();audio.removeAttribute('src');audio.load();currentId=null;
   document.body.classList.remove('playing');
@@ -1219,6 +1652,14 @@ $('searchInput').addEventListener('input',e=>{const v=e.target.value;clearTimeou
 $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu()});
 $('settingsBtn').onclick=()=>{
   openMenu(currentAccount+' · '+APP_VERSION,[
+    ...(isCloudAccount()
+      ?[{icon:'☁',label:'云端账号 · '+cloudEmail(),fn:()=>syncNow(true)},
+        {icon:'↻',label:'立即同步云端',fn:()=>syncNow(true)}]
+      :[{icon:'☁',label:'登录云端账号（换设备同步）',fn:()=>{
+          stopPlayer();view={type:'home'};clearSearch();
+          $('authMsg').textContent='登录后本机歌曲会自动迁移并同步到云端。';
+          $('auth').classList.remove('hide');
+        }}]),
     {icon:'ⓘ',label:'关于与版本（'+APP_VERSION+'）',fn:()=>openAbout()},
     {icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},
     {icon:'＋',label:'添加音乐',fn:openSheet},
@@ -1231,11 +1672,12 @@ $('settingsBtn').onclick=()=>{
       if(!confirm('再次确认删除？'))return;
       await deleteAccountData();setStatus('本机账号与全部数据已删除。');
     }},
-    {icon:'⏻',label:'退出登录',fn:()=>{
-      if(!confirm('退出登录？'))return;
+    {icon:'⏻',label:'退出登录',fn:async()=>{
+      if(!confirm('退出登录？本机和云端的音乐都不会被删除。'))return;
+      if(cloudUser&&supabaseClient){try{await supabaseClient.auth.signOut()}catch(e){}cloudUser=null}
       logout();
       stopPlayer();view={type:'home'};clearSearch();
-      $('authPass').value='';$('authMsg').textContent='';
+      $('authPass').value='';$('localPass').value='';$('authMsg').textContent='';
       $('auth').classList.remove('hide');
     }}
   ]);
@@ -1254,7 +1696,7 @@ function openAbout(){
   $('aboutVersion').textContent=APP_VERSION;
   $('aboutBuild').textContent=BUILD_ID;
   $('aboutTime').textContent=BUILD_TIME;
-  $('aboutStatus').textContent='当前已是 '+APP_VERSION+'。有新版本时，应用内会弹出更新提示。链接解析后端：'+(parseApi()||'未配置');
+  $('aboutStatus').textContent='当前已是 '+APP_VERSION+'。有新版本时，应用内会弹出更新提示。云端账号：'+(isCloudAccount()?cloudEmail()+'（已登录，自动同步）':'未登录（本地游客）')+'。链接解析后端：'+(parseApi()||'未配置');
   const d=dataDiagnostics();
   $('aboutDiag').textContent='本机数据诊断：账号 '+d.account+' · 当前可见歌曲 '+d.visibleTracks+' 首 · 本机全部歌曲 '+d.allTracks+' 首'
     +(d.hiddenTracks?'（另有 '+d.hiddenTracks+' 首不在当前账号下）':'')
@@ -1262,7 +1704,7 @@ function openAbout(){
   $('aboutWrap').style.display='flex';
 }
 window.openAbout=openAbout;
-/* ===== Backup / Restore (V1.3.6 Reliability) =====
+/* ===== Backup / Restore (V1.4.0 Reliability) =====
    ZIP (store-only, CRC32) with manifest.json + original audio blobs.
    Restore validates the whole package (CRC, size, SHA-256) BEFORE any
    write; a corrupt package leaves existing data untouched. */
@@ -1275,7 +1717,7 @@ async function sha256Hex(bytes){
   return '';
 }
 function extOf(t){
-  const m=/\.([a-z0-9]{2,5})$/i.exec(t.blob&&t.blob.name||'');
+  const m=/\.([a-z0-9]{2,5})$/i.exec((t.blob&&t.blob.name)||'');
   if(m)return m[1].toLowerCase();
   const map={'audio/mpeg':'mp3','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/opus':'opus','audio/flac':'flac','audio/webm':'webm','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'};
   return map[t.blob&&t.blob.type]||'bin';
@@ -1339,6 +1781,7 @@ async function buildBackupBlob(){
   const mine=allTracks.filter(t=>ownerOf(t)===currentAccount);
   const entries=[];const songs=[];
   for(const t of mine){
+    if(!t.blob){try{t.blob=await downloadCloudBlob(t);await dbPut(t)}catch(e){throw new Error('「'+t.name+'」在云端，下载失败无法备份：'+cloudErr(e))}}
     const bytes=new Uint8Array(await t.blob.arrayBuffer());
     const file='audio/'+t.id+'.'+extOf(t);
     entries.push({name:file,bytes});
@@ -1425,7 +1868,7 @@ async function restoreBackup(file,mode){
     if(mode==='merge'&&existing.has(s.id)){skipped++;continue}
     const data=files.get(s.file);
     toWrite.push({id:s.id,name:stripDouyinSuffix(s.name)||s.name,blob:new Blob([data],{type:s.mime||'audio/mpeg'}),
-      created:s.created||Date.now(),duration:s.duration||0,owner:currentAccount,
+      created:s.created||Date.now(),updatedAt:Date.now(),duration:s.duration||0,owner:currentAccount,
       artwork:s.artwork||'',lyrics:s.lyrics||undefined,author:s.author||'',identify:s.identify||undefined,
       sourceType:s.sourceType||'import',sourceUrl:s.sourceUrl||'',candidateTitle:s.candidateTitle?stripDouyinSuffix(s.candidateTitle):''});
   }
@@ -1489,7 +1932,7 @@ async function restoreBackup(file,mode){
     try{await recoverRestore()}catch(_){}
     throw (e&&e.name==='QuotaExceededError')?storageError(e):e;
   }
-  stopPlayer();await refresh();
+  stopPlayer();await refresh();scheduleCloudSync();
   return {restored:toWrite.length,skipped,playlists:incoming.length,mode};
 }
 async function deleteAccountData(){
@@ -1538,15 +1981,45 @@ $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
   dbAll,dbPut,dbDel,addFile,extractMp3,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
+  syncNow,enterCloud,cloudWrite,downloadCloudBlob,uploadCloudBlob,scheduleCloudSync,isCloudAccount,
+  get cloudUser(){return cloudUser},get supabaseClient(){return supabaseClient},
   get tracks(){return tracks},get allTracks(){return allTracks},
   get currentAccount(){return currentAccount}};
 
 renderModes();
-const sessionUser=normalizeAccount(localStorage.getItem('sessionUser'));
-if(sessionUser&&(loadUsers()[sessionUser]||Object.keys(loadUsers()).some(k=>normalizeAccount(k)===sessionUser))){
-  setActiveAccount(sessionUser);$('auth').classList.add('hide');
-  recoverRestore().catch(()=>{}).finally(()=>refresh().catch(()=>setStatus('本地存储不可用')));
+if(supabaseClient){
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    setTimeout(async()=>{
+      if(event==='PASSWORD_RECOVERY'&&session&&session.user){
+        const pw=prompt('设置新密码（至少 6 位）');
+        if(pw){
+          const {error}=await supabaseClient.auth.updateUser({password:pw});
+          alert(error?cloudAuthError(error):'密码已更新');
+        }
+        enterCloud(session.user);
+      }else if(event==='SIGNED_IN'&&session&&session.user
+        &&(!cloudUser||cloudUser.id!==session.user.id)){
+        enterCloud(session.user);
+      }
+    },0);
+  });
 }
+(async()=>{
+  await recoverRestore().catch(()=>{});
+  if(supabaseClient){
+    try{
+      const {data}=await supabaseClient.auth.getSession();
+      if(data&&data.session&&data.session.user){await enterCloud(data.session.user);return}
+    }catch(e){/* offline / CDN blocked: fall through to local guest */}
+  }
+  const sessionUser=normalizeAccount(localStorage.getItem('sessionUser'));
+  if(sessionUser&&sessionUser.includes('@')&&!supabaseClient)
+    $('authMsg').textContent='云端服务加载失败（可能离线），联网刷新后自动恢复云端账号；也可以先用本地游客进入。';
+  if(sessionUser&&(loadUsers()[sessionUser]||Object.keys(loadUsers()).some(k=>normalizeAccount(k)===sessionUser))){
+    setActiveAccount(sessionUser);$('auth').classList.add('hide');
+    refresh().catch(()=>setStatus('本地存储不可用'));
+  }
+})();
 /* PWA update: detect, prompt gently, never interrupt playback, never touch IndexedDB */
 if('serviceWorker' in navigator){
   let waitingWorker=null,updateApproved=false,updatePendingAfterPlay=false,lastUpdateCheck=0;
@@ -1586,25 +2059,8 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOLD=500,DISSOLVE=2500,FEATHER=50,TOTAL=3000;
   function applyDissolve(elapsed){
-    if(reduced){ /* gentle 3s fade instead of instant removal */
-      splash.style.opacity=String(Math.max(0,1-Math.max(0,elapsed-HOLD)/DISSOLVE));
-      return;
-    }
     const x=Math.min(1,Math.max(0,(elapsed-HOLD)/DISSOLVE));
-    const p=Math.pow(x,1.6);
-    const a=115-(115+FEATHER)*p,b=a+FEATHER;
-    const m='radial-gradient(ellipse farthest-corner at 50% 50%,'
-      +'#000 0%,#000 '+a.toFixed(2)+'%,'
-      +'rgba(0,0,0,.82) '+(a+FEATHER*.28).toFixed(2)+'%,'
-      +'rgba(0,0,0,.48) '+(a+FEATHER*.55).toFixed(2)+'%,'
-      +'rgba(0,0,0,.16) '+(a+FEATHER*.8).toFixed(2)+'%,'
-      +'rgba(0,0,0,0) '+b.toFixed(2)+'%)';
-    splash.style.webkitMaskImage=m;
-    splash.style.maskImage=m;
-    splash.style.webkitMaskRepeat='no-repeat';
-    splash.style.maskRepeat='no-repeat';
-    splash.style.webkitMaskSize='100% 100%';
-    splash.style.maskSize='100% 100%';
+    splash.style.opacity=String(Math.max(0,1-Math.pow(x,1.4)));
   }
   applyDissolve(0);
   const t0=performance.now();
