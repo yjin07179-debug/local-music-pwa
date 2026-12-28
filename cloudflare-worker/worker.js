@@ -121,7 +121,13 @@ export function awemeToResult(aweme, videoId) {
   const author = aweme.author || {};
   const videoUrl =
     firstUrl(video.play_addr) || firstUrl(video.playAddr) || firstUrl(video.download_addr) || '';
-  const audioUrl = firstUrl(music.play_url) || firstUrl(music.playUrl) || '';
+  let audioUrl = firstUrl(music.play_url) || firstUrl(music.playUrl) || '';
+  if (!audioUrl && videoUrl) {
+    try {
+      const embedded = new URL(videoUrl).searchParams.get('video_id') || '';
+      if (/^https?:\/\//.test(embedded)) audioUrl = embedded;
+    } catch (e) { /* keep original */ }
+  }
   const cover =
     firstUrl(video.cover) || firstUrl(video.origin_cover) || firstUrl(video.dynamic_cover) ||
     firstUrl(music.cover_large) || firstUrl(music.cover_medium) || firstUrl(author.avatar_thumb) || '';
