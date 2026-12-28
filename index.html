@@ -171,26 +171,6 @@ body.playing #playBtn,body.playing #miniPlay{animation:pulseGlow 1.6s ease-in-ou
 @keyframes pulseGlow{0%,100%{box-shadow:0 14px 34px rgba(106,169,216,.30)}50%{box-shadow:0 14px 52px rgba(74,134,196,.62)}}
 .track.playing{box-shadow:0 0 0 1px rgba(106,169,216,.25),0 12px 32px rgba(106,169,216,.10)}
 input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
-/* Passive song identification */
-#identifyWrap{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(70,110,150,.38);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
-#identifyWrap.open{opacity:1;visibility:visible}
-#identifyCard{width:min(100%,430px);padding:22px;transform:translateY(24px);transition:transform .34s cubic-bezier(.32,.72,.24,1)}
-#identifyWrap.open #identifyCard{transform:none}
-.identifyHead{display:flex;gap:16px;align-items:center}
-#identifyArt{width:82px;height:82px;border-radius:24px;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;color:var(--gold-deep);font-size:34px;background:linear-gradient(150deg,#eaf4fd,#bcd9f2);box-shadow:0 16px 36px rgba(106,169,216,.25)}
-#identifyArt img{width:100%;height:100%;object-fit:cover}
-.identifyKicker{color:var(--gold-deep);font-size:12px;font-weight:750;letter-spacing:.16em}
-#identifyTitle{font-size:21px;line-height:1.25;font-weight:760;margin-top:4px;overflow-wrap:anywhere}
-#identifyArtist{color:var(--muted);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
-#identifyText{color:var(--text);font-size:15px;line-height:1.65;margin:18px 2px}
-.identifyActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.identifyActions button,.identifySearch a{min-height:52px;border-radius:18px;padding:13px 12px;font-size:15px;font-weight:720;text-align:center;text-decoration:none}
-#identifyYes{color:#ffffff;background:linear-gradient(145deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));box-shadow:0 14px 32px rgba(106,169,216,.30)}
-#identifyNo,.identifySearch a{color:var(--gold-deep);background:rgba(255,255,255,.68);border:1px solid var(--line)}
-.identifySearch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-#identifyDone{width:100%;margin-top:10px;min-height:50px;border-radius:18px;color:#ffffff;font-weight:720;background:linear-gradient(145deg,var(--gold-bright),var(--gold))}
-#identifyWrap button:disabled{opacity:.55}
-@media (max-width:380px){.identifyActions,.identifySearch{grid-template-columns:1fr}}
 /* Auth gate */
 #auth{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(620px 460px at 50% -8%,rgba(106,169,216,.26),transparent 64%),linear-gradient(170deg,#f7fbff,var(--bg) 58%,#dceefb)}
 #auth.hide{display:none}
@@ -288,7 +268,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.3.1</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.3.2</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -362,29 +342,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   </div>
 </div>
 
-<div id="identifyWrap" role="dialog" aria-modal="true" aria-labelledby="identifyTitle">
-  <div id="identifyCard" class="glass">
-    <div class="identifyHead">
-      <div id="identifyArt">♪</div>
-      <div>
-        <div class="identifyKicker">听音识曲</div>
-        <div id="identifyTitle">识别到完整版</div>
-        <div id="identifyArtist"></div>
-      </div>
-    </div>
-    <p id="identifyText"></p>
-    <div class="identifyActions" id="identifyActions">
-      <button id="identifyYes">是，添加完整版</button>
-      <button id="identifyNo">否，只保留片段</button>
-    </div>
-    <div class="identifySearch" id="identifySearch" hidden>
-      <a id="identifyYoutube" target="_blank" rel="noopener">打开 YouTube 搜索</a>
-      <a id="identifyBilibili" target="_blank" rel="noopener">打开哔哩哔哩搜索</a>
-    </div>
-    <button id="identifyDone" hidden>知道了</button>
-  </div>
-</div>
-
 <input type="file" id="fileInput" accept="video/*,audio/*" multiple hidden>
 <input type="file" id="backupInput" accept=".zip,application/zip" hidden>
 <div id="privacyWrap" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
@@ -393,10 +350,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div style="font-size:14px;line-height:1.75;color:var(--text)">
    <p>阿诺音乐是本地播放器。你的音乐文件、歌单、歌词缓存和设置保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里，不会上传到我们的服务器，我们也没有服务器接收你的音乐。</p>
    <p>账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，不联网注册，也无法跨设备同步。忘记密码无法找回；清除浏览器数据会删除账号和音乐，请先导出备份。</p>
-   <p>为匹配封面、歌词和完整版信息，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面/曲目信息）、LRCLIB（歌词）、Internet Archive（完整版音频查找与下载）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
+   <p>为匹配封面和歌词，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面）、LRCLIB（歌词）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
    <p>抖音链接提取：若你配置了解析后端，分享链接会发送到该后端（你自己部署的免费云函数）解析公开分享页并代理下载媒体；未配置时浏览器直接请求通常会被平台拦截，应用会如实提示并建议保存到相册再提取。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
    <p>删除：在歌曲菜单里删除音乐会从本机移除该文件；退出登录不会删除音乐。在「更多」里可删除本机账号与全部数据（音乐、歌单、账号），删除后无法恢复。导出备份文件包含你的音乐，请妥善保管。</p>
-   <p>应用不含广告、统计分析或行为追踪，不收集设备标识。除上述封面/歌词/完整版查询和你主动粘贴的链接外，不向第三方发送数据。完整数据流说明见仓库 PRIVACY.md 与 DATA_FLOW.md。</p>
+   <p>应用不含广告、统计分析或行为追踪，不收集设备标识。除上述封面/歌词查询和你主动粘贴的链接外，不向第三方发送数据。完整数据流说明见仓库 PRIVACY.md 与 DATA_FLOW.md。</p>
   </div>
   <button id="privacyClose" class="menuBtn" style="justify-content:center;margin-top:8px">知道了</button>
  </div>
@@ -407,12 +364,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.3.1</div>
-   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.3.1-20261228-1152</span><br>构建时间：<span id="aboutTime">2026-12-28 11:52 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
+   <div class="aboutVer" id="aboutVersion">V1.3.2</div>
+   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.3.2-20261228-1202</span><br>构建时间：<span id="aboutTime">2026-12-28 12:02 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
   </div>
-  <div class="changelog"><b>V1.3.1 更新说明</b>
-   · 歌曲识别提速：封面、歌词、完整版信息并行识别，4 秒超时，识别结果缓存<br>
-   · 歌曲先显示、后台识别，不阻塞添加和播放；重命名识别防抖合并<br>
+  <div class="changelog"><b>V1.3.2 更新说明</b>
+   · 已取消听音识曲/完整版识别，不再弹出识别窗口、不再查找完整版<br>
+   · 保留封面与歌词自动匹配（并行查询、4 秒超时、结果缓存）<br>
    · 抖音链接提取支持解析后端，未配置或失败时回退保存相册再提取<br>
    之前版本已加入：关于与版本页、备份/恢复、隐私说明、性能与无障碍改进。
   </div>
@@ -431,7 +388,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.3.1',BUILD_ID='ano-1.3.1-20261228-1152',BUILD_TIME='2026-12-28 11:52 KST';
+const APP_VERSION='V1.3.2',BUILD_ID='ano-1.3.2-20261228-1202',BUILD_TIME='2026-12-28 12:02 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -503,7 +460,7 @@ async function refresh(){
   saveAccounts();
   tracks=allTracks.filter(t=>ownerOf(t)===currentAccount);
   render();
-  tracks.forEach(t=>{if((t.artwork===undefined||t.lyrics===undefined)&&!(t.sourceType==='link'&&t.identify===undefined))enrich(t)});
+  tracks.forEach(t=>{if(t.artwork===undefined||t.lyrics===undefined)enrich(t)});
 }
 /* Playlists: custom playlists reference track IDs only, audio never duplicated.
    Stored per account in localStorage; IndexedDB tracks untouched. */
@@ -513,7 +470,7 @@ function playlistsKey(){return 'playlists:'+currentAccount}
 function loadPlaylists(){try{const v=JSON.parse(localStorage.getItem(playlistsKey())||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
 function savePlaylists(pl){localStorage.setItem(playlistsKey(),JSON.stringify(pl))}
 function playlistTracks(pl){return pl.trackIds.map(id=>tracks.find(t=>t.id===id)).filter(Boolean)}
-function artistOf(t){return (t&&t.identify&&t.identify.artist)||'阿诺音乐'}
+function artistOf(t){return (t&&(t.author||(t.identify&&t.identify.artist)))||'阿诺音乐'}
 function coverEl(t,cls,fallbackName){
   const c=document.createElement('div');c.className=cls+((t&&t.artwork)?' hasArt':'');
   c.style.background=coverBg(fallbackName||(t?t.name:'阿诺音乐'));
@@ -562,9 +519,9 @@ function trackMenu(t,pl){
   const items=[
     {icon:'✎',label:'重命名',fn:async()=>{
       const n=prompt('音乐名称',t.name);if(!n||!n.trim())return;
-      t.name=n.trim();delete t.artwork;delete t.lyrics;delete t.identify;await dbPut(t);
+      t.name=n.trim();delete t.artwork;delete t.lyrics;await dbPut(t);
       if(t.id===currentId){$('now').textContent=t.name;$('miniName').textContent=t.name;setCover(t.name,t)}
-      render();scheduleRenameRecognize(t);
+      render();scheduleRenameEnrich(t);
     }},
     {icon:'＋',label:'添加到歌单',fn:()=>{
       const pls=loadPlaylists();
@@ -755,13 +712,13 @@ async function addFile(file,options={}){
   const isVideo=file.type.startsWith('video/')||(!file.type&&VIDEO_EXT.test(file.name));
   if(!isAudio&&!isVideo)throw new Error('不支持的格式：'+file.name+'，未添加。');
   const sourceType=options.sourceType||(isVideo?'video':'import');
-  const sourceMeta={sourceType,sourceUrl:options.sourceUrl||'',candidateTitle:options.candidateTitle||'',...(options.artwork?{artwork:options.artwork}:{}),...(options.author?{identify:{status:'link-parse',artist:options.author}}:{})};
+  const sourceMeta={sourceType,sourceUrl:options.sourceUrl||'',candidateTitle:options.candidateTitle||'',...(options.artwork?{artwork:options.artwork}:{}),...(options.author?{author:options.author}:{})};
   if(isAudio){
     const duration=await blobDuration(file);
     if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
     const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
-    if(sourceType!=='link')enrich(t);
+    enrich(t);
     return t;
   }
   setStatus('正在提取「'+name+'」的音频…');
@@ -770,7 +727,7 @@ async function addFile(file,options={}){
     if(!blob.size||!duration)throw new Error('empty');
     const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
-    if(sourceType!=='link')enrich(t);
+    enrich(t);
     return t;
   }catch(e){
     if(e&&/存储|保存失败/.test(e.message))throw e;
@@ -779,7 +736,7 @@ async function addFile(file,options={}){
     if(!duration)throw new Error('「'+name+'」提取失败且原文件无法播放，未添加。');
     const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),duration,owner:currentAccount,...sourceMeta};
     await dbPut(t);
-    if(sourceType!=='link')enrich(t);
+    enrich(t);
     setStatus('此视频格式无法转码，已保存原文件播放其声音');
     return t;
   }
@@ -801,7 +758,6 @@ $('fileInput').onchange=async e=>{
     await refresh();
   }
   if(files.length)setStatus((added.length?'已添加 '+added.length+' 首。':'')+(fails.length?'\n'+fails.join('\n'):''));
-  added.filter(t=>t&&t.sourceType==='video').forEach(t=>queueIdentify(t,{candidateTitle:t.name}));
 };
 
 /* Link extraction */
@@ -830,8 +786,7 @@ $('linkBtn').onclick=async()=>{
         new File([blob],title+'.'+(isAudio?'mp3':'mp4'),{type:blob.type||(isAudio?'audio/mpeg':'video/mp4')}),
         {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||''}
       );
-      await refresh();setStatus('已保存「'+track.name+'」，正在识别完整版…');$('linkInput').value='';
-      queueIdentify(track,{candidateTitle:title,shareText,sourceUrl:url});
+      await refresh();setStatus('已保存「'+track.name+'」');$('linkInput').value='';
       return;
     }catch(e){
       setStatus('链接解析失败：'+(e.message||e)+'\n'+albumGuide);
@@ -849,8 +804,7 @@ $('linkBtn').onclick=async()=>{
         new File([blob],'链接音乐.'+(blob.type.includes('audio')?'mp3':'mp4'),{type:blob.type}),
         {sourceType:'link',sourceUrl:url,candidateTitle}
       );
-      await refresh();setStatus('已保存「'+track.name+'」，正在识别完整版…');$('linkInput').value='';
-      queueIdentify(track,{candidateTitle,shareText,sourceUrl:url});
+      await refresh();setStatus('已保存「'+track.name+'」');$('linkInput').value='';
       return;
     }
     throw new Error('not media');
@@ -874,12 +828,11 @@ function parseLrc(lrc){
 }
 const enrichInFlight=new Map();
 const renameTimers=new Map();
-function scheduleRenameRecognize(t){
+function scheduleRenameEnrich(t){
   clearTimeout(renameTimers.get(t.id));
   renameTimers.set(t.id,setTimeout(()=>{
     renameTimers.delete(t.id);
     enrich(t);
-    if(t.sourceType==='link'||t.sourceType==='video')queueIdentify(t,{candidateTitle:t.name,force:true});
   },600));
 }
 async function enrich(t,termOverride){
@@ -916,10 +869,10 @@ async function enrich(t,termOverride){
       await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');const st=tx.objectStore('tracks');
         const q=st.get(t.id);
         q.onsuccess=()=>{if(q.result){const cur=q.result;cur.artwork=t.artwork;cur.lyrics=t.lyrics;
-          if(t.identify)cur.identify=t.identify;st.put(cur)}};
+          st.put(cur)}};
         tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
     }catch(e){setStatus(e.message);return}
-    const cur=tracks.find(x=>x.id===t.id);if(cur){cur.artwork=t.artwork;cur.lyrics=t.lyrics;cur.identify=t.identify;cur.name=t.name}
+    const cur=tracks.find(x=>x.id===t.id);if(cur){cur.artwork=t.artwork;cur.lyrics=t.lyrics;cur.name=t.name}
     render();
     if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
   }
@@ -984,7 +937,7 @@ function renderLyrics(t,atTime){
     lyricLines=[];lyricIdx=-1;setMiniLyric('');
     box.classList.remove('plain');
     if(!t||t.lyrics===undefined){
-      track.innerHTML='<div class="none">歌词识别中…</div>';
+      track.innerHTML='<div class="none">歌词加载中…</div>';
     }else if(t.lyrics.type==='instrumental'||!t.lyrics.lines||!t.lyrics.lines.length){
       track.innerHTML='<div class="none">纯音乐无歌词</div>';
     }else{
@@ -1026,10 +979,7 @@ function syncLyrics(time,force){
   else lyricAnimateTo(lyricTargetY(idx));
 }
 
-/* Passive identification: title/metadata based (true fingerprinting needs a paid API key) */
-function normalizeText(value){
-  return String(value||'').toLowerCase().normalize('NFKC').replace(/[\s\-_·・:：/\\|()[\]【】《》"'“”‘’.,，。!！?？]+/g,'');
-}
+/* Share-title parsing for link import + cached JSON fetch for cover/lyrics */
 function isGenericTitle(value){
   const text=String(value||'').trim();
   return !text||/^(链接音乐|未命名|音乐|音频|视频|抖音|douyin|music|audio|video|track|song)[\s\d_-]*$/i.test(text)
@@ -1061,7 +1011,7 @@ function candidateFromShare(text,url){
   }catch(e){}
   return '';
 }
-const jsonCache=new Map(); /* session cache + in-flight dedupe for identify APIs */
+const jsonCache=new Map(); /* session cache + in-flight dedupe for cover/lyrics APIs */
 function fetchJson(url,timeout=4000){
   if(jsonCache.has(url))return jsonCache.get(url);
   const job=(async()=>{
@@ -1077,210 +1027,6 @@ function fetchJson(url,timeout=4000){
   job.catch(()=>jsonCache.delete(url)); /* failures retry next time, successes cached */
   return job;
 }
-function matchScore(candidate,title,artist){
-  const c=normalizeText(candidate),t=normalizeText(title),a=normalizeText(artist);
-  if(!c||!t)return 0;
-  let score=0;
-  if(c===t)score=100;
-  else if(c.includes(t))score=78+Math.min(12,t.length);
-  else if(t.includes(c))score=72+Math.min(10,c.length);
-  else{
-    const chars=[...new Set(t)],hits=chars.filter(ch=>c.includes(ch)).length;
-    score=chars.length?Math.round(hits/chars.length*55):0;
-  }
-  if(a&&c.includes(a))score+=18;
-  return score;
-}
-async function identifyTrack(t,options={}){
-  if(t.identify&&!options.force)return t.identify;
-  const candidate=cleanCandidate(options.candidateTitle||t.candidateTitle||t.name);
-  if(isGenericTitle(candidate)){
-    t.identify={status:'no-title',candidate:'',decision:null,checkedAt:Date.now()};
-    if(t.artwork===undefined)t.artwork='';
-    if(t.lyrics===undefined)t.lyrics={type:'instrumental'};
-    await dbPut(t);render();
-    return t.identify;
-  }
-  if(!t.duration)t.duration=await blobDuration(t.blob);
-  setStatus('正在识别「'+candidate+'」的完整版…');
-  const [itunes,lrclib]=await Promise.allSettled([
-    fetchJson('https://itunes.apple.com/search?term='+encodeURIComponent(candidate)+'&media=music&entity=song&limit=10',4000),
-    fetchJson('https://lrclib.net/api/search?track_name='+encodeURIComponent(candidate),4000)
-  ]);
-  const matches=[];
-  if(itunes.status==='fulfilled'&&Array.isArray(itunes.value.results)){
-    for(const item of itunes.value.results){
-      if(!item.trackName)continue;
-      matches.push({
-        title:item.trackName,artist:item.artistName||'',album:item.collectionName||'',
-        fullDuration:item.trackTimeMillis?item.trackTimeMillis/1000:0,
-        artwork:item.artworkUrl100?item.artworkUrl100.replace('100x100','600x600'):'',
-        source:'iTunes',externalId:item.trackId||'',score:matchScore(candidate,item.trackName,item.artistName)
-      });
-    }
-  }
-  if(lrclib.status==='fulfilled'&&Array.isArray(lrclib.value)){
-    for(const item of lrclib.value){
-      if(!item.trackName)continue;
-      const found=matches.find(m=>normalizeText(m.title)===normalizeText(item.trackName)&&normalizeText(m.artist)===normalizeText(item.artistName));
-      if(found){
-        if(!found.fullDuration&&item.duration)found.fullDuration=item.duration;
-        found.source+='+LRCLIB';found.lrclibItem=item;
-      }else{
-        matches.push({
-          title:item.trackName,artist:item.artistName||'',album:item.albumName||'',
-          fullDuration:item.duration||0,artwork:'',source:'LRCLIB',externalId:item.id||'',
-          score:matchScore(candidate,item.trackName,item.artistName),lrclibItem:item
-        });
-      }
-    }
-  }
-  matches.sort((a,b)=>b.score-a.score||(b.fullDuration?1:0)-(a.fullDuration?1:0));
-  const best=matches[0];
-  if(!best||best.score<55||!best.fullDuration){
-    t.identify={status:'no-match',candidate,decision:null,checkedAt:Date.now()};
-    await dbPut(t);
-    enrich(t,candidate);
-    setStatus('已保存片段，未识别到可确认的完整版');
-    return t.identify;
-  }
-  const fragment=!!t.duration&&best.fullDuration>t.duration+Math.max(20,best.fullDuration*.2)&&t.duration/best.fullDuration<.82;
-  t.identify={
-    status:fragment?'fragment':'identified',candidate,title:best.title,artist:best.artist,album:best.album,
-    fullDuration:best.fullDuration,fragmentDuration:t.duration||0,artwork:best.artwork,
-    source:best.source,externalId:best.externalId,score:best.score,decision:null,checkedAt:Date.now()
-  };
-  if(best.artwork)t.artwork=best.artwork;
-  if(best.lrclibItem&&(t.lyrics===undefined||(t.lyrics&&t.lyrics.type==='instrumental'))){
-    const li=best.lrclibItem;
-    if(li.syncedLyrics)t.lyrics={type:'synced',lines:parseLrc(li.syncedLyrics)};
-    else if(li.plainLyrics)t.lyrics={type:'plain',lines:li.plainLyrics.split(/\r?\n/).map(x=>[null,x])};
-    else if(li.instrumental)t.lyrics={type:'instrumental'};
-  }
-  if(isGenericTitle(t.name))t.name=best.title+(fragment?'（片段）':'');
-  await dbPut(t);
-  const cur=tracks.find(x=>x.id===t.id);
-  if(cur){cur.name=t.name;cur.artwork=t.artwork;cur.identify=t.identify;cur.duration=t.duration}
-  render();
-  enrich(t,best.title);
-  if(fragment)await showIdentifyPrompt(t,t.identify);
-  else setStatus('已识别为「'+best.title+'」'+(best.artist?' · '+best.artist:''));
-  return t.identify;
-}
-const identifyQueue=[];let identifyRunning=0;
-function queueIdentify(t,options={}){
-  if(t.identify&&t.identify.status&&t.identify.status!=='link-parse'&&!options.force)return; /* cached */
-  if(identifyQueue.some(j=>j.t.id===t.id))return; /* dedupe */
-  identifyQueue.push({t,options});processIdentifyQueue();
-}
-function processIdentifyQueue(){
-  while(identifyRunning<3&&identifyQueue.length){ /* up to 3 songs in parallel */
-    const job=identifyQueue.shift();identifyRunning++;
-    identifyTrack(job.t,job.options)
-      .catch(()=>setStatus('完整版识别失败，已保留原音频'))
-      .finally(()=>{identifyRunning--;processIdentifyQueue()});
-  }
-}
-function parseArchiveLength(value){
-  if(typeof value==='number')return value;
-  const text=String(value||'').trim();
-  if(/^\d+(\.\d+)?$/.test(text))return parseFloat(text);
-  const parts=text.split(':').map(Number);
-  if(parts.length&&parts.every(Number.isFinite))return parts.reduce((sum,n)=>sum*60+n,0);
-  return 0;
-}
-async function addFullVersion(t,info){
-  const fullName=info.title+(info.artist?' - '+info.artist:'')+'（完整版）';
-  const existing=allTracks.find(x=>ownerOf(x)===ownerOf(t)&&(x.name===fullName||(x.identify&&x.identify.fullFor===t.id)));
-  if(existing)return existing;
-  const query='title:("'+info.title.replace(/"/g,'')+'") AND mediatype:(audio)'
-    +(info.artist?' AND creator:("'+info.artist.replace(/"/g,'')+'")':'');
-  const params=new URLSearchParams({q:query,rows:'8',output:'json'});
-  params.append('fl[]','identifier');params.append('fl[]','title');params.append('fl[]','creator');
-  const search=await fetchJson('https://archive.org/advancedsearch.php?'+params.toString(),12000);
-  const docs=search&&search.response&&Array.isArray(search.response.docs)?search.response.docs:[];
-  for(const doc of docs){
-    if(!doc.identifier)continue;
-    if(matchScore(info.title,doc.title||'',doc.creator||'')<55)continue;
-    let metadata;
-    try{metadata=await fetchJson('https://archive.org/metadata/'+encodeURIComponent(doc.identifier),12000)}catch(e){continue}
-    const files=Array.isArray(metadata.files)?metadata.files:[];
-    const candidates=files.filter(file=>{
-      const name=String(file.name||'');
-      const length=parseArchiveLength(file.length);
-      return /\.(mp3|m4a|ogg|opus|flac|wav)$/i.test(name)
-        &&(!length||(length>=info.fullDuration*.85&&length<=info.fullDuration*1.2))
-        &&(!file.size||Number(file.size)<180*1024*1024);
-    }).sort((a,b)=>Math.abs(parseArchiveLength(a.length)-info.fullDuration)-Math.abs(parseArchiveLength(b.length)-info.fullDuration));
-    for(const file of candidates){
-      try{
-        const path=file.name.split('/').map(encodeURIComponent).join('/');
-        const response=await fetch('https://archive.org/download/'+encodeURIComponent(doc.identifier)+'/'+path);
-        if(!response.ok)continue;
-        const blob=await response.blob();
-        if(!blob.size)continue;
-        const duration=await blobDuration(blob);
-        if(duration&&duration<info.fullDuration*.8)continue;
-        const fullTrack={
-          id:Date.now()+Math.random(),name:fullName,blob,created:Date.now(),
-          duration:duration||parseArchiveLength(file.length)||info.fullDuration,
-          owner:ownerOf(t),sourceType:'full',artwork:info.artwork||'',
-          identify:{status:'full-version',title:info.title,artist:info.artist,fullDuration:info.fullDuration,fullFor:t.id,decision:'yes',source:'Internet Archive',checkedAt:Date.now()}
-        };
-        await dbPut(fullTrack);
-        enrich(fullTrack,info.title);
-        return fullTrack;
-      }catch(e){}
-    }
-  }
-  return null;
-}
-function showIdentifyPrompt(t,info){
-  return new Promise(resolve=>{
-    const wrap=$('identifyWrap'),art=$('identifyArt');
-    $('identifyTitle').textContent=info.title;
-    $('identifyArtist').textContent=info.artist||'未知歌手';
-    art.innerHTML='';
-    if(info.artwork){
-      const img=document.createElement('img');img.src=info.artwork;img.alt='';art.appendChild(img);
-    }else art.textContent='♪';
-    $('identifyText').textContent='这段音频只有 '+fmt(info.fragmentDuration)+'，完整版是 '+fmt(info.fullDuration)+'。添加完整版？';
-    $('identifyActions').hidden=false;
-    $('identifySearch').hidden=true;
-    $('identifyDone').hidden=true;
-    $('identifyYes').disabled=false;$('identifyNo').disabled=false;
-    wrap.classList.add('open');
-    const close=()=>{wrap.classList.remove('open');resolve()};
-    $('identifyNo').onclick=async()=>{
-      info.decision='no';t.identify=info;await dbPut(t);
-      setStatus('只保留链接片段');
-      close();
-    };
-    $('identifyYes').onclick=async()=>{
-      $('identifyYes').disabled=true;$('identifyNo').disabled=true;
-      $('identifyText').textContent='正在查找可直接添加的完整版…';
-      info.decision='yes';t.identify=info;await dbPut(t);
-      let full=null;
-      try{full=await addFullVersion(t,info)}catch(e){}
-      if(full){
-        await refresh();
-        setStatus('已添加完整版「'+full.name+'」');
-        close();
-        return;
-      }
-      const query=encodeURIComponent(info.title+(info.artist?' '+info.artist:''));
-      $('identifyYoutube').href='https://www.youtube.com/results?search_query='+query;
-      $('identifyBilibili').href='https://search.bilibili.com/all?keyword='+query;
-      $('identifyText').textContent='已识别到完整版，但浏览器里没有可直接下载的完整音频。iTunes 只有 30 秒试听，不算完整版，所以没有添加。已保留原片段，可打开搜索查找。';
-      $('identifyActions').hidden=true;
-      $('identifySearch').hidden=false;
-      $('identifyDone').hidden=false;
-      setStatus('已识别完整版，暂无法直接添加');
-    };
-    $('identifyDone').onclick=close;
-  });
-}
-
 /* Player */
 function play(id){
   const t=tracks.find(x=>x.id===id);if(!t)return;
@@ -1418,7 +1164,7 @@ function openAbout(){
   $('aboutWrap').style.display='flex';
 }
 window.openAbout=openAbout;
-/* ===== Backup / Restore (V1.3.1 Reliability) =====
+/* ===== Backup / Restore (V1.3.2 Reliability) =====
    ZIP (store-only, CRC32) with manifest.json + original audio blobs.
    Restore validates the whole package (CRC, size, SHA-256) BEFORE any
    write; a corrupt package leaves existing data untouched. */
@@ -1500,7 +1246,7 @@ async function buildBackupBlob(){
     entries.push({name:file,bytes});
     songs.push({id:t.id,name:t.name,file,format:extOf(t),mime:t.blob.type||'',size:bytes.length,
       sha256:await sha256Hex(bytes),duration:t.duration||0,created:t.created||0,
-      artwork:t.artwork||'',lyrics:t.lyrics||null,identify:t.identify||null,
+      artwork:t.artwork||'',lyrics:t.lyrics||null,author:t.author||'',identify:t.identify||null,
       sourceType:t.sourceType||'import',sourceUrl:t.sourceUrl||'',candidateTitle:t.candidateTitle||''});
   }
   const manifest={format:BACKUP_FORMAT,backupVersion:BACKUP_VERSION,appVersion:APP_VERSION,
@@ -1582,7 +1328,7 @@ async function restoreBackup(file,mode){
     const data=files.get(s.file);
     toWrite.push({id:s.id,name:s.name,blob:new Blob([data],{type:s.mime||'audio/mpeg'}),
       created:s.created||Date.now(),duration:s.duration||0,owner:currentAccount,
-      artwork:s.artwork||'',lyrics:s.lyrics||undefined,identify:s.identify||undefined,
+      artwork:s.artwork||'',lyrics:s.lyrics||undefined,author:s.author||'',identify:s.identify||undefined,
       sourceType:s.sourceType||'import',sourceUrl:s.sourceUrl||'',candidateTitle:s.candidateTitle||''});
   }
   const incoming=Array.isArray(manifest.playlists)?manifest.playlists:[];
