@@ -1,11 +1,11 @@
 {
   "app": "阿诺音乐",
-  "version": "V1.5.7",
-  "buildId": "ano-1.5.7-20261228-2212",
-  "buildTime": "2026-12-28 22:12 KST",
+  "version": "V1.5.8",
+  "buildId": "ano-1.5.8-20261228-2214",
+  "buildTime": "2026-12-28 22:14 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "邮箱验证改回点链接，不用验证码"
+    "提取不再转码，修复音乐乱码"
   ]
 }

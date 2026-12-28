@@ -385,8 +385,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
    <h3 id="aboutTitle">阿诺音乐</h3>
    <div class="aboutVer" id="aboutVersion">V1.5.1</div>
   </div>
-  <div class="changelog"><b>V1.5.7 更新说明</b>
-   · 邮箱验证改回点链接，不用验证码<br>· 提取双线路自动切换<br>
+  <div class="changelog"><b>V1.5.8 更新说明</b>
+   · 提取不再转码，修复音乐乱码<br>· 提取双线路自动切换<br>
    · 一条线路不通自动换另一条
   </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -401,7 +401,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.7',BUILD_ID='ano-1.5.7-20261228-2212',BUILD_TIME='2026-12-28 22:12 KST';
+const APP_VERSION='V1.5.8',BUILD_ID='ano-1.5.8-20261228-2214',BUILD_TIME='2026-12-28 22:14 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -894,9 +894,11 @@ async function addFile(file,options={}){
       /* Decode once: extractMp3 reports source duration, so no separate
          metadata probe. <=4s keeps the original file (no re-encode). */
       try{
+        /* No re-encode anywhere: lamejs re-encode garbles on iPhone.
+           MP3 frame-trim only; other audio kept original. */
         const r=(/mpeg|mp3/i.test(file.type)||/\.mp3$/i.test(file.name))
           ?await trimMp3Frames(file,options.trimEndSeconds)
-          :await extractMp3(file,options.trimEndSeconds);
+          :null;
         if(r&&r.trimmed&&r.blob.size){blob=r.blob;duration=r.duration}
         else if(r)duration=r.sourceDuration||0;
       }catch(e){/* trim failed: fall through to probe, keep original */}
@@ -908,22 +910,12 @@ async function addFile(file,options={}){
     const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
     return persistAddedTrack(t);
   }
-  setStatus('正在提取「'+name+'」的音频…');
-  try{
-    const {blob,duration}=await extractMp3(file,options.trimEndSeconds||0);
-    if(!blob.size||!duration)throw new Error('empty');
-    const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
-    return await persistAddedTrack(t);
-  }catch(e){
-    if(e&&(e.persistError||/存储|保存失败/.test(e.message)))throw e;
-    /* Extract failed: keep original only if it actually plays, never a fake track */
-    const duration=await blobDuration(file);
-    if(!duration)throw new Error('「'+name+'」提取失败且原文件无法播放，未添加。');
-    const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
-    const saved=await persistAddedTrack(t);
-    setStatus('此视频格式无法转码，已保存原文件播放其声音');
-    return saved;
-  }
+  /* Video: keep original file and play its audio track directly.
+     Re-encoding garbles on iPhone; original plays clean. */
+  const duration=await blobDuration(file);
+  if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
+  const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
+  return persistAddedTrack(t);
 }
 
 
