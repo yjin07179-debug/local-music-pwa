@@ -296,7 +296,7 @@ async function handleRequest(request, fetchImpl = fetch) {
     try { body = await request.json(); } catch (e) { return fail('请求格式不正确。', 400, origin, 'bad_json'); }
     try {
       const result = await parseDouyin(body && (body.url || body.text), fetchImpl);
-      const base = url.origin + url.pathname.replace(/\/parse$/, '');
+      const base = 'https://' + url.host + '/functions/v1' + url.pathname.replace(/\/parse$/, '');
       if (result.audioUrl) result.proxyAudioUrl = base + '/proxy?url=' + encodeURIComponent(result.audioUrl);
       if (result.videoUrl) result.proxyVideoUrl = base + '/proxy?url=' + encodeURIComponent(result.videoUrl);
       return json(result, 200, origin);
