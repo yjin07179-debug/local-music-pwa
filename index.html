@@ -296,11 +296,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
     <div class="authRow"><button id="registerBtn">注册账号</button><button id="forgotBtn">忘记密码</button></div>
     <div id="otpWrap"><input type="text" id="otpCode" aria-label="6位邮箱验证码" placeholder="6位验证码" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]*"><button id="otpBtn">验证并进入</button><div class="authRow"><button id="otpResendBtn">重新发送验证码</button></div></div>
     <div id="authMsg" role="status" aria-live="polite"></div>
-    <div class="authDivider">本地游客（不联网）</div>
-    <input type="text" id="localName" aria-label="本地账号名字" placeholder="本地账号名字" autocomplete="username">
-    <input type="password" id="localPass" aria-label="本地密码" placeholder="本地密码" autocomplete="current-password">
-    <button id="localBtn">本地进入</button>
-    <button id="guestBtn">游客直接进入</button>
+    <div class="authDivider">或</div>
+    <button id="guestBtn">游客登录</button>
   </div>
 </div>
 <header class="topbar">
@@ -372,7 +369,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <h3 id="privacyTitle" style="margin:0 0 12px">隐私说明</h3>
   <div style="font-size:14px;line-height:1.75;color:var(--text)">
    <p>阿诺音乐默认是本地播放器：不登录云端账号时，音乐文件、歌单、歌词缓存和设置只保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里。登录云端账号后，为实现换设备同步，你的歌曲信息、歌单、收藏和音频文件会上传到 Supabase 云端（音频存放在只有你本人可访问的私有存储桶中）。</p>
-   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱6位验证码找回；换设备登录同一邮箱即可同步收藏、歌单和音频。本地游客账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，忘记本地密码无法找回；清除浏览器数据会删除本机数据，云端账号的数据仍可重新登录恢复。</p>
+   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱6位验证码找回；换设备登录同一邮箱即可同步收藏、歌单和音频。游客登录只保存在本机，清除浏览器数据会删除本机数据；可在右上角菜单里升级为邮箱账号，歌曲会自动迁移同步，云端数据可重新登录恢复。</p>
    <p>为匹配封面和歌词，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面）、LRCLIB（歌词）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
    <p>抖音链接提取：你主动粘贴的分享链接会发送到应用的提取服务，解析公开分享页并代理下载媒体；提取失败时应用会如实提示，并建议换个网络重试。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
    <p>删除：在歌曲菜单里删除音乐会删除该歌曲并自动同步；退出登录不会删除音乐。云端歌曲默认在线播放，只有你点「下载到本地」后音频才会保存到这台设备。</p>
@@ -389,8 +386,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
    <h3 id="aboutTitle">阿诺音乐</h3>
    <div class="aboutVer" id="aboutVersion">V1.5.1</div>
   </div>
-  <div class="changelog"><b>V1.5.5 更新说明</b>
-   · 修复云端播放乱码（完整下载播放）<br>· 提取双线路自动切换<br>
+  <div class="changelog"><b>V1.5.6 更新说明</b>
+   · 登录只保留邮箱账号和游客登录<br>· 游客可在菜单升级为邮箱账号<br>· 提取双线路自动切换<br>
    · 一条线路不通自动换另一条
   </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -405,7 +402,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.5',BUILD_ID='ano-1.5.5-20261228-2147',BUILD_TIME='2026-12-28 21:47 KST';
+const APP_VERSION='V1.5.6',BUILD_ID='ano-1.5.6-20261228-2152',BUILD_TIME='2026-12-28 21:52 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1811,7 +1808,7 @@ function cloudAuthError(e){
 }
 function cloudCredentials(){
   const email=$('authName').value.trim().toLowerCase(),pass=$('authPass').value;
-  if(!supabaseClient){$('authMsg').textContent='云端服务加载失败，请检查网络后刷新；也可以先用本地游客进入。';return null}
+  if(!supabaseClient){$('authMsg').textContent='云端服务加载失败，请检查网络后刷新；也可以先用游客登录。';return null}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('authMsg').textContent='输入正确的邮箱';return null}
   if(!pass){$('authMsg').textContent='输入密码';return null}
   return {email,pass};
@@ -1913,27 +1910,6 @@ $('forgotBtn').onclick=async()=>{
   showOtp('recovery',email,'6位验证码已发送到邮箱，输入后将密码改为上方填写的新密码。');
 };
 $('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('authBtn').click()});
-async function localAuth(){
-  const name=$('localName').value.trim(),pass=$('localPass').value;
-  if(!name||!pass){$('authMsg').textContent='输入本地账号名字和密码';return}
-  const users=loadUsers();
-  if(!users[name]){
-    const legacyKey=Object.keys(users).find(k=>normalizeAccount(k)===name);
-    if(legacyKey){users[name]=users[legacyKey];delete users[legacyKey];saveUsers(users)}
-  }
-  const u=users[name];
-  if(u){
-    if(await hashPass(u.salt,pass)!==u.hash){$('authMsg').textContent='本地密码不对';return}
-  }else{
-    const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
-    users[name]={salt,hash:await hashPass(salt,pass),created:Date.now()};
-    saveUsers(users);
-  }
-  cloudUser=null;
-  await enterApp(name);
-}
-$('localBtn').onclick=localAuth;
-$('localPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('localBtn').click()});
 $('guestBtn').onclick=async()=>{cloudUser=null;await enterApp(DEFAULT_ACCOUNT)};
 function stopPlayer(){
   audio.pause();audio.removeAttribute('src');audio.load();currentId=null;
@@ -1955,7 +1931,7 @@ $('settingsBtn').onclick=()=>{
   openMenu(currentAccount+' · '+APP_VERSION,[
     ...(isCloudAccount()
       ?[{icon:'☁',label:'云端账号 · '+cloudEmail()+'（自动同步）',fn:()=>setStatus('云端账号 '+cloudEmail()+'，添加、删除、重命名、收藏后自动同步。')}]
-      :[{icon:'☁',label:'登录云端账号（换设备同步）',fn:()=>{
+      :[{icon:'☁',label:'升级为邮箱账号（换设备同步）',fn:()=>{
           stopPlayer();view={type:'home'};clearSearch();
           $('authMsg').textContent='登录后本机歌曲会自动迁移并同步到云端。';
           $('auth').classList.remove('hide');
@@ -1970,7 +1946,7 @@ $('settingsBtn').onclick=()=>{
       if(cloudUser&&supabaseClient){try{await supabaseClient.auth.signOut()}catch(e){}cloudUser=null}
       logout();
       stopPlayer();view={type:'home'};clearSearch();
-      $('authPass').value='';$('localPass').value='';$('authMsg').textContent='';
+      $('authPass').value='';$('authMsg').textContent='';
       $('auth').classList.remove('hide');
     }}
   ]);
@@ -2297,7 +2273,7 @@ if(supabaseClient){
   }
   const sessionUser=normalizeAccount(localStorage.getItem('sessionUser'));
   if(sessionUser&&sessionUser.includes('@')&&!supabaseClient)
-    $('authMsg').textContent='云端服务加载失败（可能离线），联网刷新后自动恢复云端账号；也可以先用本地游客进入。';
+    $('authMsg').textContent='云端服务加载失败（可能离线），联网刷新后自动恢复云端账号；也可以先用游客登录。';
   if(sessionUser&&(loadUsers()[sessionUser]||Object.keys(loadUsers()).some(k=>normalizeAccount(k)===sessionUser))){
     setActiveAccount(sessionUser);$('auth').classList.add('hide');
     refresh().catch(()=>setStatus('本地存储不可用'));
