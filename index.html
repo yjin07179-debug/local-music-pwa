@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="阿诺音乐">
 <title>阿诺音乐</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-v2.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-v2.svg">
 <style>
 :root{
   --bg:#eef6fd;--gold:#6aa9d8;--gold-bright:#a8d0f0;--gold-deep:#4a86c4;
@@ -264,6 +264,21 @@ h1{font-size:34px}
 #menuWrap.open #menuSheet{transform:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7fc4;outline-offset:2px}
 .moreBtn{min-width:44px;min-height:44px}
+
+.emptyGuide{text-align:center;padding:34px 22px 40px;margin-top:14px}
+.emptyGuide img{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 30px rgba(106,169,216,.35)}
+.emptyGuide h2{font-size:21px;margin:16px 0 8px}
+.emptyGuide p{color:var(--muted);font-size:14px;line-height:1.75;margin:0 0 20px}
+.bigImport{display:block;width:100%;padding:17px;border-radius:20px;font-size:17px;font-weight:750;color:#fff;background:linear-gradient(120deg,#4a86c4,#6aa9d8);box-shadow:0 14px 28px rgba(74,134,196,.35)}
+.emptyGuide .subBtn{margin-top:12px;color:var(--gold-deep);font-weight:650;font-size:15px}
+.aboutHead{text-align:center;padding:6px 0 14px}
+.aboutHead img{width:84px;height:84px;border-radius:24px;box-shadow:0 16px 34px rgba(106,169,216,.38)}
+.aboutHead h3{font-size:23px;margin:14px 0 4px;letter-spacing:.14em}
+.aboutVer{color:var(--gold-deep);font-weight:750;font-size:16px}
+.aboutMeta{color:var(--muted);font-size:12.5px;line-height:1.9;margin-top:8px;word-break:break-all}
+.changelog{background:rgba(255,255,255,.62);border:1px solid rgba(106,169,216,.18);border-radius:19px;padding:15px 17px;font-size:14px;line-height:1.8;margin:6px 0 14px;text-align:left}
+.changelog b{display:block;margin-bottom:4px}
+#aboutStatus{color:var(--gold-deep);font-size:13.5px;line-height:1.65;min-height:20px;margin:4px 2px 10px;white-space:pre-wrap}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
   #lyrics .line{filter:none}
@@ -273,10 +288,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.2.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.2.1</span></div></div>
 </div>
 <div id="auth">
-  <img id="authMascot" src="icon.svg" alt="阿诺音乐">
+  <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
   <h2>阿诺音乐</h2>
   <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="authCard glass">
@@ -287,7 +302,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   </div>
 </div>
 <header class="topbar">
-  <div class="logo"><img src="icon.svg" alt=""><div class="logoText"><div class="cn">阿诺音乐</div><div class="en">ANO MUSIC</div></div></div>
+  <div class="logo"><img src="icon-v2.svg" alt=""><div class="logoText"><div class="cn">阿诺音乐</div><div class="en">ANO MUSIC</div></div></div>
   <div class="headActions">
     <button class="headBtn" id="searchBtn" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
     <button class="headBtn" id="addBtn" aria-label="添加音乐"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -386,6 +401,31 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <button id="privacyClose" class="menuBtn" style="justify-content:center;margin-top:8px">知道了</button>
  </div>
 </div>
+
+<div id="aboutWrap" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
+ <div class="glass" style="margin:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:86dvh;overflow-y:auto;width:100%">
+  <div class="aboutHead">
+   <img src="icon-v2.svg" alt="阿诺音乐">
+   <h3 id="aboutTitle">阿诺音乐</h3>
+   <div class="aboutVer" id="aboutVersion">V1.2.1</div>
+   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.2.1-20261228-1051</span><br>构建时间：<span id="aboutTime">2026-12-28 10:51 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
+  </div>
+  <div class="changelog"><b>V1.2.1 更新说明</b>
+   本次主要是让已有功能更容易找到，外观基本不变。<br>
+   · 新增「关于与版本」页，可核对当前版本<br>
+   · 备份导出 / 恢复入口移到显眼位置，带进度与结果提示<br>
+   · 隐私说明入口更清楚<br>
+   · 空音乐库增加大按钮「导入本地音乐」<br>
+   · 图标换新文件名，解决桌面图标不更新的缓存问题<br>
+   之前版本已加入：本地备份与恢复、隐私说明、性能与无障碍改进。
+  </div>
+  <div id="aboutStatus" role="status" aria-live="polite"></div>
+  <button id="aboutExport" class="menuBtn"><span>⇩</span>导出备份（数据管理）</button>
+  <button id="aboutRestore" class="menuBtn"><span>⇧</span>恢复备份（数据管理）</button>
+  <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
+  <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
+ </div>
+</div>
 <div id="updatePrompt" role="status"><span id="updateText">新版本已准备好</span><button id="updateApply">更新</button><button id="updateLater">稍后</button></div>
 <audio id="audio" playsinline></audio>
 <script src="lame.min.js"></script>
@@ -393,7 +433,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.2.0',BUILD_ID='ano-1.2.0-20261228-0348',BUILD_TIME='2026-12-28 03:48 KST';
+const APP_VERSION='V1.2.1',BUILD_ID='ano-1.2.1-20261228-1051',BUILD_TIME='2026-12-28 10:51 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -618,9 +658,11 @@ function render(){
     });
     list.appendChild(box);
     if(!tracks.length){
-      const e=document.createElement('div');e.className='emptyList';
-      e.innerHTML='还没有音乐<br>点右上角 ＋ 添加音乐';
+      const e=document.createElement('div');e.className='emptyGuide glass';
+      e.innerHTML='<img src="icon-v2.svg" alt=""><h2>还没有音乐</h2><p>把手机或电脑里的音乐、视频导入进来，<br>存在本机，免费离线听。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button><button class="subBtn" id="emptyRestoreBtn">已有备份？恢复备份</button>';
       list.appendChild(e);
+      e.querySelector('#emptyImportBtn').onclick=openSheet;
+      e.querySelector('#emptyRestoreBtn').onclick=()=>$('backupInput').click();
     }
     return;
   }
@@ -641,7 +683,9 @@ function render(){
   const cnt=document.createElement('div');cnt.id='count';cnt.textContent=songs.length+' 首 · 存在本机';
   head.appendChild(cnt);
   if(!songs.length){
-    list.innerHTML='<div class="emptyList">'+(pl?'歌单里还没有歌曲<br>点右上角添加歌曲':'还没有音乐<br>点右上角 ＋ 添加音乐')+'</div>';
+    if(pl){list.innerHTML='<div class="emptyList">歌单里还没有歌曲<br>点右上角添加歌曲</div>'}
+    else{list.innerHTML='<div class="emptyGuide glass"><img src="icon-v2.svg" alt=""><h2>还没有音乐</h2><p>导入本地音乐或视频，提取后存在本机离线听。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button></div>';
+      list.querySelector('#emptyImportBtn').onclick=openSheet}
     return;
   }
   const box=document.createElement('div');box.style.display='flex';box.style.flexDirection='column';box.style.gap='10px';
@@ -1278,11 +1322,12 @@ $('searchInput').addEventListener('input',e=>{const v=e.target.value;clearTimeou
   searchTimer=setTimeout(()=>{searchQuery=v;renderLimit=120;render()},90)});
 $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu()});
 $('settingsBtn').onclick=()=>{
-  openMenu(currentAccount,[
+  openMenu(currentAccount+' · '+APP_VERSION,[
+    {icon:'ⓘ',label:'关于与版本（'+APP_VERSION+'）',fn:()=>openAbout()},
     {icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},
     {icon:'＋',label:'添加音乐',fn:openSheet},
-    {icon:'⇩',label:'导出备份',fn:()=>exportBackup()},
-    {icon:'⇧',label:'恢复备份',fn:()=>$('backupInput').click()},
+    {icon:'⇩',label:'数据管理 · 导出备份',fn:()=>exportBackup()},
+    {icon:'⇧',label:'数据管理 · 恢复备份',fn:()=>$('backupInput').click()},
     {icon:'◐',label:'隐私说明',fn:()=>{$('privacyWrap').style.display='flex'}},
     {icon:'✕',label:'删除本机账号与全部数据',danger:true,fn:async()=>{
       if(!confirm('删除当前账号的全部音乐、歌单和账号？此操作无法恢复，建议先导出备份。'))return;
@@ -1299,7 +1344,16 @@ $('settingsBtn').onclick=()=>{
   ]);
 };
 
-/* ===== Backup / Restore (V1.2.0 Reliability) =====
+
+function openAbout(){
+  $('aboutVersion').textContent=APP_VERSION;
+  $('aboutBuild').textContent=BUILD_ID;
+  $('aboutTime').textContent=BUILD_TIME;
+  $('aboutStatus').textContent='当前已是 '+APP_VERSION+'。有新版本时，应用内会弹出更新提示。';
+  $('aboutWrap').style.display='flex';
+}
+window.openAbout=openAbout;
+/* ===== Backup / Restore (V1.2.1 Reliability) =====
    ZIP (store-only, CRC32) with manifest.json + original audio blobs.
    Restore validates the whole package (CRC, size, SHA-256) BEFORE any
    write; a corrupt package leaves existing data untouched. */
@@ -1565,6 +1619,11 @@ $('backupInput').onchange=async e=>{
     }}
   ]);
 };
+$('aboutClose').onclick=()=>{$('aboutWrap').style.display='none'};
+$('aboutWrap').addEventListener('click',e=>{if(e.target===$('aboutWrap'))$('aboutWrap').style.display='none'});
+$('aboutExport').onclick=async()=>{const st=$('aboutStatus');st.textContent='正在打包备份…';try{const m=await exportBackup();st.textContent='备份导出完成：'+m.songs.length+' 首歌、'+m.playlists.length+' 个歌单。'}catch(e){st.textContent='导出失败：'+(e.message||e)}};
+$('aboutRestore').onclick=()=>{$('aboutStatus').textContent='请选择备份 ZIP 文件，恢复前会先完整校验。';$('backupInput').click()};
+$('aboutPrivacy').onclick=()=>{$('aboutWrap').style.display='none';$('privacyWrap').style.display='flex'};
 $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
@@ -1603,44 +1662,45 @@ if('serviceWorker' in navigator){
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 /* Splash Radial Edge Dissolve: 3s total, cannot skip.
-   0-400ms full, 400-3000ms edges dissolve inward to center.
-   Elliptical radial mask (55% feather) intersected with 4-edge linear masks;
-   element itself never moves/scales. -webkit- prefix for iPhone Safari/PWA. */
+   iOS fix: -webkit-mask-composite:source-in with layered masks can render
+   fully transparent on iPhone Safari/PWA (splash vanished instantly).
+   Use ONE radial mask layer only (widely supported -webkit-mask-image),
+   no mask-composite. Edges dissolve inward to center, soft feather.
+   Driven by setInterval (rAF can be throttled/paused in iOS PWA launch),
+   with a hard removal timer so it never sticks. */
 (function(){
   const splash=$('splash');if(!splash)return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(()=>splash.remove(),350);return}
-  const HOLD=400,DISSOLVE=2600,FEATHER=55;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLD=500,DISSOLVE=2500,FEATHER=50,TOTAL=3000;
   function applyDissolve(elapsed){
+    if(reduced){ /* gentle 3s fade instead of instant removal */
+      splash.style.opacity=String(Math.max(0,1-Math.max(0,elapsed-HOLD)/DISSOLVE));
+      return;
+    }
     const x=Math.min(1,Math.max(0,(elapsed-HOLD)/DISSOLVE));
     const p=Math.pow(x,1.6);
-    const a=95-(95+FEATHER)*p,b=a+FEATHER;
-    const radial='radial-gradient(ellipse farthest-corner at 50% 50%,'
+    const a=115-(115+FEATHER)*p,b=a+FEATHER;
+    const m='radial-gradient(ellipse farthest-corner at 50% 50%,'
       +'#000 0%,#000 '+a.toFixed(2)+'%,'
-      +'rgba(0,0,0,.84) '+(a+FEATHER*.25).toFixed(2)+'%,'
-      +'rgba(0,0,0,.5) '+(a+FEATHER*.5).toFixed(2)+'%,'
-      +'rgba(0,0,0,.16) '+(a+FEATHER*.75).toFixed(2)+'%,'
+      +'rgba(0,0,0,.82) '+(a+FEATHER*.28).toFixed(2)+'%,'
+      +'rgba(0,0,0,.48) '+(a+FEATHER*.55).toFixed(2)+'%,'
+      +'rgba(0,0,0,.16) '+(a+FEATHER*.8).toFixed(2)+'%,'
       +'rgba(0,0,0,0) '+b.toFixed(2)+'%)';
-    const minDim=Math.min(innerWidth,innerHeight),fpx=.42*minDim;
-    const inset=(minDim/2+fpx*.35)*p,lo=inset-fpx,mid=inset-fpx/2;
-    const frame=dir=>'linear-gradient('+dir+',rgba(0,0,0,0) '+lo.toFixed(1)+'px,'
-      +'rgba(0,0,0,.5) '+mid.toFixed(1)+'px,#000 '+inset.toFixed(1)+'px,'
-      +'#000 calc(100% - '+inset.toFixed(1)+'px),'
-      +'rgba(0,0,0,.5) calc(100% - '+mid.toFixed(1)+'px),'
-      +'rgba(0,0,0,0) calc(100% - '+lo.toFixed(1)+'px))';
-    const m=radial+','+frame('to right')+','+frame('to bottom');
     splash.style.webkitMaskImage=m;
     splash.style.maskImage=m;
-    splash.style.webkitMaskComposite='source-in';
-    splash.style.maskComposite='intersect';
+    splash.style.webkitMaskRepeat='no-repeat';
+    splash.style.maskRepeat='no-repeat';
+    splash.style.webkitMaskSize='100% 100%';
+    splash.style.maskSize='100% 100%';
   }
   applyDissolve(0);
   const t0=performance.now();
-  (function frame(now){
-    const elapsed=now-t0;
+  const timer=setInterval(()=>{
+    const elapsed=performance.now()-t0;
     applyDissolve(elapsed);
-    if(elapsed<3000)requestAnimationFrame(frame);
-    else{applyDissolve(3000);splash.remove()}
-  })(t0);
+    if(elapsed>=TOTAL){clearInterval(timer);applyDissolve(TOTAL);splash.remove()}
+  },16);
+  setTimeout(()=>{clearInterval(timer);if(splash.parentNode)splash.remove()},3400);
 })();
 </script>
 </body>

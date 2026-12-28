@@ -1,1 +1,1 @@
-{"background_color": "#f7fbff", "display": "standalone", "icons": [{"purpose": "any maskable", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "name": "阿诺音乐", "scope": ".", "short_name": "阿诺音乐", "start_url": ".", "theme_color": "#f7fbff"}
+{"background_color": "#f7fbff", "display": "standalone", "icons": [{"purpose": "any maskable", "sizes": "any", "src": "icon-v2.svg", "type": "image/svg+xml"}], "name": "阿诺音乐", "scope": ".", "short_name": "阿诺音乐", "start_url": ".", "theme_color": "#f7fbff"}
