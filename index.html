@@ -268,7 +268,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.3.3</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.3.4</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -364,16 +364,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.3.3</div>
-   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.3.3-20261228-1512</span><br>构建时间：<span id="aboutTime">2026-12-28 15:12 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
+   <div class="aboutVer" id="aboutVersion">V1.3.4</div>
+   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.3.4-20261228-1516</span><br>构建时间：<span id="aboutTime">2026-12-28 15:16 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
   </div>
-  <div class="changelog"><b>V1.3.3 更新说明</b>
-   · 歌名末尾的“抖音”段自动删掉，已导入的歌曲也会清理<br>
-   · 抖音链接导入自动剪掉最后2秒提示音；已有歌曲可在菜单里剪掉最后2秒<br>
-   · 已取消听音识曲/完整版识别，保留封面与歌词自动匹配<br>
-   之前版本已加入：关于与版本页、备份/恢复、隐私说明、性能与无障碍改进。
+  <div class="changelog"><b>V1.3.4 更新说明</b>
+   · 修复退出后重新登录收藏/歌单看不见：账号名自动去空格，旧版歌曲与歌单自动归到当前账号<br>
+   · 退出登录只清登录状态，不删歌曲、歌单和账号记录<br>
+   · 关于页新增本机数据诊断计数，方便确认歌曲是否还在本机
   </div>
   <div id="aboutStatus" role="status" aria-live="polite"></div>
+  <div id="aboutDiag" class="aboutMeta" style="margin:0 2px 10px"></div>
   <button id="aboutExport" class="menuBtn"><span>⇩</span>导出备份（数据管理）</button>
   <button id="aboutRestore" class="menuBtn"><span>⇧</span>恢复备份（数据管理）</button>
   <button id="aboutParseApi" class="menuBtn"><span>⇪</span>链接解析后端（抖音）</button>
@@ -388,7 +388,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.3.3',BUILD_ID='ano-1.3.3-20261228-1512',BUILD_TIME='2026-12-28 15:12 KST';
+const APP_VERSION='V1.3.4',BUILD_ID='ano-1.3.4-20261228-1516',BUILD_TIME='2026-12-28 15:16 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -408,13 +408,39 @@ function setParseApi(){
 }
 
 const DEFAULT_ACCOUNT='宝宝';
+function normalizeAccount(name){return String(name==null?'':name).trim()}
 let accounts=[];try{accounts=JSON.parse(localStorage.getItem('accounts')||'[]')}catch(e){}
-if(!Array.isArray(accounts)||!accounts.length)accounts=[DEFAULT_ACCOUNT];
-let currentAccount=localStorage.getItem('currentAccount')||DEFAULT_ACCOUNT;
-if(!accounts.includes(currentAccount))accounts.push(currentAccount);
-function saveAccounts(){localStorage.setItem('accounts',JSON.stringify(accounts));localStorage.setItem('currentAccount',currentAccount)}
+if(!Array.isArray(accounts))accounts=[];
+accounts=[...new Set(accounts.map(normalizeAccount).filter(Boolean))];
+if(!accounts.length)accounts=[DEFAULT_ACCOUNT];
+let currentAccount=normalizeAccount(localStorage.getItem('currentAccount'))||DEFAULT_ACCOUNT;
+function saveAccounts(){
+  accounts=[...new Set(accounts.map(normalizeAccount).filter(Boolean))];
+  if(!accounts.length)accounts=[DEFAULT_ACCOUNT];
+  currentAccount=normalizeAccount(currentAccount)||DEFAULT_ACCOUNT;
+  if(!accounts.includes(currentAccount))accounts.push(currentAccount);
+  localStorage.setItem('accounts',JSON.stringify(accounts));
+  localStorage.setItem('currentAccount',currentAccount);
+}
+/* Single entry point for switching the active account: keeps the in-memory
+   account, accounts list, currentAccount and (when logged in) sessionUser
+   in sync, so tracks/playlists are always read under the same name. */
+function setActiveAccount(name,opts){
+  const account=normalizeAccount(name)||DEFAULT_ACCOUNT;
+  currentAccount=account;
+  if(!accounts.includes(account))accounts.push(account);
+  saveAccounts();
+  if(!opts||opts.session!==false)localStorage.setItem('sessionUser',account);
+  return account;
+}
+function logout(){localStorage.removeItem('sessionUser')} /* session only: never touch tracks/playlists/accounts */
 saveAccounts();
-function ownerOf(t){return t.owner||DEFAULT_ACCOUNT}
+function ownerOf(t){return normalizeAccount(t&&t.owner)||DEFAULT_ACCOUNT}
+function registeredAccountNames(){
+  try{return [...new Set(Object.keys(JSON.parse(localStorage.getItem('users')||'{}')).map(normalizeAccount).filter(Boolean))]}
+  catch(e){return[]}
+}
+function isSingleAccountDevice(){return registeredAccountNames().length<=1}
 function setStatus(t){$('status').textContent=t||''}
 function fmt(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function stripDouyinSuffix(value){
@@ -467,7 +493,19 @@ async function refresh(){
   allTracks=await dbAll();
   for(const t of allTracks){const cleaned=stripDouyinSuffix(t.name);const cand=t.candidateTitle?stripDouyinSuffix(t.candidateTitle):t.candidateTitle;
     if(cleaned!==t.name||cand!==t.candidateTitle){t.name=cleaned||t.name;if(t.candidateTitle)t.candidateTitle=cand;try{await dbPut(t)}catch(e){}}}
-  for(const t of allTracks){const o=ownerOf(t);if(!accounts.includes(o))accounts.push(o)}
+  /* Legacy ownership repair (never deletes): trim owner names; on a
+     single-account device, songs with no owner or the old default owner
+     belong to the person now logged in, so migrate them to currentAccount
+     instead of hiding them after re-login. With multiple registered
+     accounts, other/default-owned songs are left untouched. */
+  const singleAccount=isSingleAccountDevice();
+  for(const t of allTracks){
+    const rawOwner=normalizeAccount(t.owner);
+    let owner=rawOwner||DEFAULT_ACCOUNT;
+    if(singleAccount&&(!rawOwner||rawOwner===DEFAULT_ACCOUNT))owner=currentAccount;
+    if(t.owner!==owner){t.owner=owner;try{await dbPut(t)}catch(e){}}
+    if(!accounts.includes(owner))accounts.push(owner);
+  }
   saveAccounts();
   tracks=allTracks.filter(t=>ownerOf(t)===currentAccount);
   render();
@@ -478,7 +516,33 @@ async function refresh(){
 let view={type:'home'};let renderLimit=120; /* home | all | playlist(id) */
 let searchQuery='';
 function playlistsKey(){return 'playlists:'+currentAccount}
-function loadPlaylists(){try{const v=JSON.parse(localStorage.getItem(playlistsKey())||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function parsePlaylists(raw){try{const v=JSON.parse(raw||'[]');return Array.isArray(v)?v.filter(pl=>pl&&Array.isArray(pl.trackIds)):[]}catch(e){return[]}}
+function loadPlaylists(){
+  const current=parsePlaylists(localStorage.getItem(playlistsKey()));
+  if(current.length)return current;
+  /* Legacy playlist repair: older builds/default account/whitespace variants
+     may hold the playlists under another key. Only merge when the current
+     account has none, and never delete the legacy key. On a single-account
+     device any playlists:* key is this person's; otherwise only generic,
+     default-account and whitespace-variant keys are merged. */
+  const singleAccount=isSingleAccountDevice(),merged=[],seen=new Set();
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);if(!key||key===playlistsKey())continue;
+    let legacy=false;
+    if(key==='playlists')legacy=true;
+    else if(key.startsWith('playlists:')){
+      const owner=normalizeAccount(key.slice('playlists:'.length));
+      legacy=singleAccount||!owner||owner===DEFAULT_ACCOUNT||owner===currentAccount;
+    }
+    if(!legacy)continue;
+    for(const pl of parsePlaylists(localStorage.getItem(key))){
+      const sig=String(pl.id)+'|'+String(pl.name||'')+'|'+pl.trackIds.join(',');
+      if(seen.has(sig))continue;seen.add(sig);merged.push(pl);
+    }
+  }
+  if(merged.length)savePlaylists(merged);
+  return merged;
+}
 function savePlaylists(pl){localStorage.setItem(playlistsKey(),JSON.stringify(pl))}
 function playlistTracks(pl){return pl.trackIds.map(id=>tracks.find(t=>t.id===id)).filter(Boolean)}
 function artistOf(t){return (t&&(t.author||(t.identify&&t.identify.artist)))||'阿诺音乐'}
@@ -1122,10 +1186,7 @@ async function hashPass(salt,pass){
   let h=0;for(const b of data)h=(h*31+b)>>>0;return 'fb'+h.toString(16);
 }
 async function enterApp(name){
-  currentAccount=name;
-  if(!accounts.includes(name))accounts.push(name);
-  saveAccounts();
-  localStorage.setItem('sessionUser',name);
+  name=setActiveAccount(name);
   $('auth').classList.add('hide');
   view={type:'home'};searchQuery='';
   stopPlayer();
@@ -1136,6 +1197,11 @@ $('authBtn').onclick=async()=>{
   const name=$('authName').value.trim(),pass=$('authPass').value;
   if(!name||!pass){$('authMsg').textContent='输入账号名字和密码';return}
   const users=loadUsers();
+  /* Canonicalize a legacy spaced username key to the trimmed name. */
+  if(!users[name]){
+    const legacyKey=Object.keys(users).find(k=>normalizeAccount(k)===name);
+    if(legacyKey){users[name]=users[legacyKey];delete users[legacyKey];saveUsers(users)}
+  }
   const u=users[name];
   if(u){
     if(await hashPass(u.salt,pass)!==u.hash){$('authMsg').textContent='密码不对';return}
@@ -1179,7 +1245,7 @@ $('settingsBtn').onclick=()=>{
     }},
     {icon:'⏻',label:'退出登录',fn:()=>{
       if(!confirm('退出登录？'))return;
-      localStorage.removeItem('sessionUser');
+      logout();
       stopPlayer();view={type:'home'};clearSearch();
       $('authPass').value='';$('authMsg').textContent='';
       $('auth').classList.remove('hide');
@@ -1188,15 +1254,27 @@ $('settingsBtn').onclick=()=>{
 };
 
 
+function dataDiagnostics(){
+  const pls=loadPlaylists();
+  const refs=pls.reduce((n,pl)=>n+pl.trackIds.length,0);
+  const visibleRefs=pls.reduce((n,pl)=>n+pl.trackIds.filter(id=>tracks.some(t=>t.id===id)).length,0);
+  return {account:currentAccount,visibleTracks:tracks.length,allTracks:allTracks.length,
+    hiddenTracks:Math.max(0,allTracks.length-tracks.length),playlists:pls.length,
+    playlistRefs:refs,visiblePlaylistRefs:visibleRefs};
+}
 function openAbout(){
   $('aboutVersion').textContent=APP_VERSION;
   $('aboutBuild').textContent=BUILD_ID;
   $('aboutTime').textContent=BUILD_TIME;
   $('aboutStatus').textContent='当前已是 '+APP_VERSION+'。有新版本时，应用内会弹出更新提示。链接解析后端：'+(parseApi()||'未配置');
+  const d=dataDiagnostics();
+  $('aboutDiag').textContent='本机数据诊断：账号 '+d.account+' · 当前可见歌曲 '+d.visibleTracks+' 首 · 本机全部歌曲 '+d.allTracks+' 首'
+    +(d.hiddenTracks?'（另有 '+d.hiddenTracks+' 首不在当前账号下）':'')
+    +' · 歌单 '+d.playlists+' 个 · 歌单内歌曲 '+d.visiblePlaylistRefs+'/'+d.playlistRefs+' 首';
   $('aboutWrap').style.display='flex';
 }
 window.openAbout=openAbout;
-/* ===== Backup / Restore (V1.3.3 Reliability) =====
+/* ===== Backup / Restore (V1.3.4 Reliability) =====
    ZIP (store-only, CRC32) with manifest.json + original audio blobs.
    Restore validates the whole package (CRC, size, SHA-256) BEFORE any
    write; a corrupt package leaves existing data untouched. */
@@ -1436,7 +1514,7 @@ async function deleteAccountData(){
   localStorage.removeItem(playlistsKey());
   const users=loadUsers();delete users[currentAccount];saveUsers(users);
   accounts=accounts.filter(a=>a!==currentAccount);
-  localStorage.removeItem('sessionUser');saveAccounts();
+  logout();saveAccounts();
   stopPlayer();await refresh();
   $('auth').classList.remove('hide');
   return {deletedTracks:mine.length};
@@ -1471,13 +1549,16 @@ $('aboutPrivacy').onclick=()=>{$('aboutWrap').style.display='none';$('privacyWra
 $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
-  dbAll,dbPut,dbDel,addFile,extractMp3,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,
+  dbAll,dbPut,dbDel,addFile,extractMp3,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
   get tracks(){return tracks},get allTracks(){return allTracks},
   get currentAccount(){return currentAccount}};
 
 renderModes();
-const sessionUser=localStorage.getItem('sessionUser');
-if(sessionUser&&loadUsers()[sessionUser]){currentAccount=sessionUser;$('auth').classList.add('hide');recoverRestore().catch(()=>{}).finally(()=>refresh().catch(()=>setStatus('本地存储不可用')))}
+const sessionUser=normalizeAccount(localStorage.getItem('sessionUser'));
+if(sessionUser&&(loadUsers()[sessionUser]||Object.keys(loadUsers()).some(k=>normalizeAccount(k)===sessionUser))){
+  setActiveAccount(sessionUser);$('auth').classList.add('hide');
+  recoverRestore().catch(()=>{}).finally(()=>refresh().catch(()=>setStatus('本地存储不可用')));
+}
 /* PWA update: detect, prompt gently, never interrupt playback, never touch IndexedDB */
 if('serviceWorker' in navigator){
   let waitingWorker=null,updateApproved=false,updatePendingAfterPlay=false,lastUpdateCheck=0;
