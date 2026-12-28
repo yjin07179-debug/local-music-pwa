@@ -389,8 +389,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
    <h3 id="aboutTitle">阿诺音乐</h3>
    <div class="aboutVer" id="aboutVersion">V1.5.1</div>
   </div>
-  <div class="changelog"><b>V1.5.4 更新说明</b>
-   · 修复提取后音乐乱码<br>· 提取双线路自动切换<br>
+  <div class="changelog"><b>V1.5.5 更新说明</b>
+   · 修复云端播放乱码（完整下载播放）<br>· 提取双线路自动切换<br>
    · 一条线路不通自动换另一条
   </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.4',BUILD_ID='ano-1.5.4-20261228-2137',BUILD_TIME='2026-12-28 21:37 KST';
+const APP_VERSION='V1.5.5',BUILD_ID='ano-1.5.5-20261228-2147',BUILD_TIME='2026-12-28 21:47 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1393,12 +1393,19 @@ async function play(id){
   }else{
     setStatus('正在在线播放「'+t.name+'」…');
     try{
-      src=await cloudStreamUrl(t);
-      if(!src){
-        const blob=await downloadCloudBlob(t); /* memory only, not IndexedDB */
+      /* GPT review 2026-12-28: iOS signed-URL streaming garbles audio.
+         Download the whole file to memory and play the blob; signed URL
+         streaming is only the fallback. Memory only, not IndexedDB. */
+      try{
+        const blob=await downloadCloudBlob(t);
+        if(!blob||!blob.size)throw new Error('empty cloud file');
         if(objectUrl)URL.revokeObjectURL(objectUrl);
-        objectUrl=URL.createObjectURL(blob);src=objectUrl;
-      }else if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+        objectUrl=URL.createObjectURL(new Blob([blob],{type:blob.type||'audio/mpeg'}));src=objectUrl;
+      }catch(e){
+        src=await cloudStreamUrl(t);
+        if(!src)throw e;
+        if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+      }
       setStatus('');
     }catch(e){
       setStatus('云端播放失败：'+cloudErr(e)+'。请检查网络后重试。');

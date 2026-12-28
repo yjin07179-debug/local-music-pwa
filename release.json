@@ -1,12 +1,12 @@
 {
   "app": "阿诺音乐",
-  "version": "V1.5.4",
-  "buildId": "ano-1.5.4-20261228-2137",
-  "buildTime": "2026-12-28 21:37 KST",
+  "version": "V1.5.5",
+  "buildId": "ano-1.5.5-20261228-2147",
+  "buildTime": "2026-12-28 21:47 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "修复提取后音乐乱码",
+    "修复云端播放乱码（完整下载播放）",
     "提取双线路自动切换"
   ]
 }
