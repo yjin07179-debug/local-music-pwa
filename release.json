@@ -1,12 +1,12 @@
 {
   "app": "阿诺音乐",
-  "version": "V1.3.5",
-  "buildId": "ano-1.3.5-20261228-1546",
-  "buildTime": "2026-12-28 15:46 KST",
+  "version": "V1.3.6",
+  "buildId": "ano-1.3.6-20261228-1622",
+  "buildTime": "2026-12-28 16:22 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "桌面图标改用 PNG（apple-touch-icon 180、192、512），iPhone 不支持 SVG 图标，删旧主屏幕图标重新添加生效",
-    "保留 V1.3.4 收藏/歌单修复"
+    "去掉歌曲菜单手动剪掉最后2秒按钮，抖音导入自动剪最后2秒保留",
+    "保留 PNG 桌面图标与收藏/歌单修复"
   ]
 }
