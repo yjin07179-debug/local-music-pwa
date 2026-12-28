@@ -280,7 +280,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.4.1</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.5.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -351,6 +351,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
       <button id="linkClearBtn" type="button" aria-label="清除链接">清除</button>
       <button id="linkBtn">提取</button>
     </div>
+    <button class="sheetBtn" id="downloadLocalBtn" style="margin-top:10px"><span>⇩</span>下载到本地</button>
   </div>
 </div>
 
@@ -369,10 +370,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <h3 id="privacyTitle" style="margin:0 0 12px">隐私说明</h3>
   <div style="font-size:14px;line-height:1.75;color:var(--text)">
    <p>阿诺音乐默认是本地播放器：不登录云端账号时，音乐文件、歌单、歌词缓存和设置只保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里。登录云端账号后，为实现换设备同步，你的歌曲信息、歌单、收藏和音频文件会上传到 Supabase 云端（音频存放在只有你本人可访问的私有存储桶中）。</p>
-   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱链接找回；换设备登录同一邮箱即可同步收藏、歌单和音频。本地游客账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，忘记本地密码无法找回；清除浏览器数据会删除本机数据，云端账号的数据仍可重新登录恢复，仍建议定期导出备份。</p>
+   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱链接找回；换设备登录同一邮箱即可同步收藏、歌单和音频。本地游客账号只保存在本机：账号名和加盐哈希后的密码存在 localStorage，忘记本地密码无法找回；清除浏览器数据会删除本机数据，云端账号的数据仍可重新登录恢复。</p>
    <p>为匹配封面和歌词，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面）、LRCLIB（歌词）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
-   <p>抖音链接提取：若你配置了解析后端，分享链接会发送到该后端（你自己部署的免费云函数）解析公开分享页并代理下载媒体；未配置时浏览器直接请求通常会被平台拦截，应用会如实提示并建议保存到相册再提取。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
-   <p>删除：在歌曲菜单里删除音乐会从本机移除该文件；退出登录不会删除音乐。在「更多」里可删除本机账号与全部数据（音乐、歌单、账号），删除后无法恢复。导出备份文件包含你的音乐，请妥善保管。</p>
+   <p>抖音链接提取：你主动粘贴的分享链接会发送到应用的提取服务，解析公开分享页并代理下载媒体；提取失败时应用会如实提示，并建议保存到相册再提取。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
+   <p>删除：在歌曲菜单里删除音乐会删除该歌曲并自动同步；退出登录不会删除音乐。云端歌曲默认在线播放，只有你点「下载到本地」后音频才会保存到这台设备。</p>
    <p>应用不含广告、统计分析或行为追踪，不收集设备标识。除上述封面/歌词查询、你主动粘贴的链接，以及登录云端账号后的同步数据（Supabase）外，不向第三方发送数据。完整数据流说明见仓库 PRIVACY.md 与 DATA_FLOW.md。</p>
   </div>
   <button id="privacyClose" class="menuBtn" style="justify-content:center;margin-top:8px">知道了</button>
@@ -384,18 +385,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.4.1</div>
-   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.4.1-20261228-1745</span><br>构建时间：<span id="aboutTime">2026-12-28 17:45 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
+   <div class="aboutVer" id="aboutVersion">V1.5.0</div>
+   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.5.0-20261228-1810</span><br>构建时间：<span id="aboutTime">2026-12-28 18:10 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
   </div>
-  <div class="changelog"><b>V1.4.1 更新说明</b>
-   · 提取链接旁新增「清除」按钮；提取提速：解析缓存、超时自动重试、下载进度、封面歌词后台匹配不阻塞<br>
-   · 提取失败可一键重试并复制诊断信息；云端账号与本地游客保持不变
+  <div class="changelog"><b>V1.5.0 更新说明</b>
+   · 添加、删除、重命名、收藏后自动同步云端，不再需要手动同步<br>
+   · 云端添加的歌曲默认只存云端、在线播放不占本机空间；需要离线听时点「下载到本地」<br>
+   · 界面更简洁；提取清除、提速与失败诊断保留
   </div>
   <div id="aboutStatus" role="status" aria-live="polite"></div>
   <div id="aboutDiag" class="aboutMeta" style="margin:0 2px 10px"></div>
-  <button id="aboutExport" class="menuBtn"><span>⇩</span>导出备份（数据管理）</button>
-  <button id="aboutRestore" class="menuBtn"><span>⇧</span>恢复备份（数据管理）</button>
-  <button id="aboutParseApi" class="menuBtn"><span>⇪</span>链接解析后端（抖音）</button>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
  </div>
@@ -408,24 +407,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.4.1',BUILD_ID='ano-1.4.1-20261228-1745',BUILD_TIME='2026-12-28 17:45 KST';
+const APP_VERSION='V1.5.0',BUILD_ID='ano-1.5.0-20261228-1810',BUILD_TIME='2026-12-28 18:10 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
-/* Douyin parse backend (Cloudflare Worker, see cloudflare-worker/README.md).
-   Fill PARSE_API_DEFAULT after deploy, or set it in 更多 → 链接解析后端.
-   Empty = no backend, link import falls back to save-to-album guide. */
+/* Built-in Douyin extraction service (hidden from UI in V1.5.0).
+   Ignore any stale local override so users never need to configure it. */
 const PARSE_API_DEFAULT='https://ano-music-douyin-parse.3013918215.workers.dev';
-function parseApi(){return (localStorage.getItem('parseApi')||PARSE_API_DEFAULT||'').replace(/\/+$/,'')}
-function setParseApi(){
-  const cur=parseApi();
-  const v=prompt('链接解析后端地址（Cloudflare Worker，如 https://ano-music-douyin-parse.xxx.workers.dev）\n留空则清除，未配置时抖音链接会提示保存到相册再提取。',cur);
-  if(v===null)return;
-  const t=v.trim().replace(/\/+$/,'');
-  if(t&&!/^https:\/\//.test(t)){setStatus('后端地址需要以 https:// 开头，未保存。');return}
-  if(t)localStorage.setItem('parseApi',t);else localStorage.removeItem('parseApi');
-  setStatus(t?'链接解析后端已保存：'+t:'链接解析后端已清除。');
-}
+function parseApi(){return PARSE_API_DEFAULT}
 
 const DEFAULT_ACCOUNT='宝宝';
 function normalizeAccount(name){return String(name==null?'':name).trim()}
@@ -502,7 +491,7 @@ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new
 async function dbAll(){const d=await db();return new Promise((res,rej)=>{const q=d.transaction('tracks').objectStore('tracks').getAll();q.onsuccess=()=>res(q.result.sort((a,b)=>a.created-b.created));q.onerror=()=>rej(q.error)})}
 function storageError(e){
   if(e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||'')))
-    return new Error('设备存储空间不足，保存失败。原有音乐未受影响，请清理空间或先导出备份。');
+    return new Error('设备存储空间不足，保存失败。原有音乐未受影响，请清理空间后重试。');
   return new Error('本地保存失败，原有音乐未受影响。'+(e&&e.message?'（'+e.message+'）':''));
 }
 async function dbPut(t){try{const d=await db();await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('写入被中止'));tx.objectStore('tracks').put(t)})}catch(e){throw storageError(e)}}
@@ -615,6 +604,7 @@ function trackMenu(t,pl){
   const favPl=loadPlaylists().find(x=>x.name==='收藏'||x.name==='我的收藏');
   const isFav=!!(favPl&&favPl.trackIds.includes(t.id));
   const items=[
+    {icon:'⇩',label:t.blob?'已下载到本地':'下载到本地',fn:()=>downloadTrackToLocal(t)},
     {icon:isFav?'♥':'♡',label:isFav?'取消收藏':'收藏',fn:()=>{
       const all=loadPlaylists();
       let fav=all.find(x=>x.name==='收藏'||x.name==='我的收藏');
@@ -738,10 +728,9 @@ function render(){
     list.appendChild(box);
     if(!tracks.length){
       const e=document.createElement('div');e.className='emptyGuide glass';
-      e.innerHTML='<img src="icon-v2.svg" alt=""><h2>还没有音乐</h2><p>把手机或电脑里的音乐、视频导入进来，<br>存在本机，免费离线听。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button><button class="subBtn" id="emptyRestoreBtn">已有备份？恢复备份</button>';
+      e.innerHTML='<img src="icon-v2.svg" alt=""><h2>还没有音乐</h2><p>把手机或电脑里的音乐、视频导入进来，<br>免费听歌。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button>';
       list.appendChild(e);
       e.querySelector('#emptyImportBtn').onclick=openSheet;
-      e.querySelector('#emptyRestoreBtn').onclick=()=>$('backupInput').click();
     }
     return;
   }
@@ -819,6 +808,37 @@ function blobDuration(blob){
   });
 }
 
+/* V1.5.0: cloud account adds are cloud-only. Audio is uploaded first and
+   only metadata (blob:null) is stored in IndexedDB, so adding a song does
+   not download/keep it on this device. Manual 下载到本地 saves the blob.
+   Local guest adds keep the blob locally as before. Upload failure is
+   honest: nothing is added locally behind the user's back. */
+async function persistAddedTrack(t){
+  t.mime=(t.blob&&t.blob.type)||t.mime||'';
+  t.size=(t.blob&&t.blob.size)||t.size||0;
+  if(isCloudAccount()){
+    t.cloudId=cloudUuid();
+    try{await uploadCloudBlob(t)}
+    catch(e){
+      const err=new Error('云端保存失败，未添加「'+t.name+'」：'+cloudErr(e)+'。请检查网络后重试。');
+      err.persistError=true;throw err;
+    }
+    const stored={...t,blob:null,localDownloaded:false};
+    try{await dbPut(stored)}
+    catch(e){
+      try{await supabaseClient.storage.from('audio').remove([stored.storagePath])}catch(_){}
+      e.persistError=true;throw e;
+    }
+    scheduleCloudSync(); /* auto sync metadata/playlists/favorites */
+    void enrich(stored); /* cover/lyrics background, never blocks saving */
+    return stored;
+  }
+  t.localDownloaded=true;
+  await dbPut(t);
+  scheduleCloudSync();
+  void enrich(t);
+  return t;
+}
 const AUDIO_EXT=/\.(mp3|m4a|aac|wav|ogg|opus|flac|webm)$/i;
 const VIDEO_EXT=/\.(mp4|mov|m4v|webm|mkv|avi)$/i;
 async function addFile(file,options={}){
@@ -843,31 +863,23 @@ async function addFile(file,options={}){
       if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
     }
     const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
-    await dbPut(t);
-    scheduleCloudSync();
-    void enrich(t); /* cover/lyrics in background, never blocks saving */
-    return t;
+    return persistAddedTrack(t);
   }
   setStatus('正在提取「'+name+'」的音频…');
   try{
     const {blob,duration}=await extractMp3(file,options.trimEndSeconds||0);
     if(!blob.size||!duration)throw new Error('empty');
     const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
-    await dbPut(t);
-    scheduleCloudSync();
-    void enrich(t); /* cover/lyrics in background, never blocks saving */
-    return t;
+    return await persistAddedTrack(t);
   }catch(e){
-    if(e&&/存储|保存失败/.test(e.message))throw e;
+    if(e&&(e.persistError||/存储|保存失败/.test(e.message)))throw e;
     /* Extract failed: keep original only if it actually plays, never a fake track */
     const duration=await blobDuration(file);
     if(!duration)throw new Error('「'+name+'」提取失败且原文件无法播放，未添加。');
     const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
-    await dbPut(t);
-    scheduleCloudSync();
-    void enrich(t); /* cover/lyrics in background, never blocks saving */
+    const saved=await persistAddedTrack(t);
     setStatus('此视频格式无法转码，已保存原文件播放其声音');
-    return t;
+    return saved;
   }
 }
 
@@ -879,6 +891,7 @@ function closeSheet(){sheetWrap.classList.remove('open')}
 sheetWrap.addEventListener('click',e=>{if(e.target===sheetWrap)closeSheet()});
 $('importAudioBtn').onclick=()=>{const f=$('fileInput');f.accept='audio/*';closeSheet();f.click()};
 $('importVideoBtn').onclick=()=>{const f=$('fileInput');f.accept='video/*';closeSheet();f.click()};
+$('downloadLocalBtn').onclick=()=>{closeSheet();downloadAllToLocal()};
 $('fileInput').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';e.target.accept='video/*,audio/*';
   const added=[];const fails=[];
@@ -920,7 +933,7 @@ async function parseLink(api,shareText,url){
     const r=await fetchTimeout(api+'/parse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:shareText})},15000);
     const body=await r.json().catch(()=>null);
     if(r.ok&&body&&body.ok)return body;
-    const e=new Error((body&&body.error)||('解析后端返回 '+r.status));
+    const e=new Error((body&&body.error)||('提取服务返回 '+r.status));
     if(r.status<500&&body)e.noRetry=true; /* platform refused: retrying same link won't help */
     throw e;
   });
@@ -965,7 +978,7 @@ $('statusCopyDiag').onclick=async()=>{
   let apiHost='';try{apiHost=new URL(parseApi()).hostname}catch(e){}
   const diag=['阿诺音乐提取诊断','版本：'+APP_VERSION+' ('+BUILD_ID+')','时间：'+lastLinkFail.at,
     '失败阶段：'+lastLinkFail.stage,'错误：'+lastLinkFail.error,'链接域名：'+host,
-    '解析后端：'+(apiHost||'未配置'),'联网状态：'+(navigator.onLine?'在线':'离线'),
+    '提取服务：'+(apiHost||'未配置'),'联网状态：'+(navigator.onLine?'在线':'离线'),
     '浏览器：'+navigator.userAgent].join('\n');
   try{await navigator.clipboard.writeText(diag);setStatus('诊断信息已复制，发给维护者就能定位问题。')}
   catch(e){
@@ -1012,7 +1025,7 @@ async function extractLink(){
       );
       stage='保存';
       setStatus('4/4 正在保存…');
-      await refresh();setStatus('已保存「'+track.name+'」');$('linkInput').value='';
+      await refresh();setStatus('已添加「'+track.name+'」'+(isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
       return;
     }
     stage='下载媒体';
@@ -1025,14 +1038,14 @@ async function extractLink(){
         new File([blob],'链接音乐.'+(blob.type.includes('audio')?'mp3':'mp4'),{type:blob.type}),
         {sourceType:'link',sourceUrl:url,candidateTitle,trimEndSeconds:/(^|\.)(douyin|iesdouyin)\.com$/i.test(new URL(url).hostname)?2:0}
       );
-      await refresh();setStatus('已保存「'+track.name+'」');$('linkInput').value='';
+      await refresh();setStatus('已添加「'+track.name+'」'+(isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
       return;
     }
     throw new Error('not media');
   }catch(e){
     if(api)showLinkFailure(stage,e,shareText,url);
     else{lastLinkFail={stage,error:String((e&&e.message)||e),shareText,url,at:new Date().toISOString()};
-      setStatus(albumGuide+'\n也可以在「更多 → 链接解析后端」配置免费云函数后直接粘贴链接提取。');
+      setStatus(albumGuide);
       $('statusActions').classList.add('show')}
   }finally{
     linkBusy=false;btn.disabled=false;btn.textContent='提取';
@@ -1255,27 +1268,77 @@ function fetchJson(url,timeout=4000){
   job.catch(()=>jsonCache.delete(url)); /* failures retry next time, successes cached */
   return job;
 }
-/* Player */
+/* Manual download: the ONLY path that saves a cloud song's audio blob
+   into IndexedDB on this device (song menu / 下载到本地 button). */
+async function downloadTrackToLocal(t,opts){
+  opts=opts||{};
+  if(!t)return false;
+  if(t.blob){if(!opts.quiet)setStatus('「'+t.name+'」已在本地，可离线听。');return true}
+  if(!isCloudAccount()){if(!opts.quiet)setStatus('登录云端账号后，可把云端歌曲下载到本地。');return false}
+  if(!opts.quiet)setStatus('正在下载「'+t.name+'」到本地…');
+  try{
+    const blob=await downloadCloudBlob(t);
+    t.blob=blob;t.localDownloaded=true;
+    t.mime=blob.type||t.mime||'';t.size=blob.size||t.size||0;
+    await dbPut(t);
+    const all=allTracks.find(x=>x.id===t.id);
+    if(all&&all!==t){all.blob=blob;all.localDownloaded=true;all.storagePath=t.storagePath}
+    if(!opts.quiet)setStatus('已下载到本地「'+t.name+'」，可离线听。');
+    render();
+    return true;
+  }catch(e){
+    if(!opts.quiet)setStatus('下载到本地失败：'+cloudErr(e)+'。请检查网络后重试。');
+    return false;
+  }
+}
+async function downloadAllToLocal(){
+  if(!isCloudAccount()){setStatus('登录云端账号后，可把云端歌曲下载到本地。');return {done:0,failed:0}}
+  const pending=tracks.filter(t=>!t.blob);
+  if(!pending.length){setStatus(tracks.length?'全部歌曲已在本地，可离线听。':'还没有可下载的云端歌曲。');return {done:0,failed:0}}
+  let done=0,failed=0;
+  for(let i=0;i<pending.length;i++){
+    setStatus('正在下载到本地 '+(i+1)+' / '+pending.length+'「'+pending[i].name+'」…');
+    if(await downloadTrackToLocal(pending[i],{quiet:true}))done++;else failed++;
+  }
+  await refresh();
+  setStatus('下载到本地完成：成功 '+done+' 首'+(failed?'，失败 '+failed+' 首（检查网络后重试）':'，可离线听。'));
+  return {done,failed};
+}
+/* Player: cloud-only songs stream (signed URL when available, otherwise
+   an in-memory blob) and are NOT saved to IndexedDB. */
+async function cloudStreamUrl(t){
+  if(!supabaseClient||!cloudUser||!t.storagePath)return null;
+  const bucket=supabaseClient.storage.from('audio');
+  if(!bucket||typeof bucket.createSignedUrl!=='function')return null;
+  let path=t.storagePath;if(path.startsWith('audio/'))path=path.slice('audio/'.length);
+  const {data,error}=await bucket.createSignedUrl(path,3600);
+  if(error||!data||!data.signedUrl)return null;
+  return data.signedUrl;
+}
 async function play(id){
   const t=tracks.find(x=>x.id===id);if(!t)return;
   currentId=id;
-  if(!t.blob){
-    setStatus('正在从云端下载「'+t.name+'」…');
+  let src=null;
+  if(t.blob){
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+    objectUrl=URL.createObjectURL(t.blob);src=objectUrl;
+  }else{
+    setStatus('正在在线播放「'+t.name+'」…');
     try{
-      t.blob=await downloadCloudBlob(t);
-      t.updatedAt=Date.now();
-      await dbPut(t);
-      const all=allTracks.find(x=>x.id===t.id);if(all)all.blob=t.blob;
+      src=await cloudStreamUrl(t);
+      if(!src){
+        const blob=await downloadCloudBlob(t); /* memory only, not IndexedDB */
+        if(objectUrl)URL.revokeObjectURL(objectUrl);
+        objectUrl=URL.createObjectURL(blob);src=objectUrl;
+      }else if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
       setStatus('');
     }catch(e){
-      setStatus('云端下载失败：'+cloudErr(e)+'。请检查网络后重试。');
+      setStatus('云端播放失败：'+cloudErr(e)+'。请检查网络后重试。');
       return;
     }
-    if(currentId!==id)return; /* user switched while downloading */
+    if(currentId!==id)return; /* user switched while loading */
   }
-  if(objectUrl)URL.revokeObjectURL(objectUrl);
-  objectUrl=URL.createObjectURL(t.blob);
-  audio.src=objectUrl;$('now').textContent=t.name;$('miniName').textContent=t.name;$('miniArtist').textContent=artistOf(t);setCover(t.name,t);renderLyrics(t,0);enrich(t);
+  audio.src=src;$('now').textContent=t.name;$('miniName').textContent=t.name;$('miniArtist').textContent=artistOf(t);setCover(t.name,t);renderLyrics(t,0);enrich(t);
   audio.play().catch(()=>setStatus('点播放键开始'));
   if('mediaSession' in navigator){
     navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:'阿诺音乐',artwork:t.artwork?[{src:t.artwork,sizes:'600x600'}]:[]});
@@ -1320,7 +1383,7 @@ $('seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/100*aud
 
 function renderModes(){document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;localStorage.setItem('mode',mode);renderModes()});
-/* ===== Supabase cloud account + sync (V1.4.1) =====
+/* ===== Supabase cloud account + sync (V1.5.0) =====
    Email account, cross-device sync of tracks metadata + playlists +
    favorites, audio blobs in private bucket `audio` at <uid>/<trackId>.<ext>,
    lazy download on play when no local blob. Local guest account unchanged.
@@ -1385,8 +1448,8 @@ function trackCloudRow(t){
     lyrics:t.lyrics?JSON.stringify(t.lyrics):null,
     duration:t.duration||0,storage_path:t.storagePath||null,
     source_url:t.sourceUrl||'',source_type:t.sourceType||'import',
-    mime:(t.blob&&t.blob.type)||'',content_type:(t.blob&&t.blob.type)||'',
-    size:(t.blob&&t.blob.size)||0,file_size:(t.blob&&t.blob.size)||0,
+    mime:(t.blob&&t.blob.type)||t.mime||'',content_type:(t.blob&&t.blob.type)||t.mime||'',
+    size:(t.blob&&t.blob.size)||t.size||0,file_size:(t.blob&&t.blob.size)||t.size||0,
     deleted_at:null,updated_at:new Date(t.updatedAt||Date.now()).toISOString()};
 }
 function parseCloudLyrics(v){
@@ -1492,6 +1555,8 @@ async function syncNow(manual){
           if(row.cover||row.cover_url)local.artwork=row.cover||row.cover_url;
           const ly=parseCloudLyrics(row.lyrics);if(ly)local.lyrics=ly;
           if(row.duration)local.duration=row.duration;
+          if(row.mime||row.content_type)local.mime=row.mime||row.content_type;
+          if(row.size||row.file_size)local.size=row.size||row.file_size;
           if(row.storage_path)local.storagePath=row.storage_path;
           local.updatedAt=cloudUpdated;
           await dbPut(local);
@@ -1505,6 +1570,7 @@ async function syncNow(manual){
           duration:row.duration||0,owner:currentAccount,
           author:row.author||row.artist||'',artwork:row.cover||row.cover_url||'',
           lyrics:parseCloudLyrics(row.lyrics),storagePath:row.storage_path||'',
+          mime:row.mime||row.content_type||'',size:row.size||row.file_size||0,localDownloaded:false,
           sourceType:row.source_type||'cloud',sourceUrl:row.source_url||'',candidateTitle:''};
         await dbPut(t);mine.push(t);byCloudId.set(row.id,t);pulled++;
       }
@@ -1763,8 +1829,7 @@ $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu
 $('settingsBtn').onclick=()=>{
   openMenu(currentAccount+' · '+APP_VERSION,[
     ...(isCloudAccount()
-      ?[{icon:'☁',label:'云端账号 · '+cloudEmail(),fn:()=>syncNow(true)},
-        {icon:'↻',label:'立即同步云端',fn:()=>syncNow(true)}]
+      ?[{icon:'☁',label:'云端账号 · '+cloudEmail()+'（自动同步）',fn:()=>setStatus('云端账号 '+cloudEmail()+'，添加、删除、重命名、收藏后自动同步。')}]
       :[{icon:'☁',label:'登录云端账号（换设备同步）',fn:()=>{
           stopPlayer();view={type:'home'};clearSearch();
           $('authMsg').textContent='登录后本机歌曲会自动迁移并同步到云端。';
@@ -1773,15 +1838,8 @@ $('settingsBtn').onclick=()=>{
     {icon:'ⓘ',label:'关于与版本（'+APP_VERSION+'）',fn:()=>openAbout()},
     {icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},
     {icon:'＋',label:'添加音乐',fn:openSheet},
-    {icon:'⇩',label:'数据管理 · 导出备份',fn:()=>exportBackup()},
-    {icon:'⇧',label:'数据管理 · 恢复备份',fn:()=>$('backupInput').click()},
-    {icon:'⇪',label:'链接解析后端（抖音）'+(parseApi()?' · 已配置':' · 未配置'),fn:()=>setParseApi()},
+    {icon:'⇩',label:'下载到本地',fn:()=>downloadAllToLocal()},
     {icon:'◐',label:'隐私说明',fn:()=>{$('privacyWrap').style.display='flex'}},
-    {icon:'✕',label:'删除本机账号与全部数据',danger:true,fn:async()=>{
-      if(!confirm('删除当前账号的全部音乐、歌单和账号？此操作无法恢复，建议先导出备份。'))return;
-      if(!confirm('再次确认删除？'))return;
-      await deleteAccountData();setStatus('本机账号与全部数据已删除。');
-    }},
     {icon:'⏻',label:'退出登录',fn:async()=>{
       if(!confirm('退出登录？本机和云端的音乐都不会被删除。'))return;
       if(cloudUser&&supabaseClient){try{await supabaseClient.auth.signOut()}catch(e){}cloudUser=null}
@@ -1806,7 +1864,7 @@ function openAbout(){
   $('aboutVersion').textContent=APP_VERSION;
   $('aboutBuild').textContent=BUILD_ID;
   $('aboutTime').textContent=BUILD_TIME;
-  $('aboutStatus').textContent='当前已是 '+APP_VERSION+'。有新版本时，应用内会弹出更新提示。云端账号：'+(isCloudAccount()?cloudEmail()+'（已登录，自动同步）':'未登录（本地游客）')+'。链接解析后端：'+(parseApi()||'未配置');
+  $('aboutStatus').textContent='当前已是 '+APP_VERSION+'。有新版本时，应用内会弹出更新提示。云端账号：'+(isCloudAccount()?cloudEmail()+'（已登录，自动同步）':'未登录（本地游客）')+'。';
   const d=dataDiagnostics();
   $('aboutDiag').textContent='本机数据诊断：账号 '+d.account+' · 当前可见歌曲 '+d.visibleTracks+' 首 · 本机全部歌曲 '+d.allTracks+' 首'
     +(d.hiddenTracks?'（另有 '+d.hiddenTracks+' 首不在当前账号下）':'')
@@ -1814,7 +1872,7 @@ function openAbout(){
   $('aboutWrap').style.display='flex';
 }
 window.openAbout=openAbout;
-/* ===== Backup / Restore (V1.4.1 Reliability) =====
+/* ===== Backup / Restore (underlying recovery, UI hidden in V1.5.0) =====
    ZIP (store-only, CRC32) with manifest.json + original audio blobs.
    Restore validates the whole package (CRC, size, SHA-256) BEFORE any
    write; a corrupt package leaves existing data untouched. */
@@ -2083,15 +2141,12 @@ $('backupInput').onchange=async e=>{
 };
 $('aboutClose').onclick=()=>{$('aboutWrap').style.display='none'};
 $('aboutWrap').addEventListener('click',e=>{if(e.target===$('aboutWrap'))$('aboutWrap').style.display='none'});
-$('aboutExport').onclick=async()=>{const st=$('aboutStatus');st.textContent='正在打包备份…';try{const m=await exportBackup();st.textContent='备份导出完成：'+m.songs.length+' 首歌、'+m.playlists.length+' 个歌单。'}catch(e){st.textContent='导出失败：'+(e.message||e)}};
-$('aboutRestore').onclick=()=>{$('aboutStatus').textContent='请选择备份 ZIP 文件，恢复前会先完整校验。';$('backupInput').click()};
-$('aboutParseApi').onclick=()=>{setParseApi();openAbout()};
 $('aboutPrivacy').onclick=()=>{$('aboutWrap').style.display='none';$('privacyWrap').style.display='flex'};
 $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
   dbAll,dbPut,dbDel,addFile,extractMp3,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
-  syncNow,enterCloud,cloudWrite,downloadCloudBlob,uploadCloudBlob,scheduleCloudSync,isCloudAccount,
+  syncNow,enterCloud,cloudWrite,downloadCloudBlob,uploadCloudBlob,scheduleCloudSync,isCloudAccount,downloadTrackToLocal,downloadAllToLocal,persistAddedTrack,
   get cloudUser(){return cloudUser},get supabaseClient(){return supabaseClient},
   get tracks(){return tracks},get allTracks(){return allTracks},
   get currentAccount(){return currentAccount}};
