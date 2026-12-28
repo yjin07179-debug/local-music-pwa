@@ -389,8 +389,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
    <h3 id="aboutTitle">阿诺音乐</h3>
    <div class="aboutVer" id="aboutVersion">V1.5.1</div>
   </div>
-  <div class="changelog"><b>V1.5.2 更新说明</b>
-   · 提取双线路自动切换，国内也能提取<br>
+  <div class="changelog"><b>V1.5.3 更新说明</b>
+   · 修复图文链接提取下载失败<br>· 提取双线路自动切换<br>
    · 一条线路不通自动换另一条
   </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.2',BUILD_ID='ano-1.5.2-20261228-2120',BUILD_TIME='2026-12-28 21:20 KST';
+const APP_VERSION='V1.5.3',BUILD_ID='ano-1.5.3-20261228-2127',BUILD_TIME='2026-12-28 21:27 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1037,7 +1037,11 @@ async function extractLink(){
       setStatus('1/4 正在解析链接…');
       const j=await parseLink(shareText,url);
       if(j.cover){const img=new Image();img.src=j.cover} /* preload cover in parallel with download */
-      const candidates=[...new Set([j.proxyAudioUrl,j.audioUrl,j.proxyVideoUrl,j.videoUrl].filter(Boolean))];
+      let embeddedAudio='';
+      try{const vid=new URL(j.videoUrl||'').searchParams.get('video_id')||'';if(/^https?:\/\//.test(vid))embeddedAudio=vid}catch(e){}
+      const candidates=[...new Set([j.proxyAudioUrl,j.audioUrl,
+        embeddedAudio&&lastParseApi?lastParseApi+'/proxy?url='+encodeURIComponent(embeddedAudio):'',
+        embeddedAudio,j.proxyVideoUrl,j.videoUrl].filter(Boolean))];
       if(!candidates.length)throw new Error('解析成功但没有可下载的音频/视频地址。');
       stage='下载媒体';
       let blob=null,usedUrl='',lastErr=null;
