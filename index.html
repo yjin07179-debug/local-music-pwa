@@ -389,8 +389,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
    <h3 id="aboutTitle">阿诺音乐</h3>
    <div class="aboutVer" id="aboutVersion">V1.5.1</div>
   </div>
-  <div class="changelog"><b>V1.5.3 更新说明</b>
-   · 修复图文链接提取下载失败<br>· 提取双线路自动切换<br>
+  <div class="changelog"><b>V1.5.4 更新说明</b>
+   · 修复提取后音乐乱码<br>· 提取双线路自动切换<br>
    · 一条线路不通自动换另一条
   </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -405,7 +405,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.3',BUILD_ID='ano-1.5.3-20261228-2127',BUILD_TIME='2026-12-28 21:27 KST';
+const APP_VERSION='V1.5.4',BUILD_ID='ano-1.5.4-20261228-2137',BUILD_TIME='2026-12-28 21:37 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -786,6 +786,34 @@ function clearSearch(){
 }
 
 /* Video -> MP3 */
+/* Trim MP3 by cutting whole frames: no decode/re-encode, so no garbled audio. */
+async function trimMp3Frames(file,trimSeconds){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  let off=0;
+  if(buf[0]===0x49&&buf[1]===0x44&&buf[2]===0x33&&buf.length>10) /* ID3v2 */
+    off=10+((buf[6]&0x7f)<<21|(buf[7]&0x7f)<<14|(buf[8]&0x7f)<<7|(buf[9]&0x7f));
+  const br1=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0];
+  const br2=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160,0];
+  const srT={3:[44100,48000,32000],2:[22050,24000,16000],0:[11025,12000,8000]};
+  const frames=[];let totalDur=0;
+  for(let i=off;i+4<=buf.length;){
+    if(buf[i]!==0xff||(buf[i+1]&0xe0)!==0xe0){i++;continue}
+    const ver=(buf[i+1]>>3)&3,layer=(buf[i+1]>>1)&3;
+    const bri=(buf[i+2]>>4)&15,sri=(buf[i+2]>>2)&3,pad=(buf[i+2]>>1)&1;
+    if(ver===1||layer!==1||bri===0||bri===15||sri===3){i++;continue}
+    const br=(ver===3?br1:br2)[bri]*1000,sr=srT[ver][sri];
+    const len=Math.floor((ver===3?144:72)*br/sr)+pad;
+    if(len<4||i+len>buf.length)break;
+    const dur=(ver===3?1152:576)/sr;
+    frames.push({start:i,end:i+len,dur});totalDur+=dur;i+=len;
+  }
+  if(!frames.length||totalDur<=4)return null;
+  const keepDur=totalDur-trimSeconds;let acc=0,cut=frames.length;
+  for(let k=0;k<frames.length;k++){acc+=frames[k].dur;if(acc>=keepDur){cut=k+1;break}}
+  if(cut>=frames.length)return null;
+  const head=buf.subarray(0,off),body=buf.subarray(frames[0].start,frames[cut-1].end);
+  return {blob:new Blob([head,body],{type:'audio/mpeg'}),duration:acc,sourceDuration:totalDur,trimmed:true};
+}
 async function extractMp3(file,trimEndSeconds=0){
   const buf=await file.arrayBuffer();
   const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -869,10 +897,13 @@ async function addFile(file,options={}){
     if(options.trimEndSeconds>0){
       /* Decode once: extractMp3 reports source duration, so no separate
          metadata probe. <=4s keeps the original file (no re-encode). */
-      try{const r=await extractMp3(file,options.trimEndSeconds);
-        if(r.trimmed&&r.blob.size){blob=r.blob;duration=r.duration}
-        else duration=r.sourceDuration||0;
-      }catch(e){/* decode failed: fall through to probe, keep original */}
+      try{
+        const r=(/mpeg|mp3/i.test(file.type)||/\.mp3$/i.test(file.name))
+          ?await trimMp3Frames(file,options.trimEndSeconds)
+          :await extractMp3(file,options.trimEndSeconds);
+        if(r&&r.trimmed&&r.blob.size){blob=r.blob;duration=r.duration}
+        else if(r)duration=r.sourceDuration||0;
+      }catch(e){/* trim failed: fall through to probe, keep original */}
     }
     if(!duration){
       duration=await blobDuration(file);
