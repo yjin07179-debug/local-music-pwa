@@ -294,7 +294,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
     <input type="password" id="authPass" aria-label="密码" placeholder="密码" autocomplete="current-password">
     <button id="authBtn">云端登录</button>
     <div class="authRow"><button id="registerBtn">注册账号</button><button id="forgotBtn">忘记密码</button></div>
-    <div id="otpWrap"><input type="text" id="otpCode" aria-label="6位邮箱验证码" placeholder="6位验证码" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]*"><button id="otpBtn">验证并进入</button><div class="authRow"><button id="otpResendBtn">重新发送验证码</button></div></div>
     <div id="authMsg" role="status" aria-live="polite"></div>
     <div class="authDivider">或</div>
     <button id="guestBtn">游客登录</button>
@@ -369,7 +368,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <h3 id="privacyTitle" style="margin:0 0 12px">隐私说明</h3>
   <div style="font-size:14px;line-height:1.75;color:var(--text)">
    <p>阿诺音乐默认是本地播放器：不登录云端账号时，音乐文件、歌单、歌词缓存和设置只保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里。登录云端账号后，为实现换设备同步，你的歌曲信息、歌单、收藏和音频文件会上传到 Supabase 云端（音频存放在只有你本人可访问的私有存储桶中）。</p>
-   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱6位验证码找回；换设备登录同一邮箱即可同步收藏、歌单和音频。游客登录只保存在本机，清除浏览器数据会删除本机数据；可在右上角菜单里升级为邮箱账号，歌曲会自动迁移同步，云端数据可重新登录恢复。</p>
+   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱链接重置；换设备登录同一邮箱即可同步收藏、歌单和音频。游客登录只保存在本机，清除浏览器数据会删除本机数据；可在右上角菜单里升级为邮箱账号，歌曲会自动迁移同步，云端数据可重新登录恢复。</p>
    <p>为匹配封面和歌词，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面）、LRCLIB（歌词）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
    <p>抖音链接提取：你主动粘贴的分享链接会发送到应用的提取服务，解析公开分享页并代理下载媒体；提取失败时应用会如实提示，并建议换个网络重试。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
    <p>删除：在歌曲菜单里删除音乐会删除该歌曲并自动同步；退出登录不会删除音乐。云端歌曲默认在线播放，只有你点「下载到本地」后音频才会保存到这台设备。</p>
@@ -386,8 +385,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
    <h3 id="aboutTitle">阿诺音乐</h3>
    <div class="aboutVer" id="aboutVersion">V1.5.1</div>
   </div>
-  <div class="changelog"><b>V1.5.6 更新说明</b>
-   · 登录只保留邮箱账号和游客登录<br>· 游客可在菜单升级为邮箱账号<br>· 提取双线路自动切换<br>
+  <div class="changelog"><b>V1.5.7 更新说明</b>
+   · 邮箱验证改回点链接，不用验证码<br>· 提取双线路自动切换<br>
    · 一条线路不通自动换另一条
   </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -402,7 +401,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.6',BUILD_ID='ano-1.5.6-20261228-2152',BUILD_TIME='2026-12-28 21:52 KST';
+const APP_VERSION='V1.5.7',BUILD_ID='ano-1.5.7-20261228-2212',BUILD_TIME='2026-12-28 22:12 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1841,73 +1840,22 @@ $('authBtn').onclick=async()=>{
   $('authMsg').textContent='';
   await enterCloud(data.user);
 };
-/* Email verification by 6-digit code (no magic link).
-   Register: signUp sends a confirmation code; verifyOtp type 'signup'.
-   Forgot: resetPasswordForEmail sends a recovery code; verifyOtp type
-   'recovery', then updateUser sets the password typed above.
-   NOTE: Supabase email templates (Confirm signup / Reset password) must
-   include {{ .Token }} so the email contains the 6-digit code. */
-let otpFlow=null; /* {type:'signup'|'recovery', email} */
-function showOtp(type,email,msg){
-  otpFlow={type,email};
-  $('otpWrap').classList.add('show');
-  $('otpCode').value='';
-  $('authMsg').textContent=msg;
-  setTimeout(()=>$('otpCode').focus(),60);
-}
-async function sendOtpCode(){
-  if(!otpFlow)return;
-  $('authMsg').textContent='正在发送验证码…';
-  if(otpFlow.type==='recovery-done'){$('authMsg').textContent='已验证，输入新密码后点验证即可。';return}
-  let error=null;
-  if(otpFlow.type==='signup'){
-    ({error}=await supabaseClient.auth.resend({type:'signup',email:otpFlow.email}));
-  }else{
-    ({error}=await supabaseClient.auth.resetPasswordForEmail(otpFlow.email));
-  }
-  $('authMsg').textContent=error?cloudAuthError(error):'6位验证码已发送到邮箱，请查收（也看一下垃圾箱）。';
-}
-$('otpResendBtn').onclick=sendOtpCode;
-$('otpBtn').onclick=async()=>{
-  if(!otpFlow||!supabaseClient)return;
-  let data=null;
-  if(otpFlow.type!=='recovery-done'){
-    const token=$('otpCode').value.trim();
-    if(!/^\d{6}$/.test(token)){$('authMsg').textContent='输入邮箱里的6位验证码';return}
-    $('authMsg').textContent='正在验证…';
-    const r=await supabaseClient.auth.verifyOtp({email:otpFlow.email,token,type:otpFlow.type});
-    if(r.error){$('authMsg').textContent=cloudAuthError(r.error);return}
-    data=r.data;
-  }
-  if(otpFlow.type==='recovery'||otpFlow.type==='recovery-done'){
-    const pass=$('authPass').value;
-    if(pass.length<6){$('authMsg').textContent='验证成功。在上方密码框输入新密码（至少6位），再点一次验证。';otpFlow={type:'recovery-done',email:otpFlow.email};return}
-    const {error:upErr}=await supabaseClient.auth.updateUser({password:pass});
-    if(upErr){$('authMsg').textContent=cloudAuthError(upErr);return}
-  }
-  otpFlow=null;$('otpWrap').classList.remove('show');$('authMsg').textContent='';
-  const user=(data&&data.user)||(data&&data.session&&data.session.user);
-  if(user)await enterCloud(user);
-  else $('authMsg').textContent='验证成功，请登录。';
-};
 $('registerBtn').onclick=async()=>{
   const c=cloudCredentials();if(!c)return;
   if(c.pass.length<6){$('authMsg').textContent='密码至少 6 位';return}
   $('authMsg').textContent='正在注册…';
-  const {data,error}=await supabaseClient.auth.signUp({email:c.email,password:c.pass});
+  const {data,error}=await supabaseClient.auth.signUp({email:c.email,password:c.pass,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){$('authMsg').textContent=cloudAuthError(error);return}
   if(data.session&&data.user){$('authMsg').textContent='';await enterCloud(data.user)}
-  else showOtp('signup',c.email,'6位验证码已发送到邮箱，输入后完成注册。');
+  else $('authMsg').textContent='验证邮件已发送，去邮箱点链接完成注册，然后回来登录。';
 };
 $('forgotBtn').onclick=async()=>{
   const email=$('authName').value.trim().toLowerCase();
   if(!supabaseClient){$('authMsg').textContent='云端服务加载失败，请检查网络后刷新。';return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('authMsg').textContent='先输入邮箱，再点忘记密码';return}
-  if($('authPass').value.length<6){$('authMsg').textContent='在密码框输入要设置的新密码（至少6位），再点忘记密码';return}
-  otpFlow={type:'recovery',email};
-  await sendOtpCode();
-  if(!$('authMsg').textContent.includes('已发送'))return;
-  showOtp('recovery',email,'6位验证码已发送到邮箱，输入后将密码改为上方填写的新密码。');
+  $('authMsg').textContent='正在发送重置邮件…';
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  $('authMsg').textContent=error?cloudAuthError(error):'重置邮件已发送，去邮箱点链接设置新密码。';
 };
 $('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('authBtn').click()});
 $('guestBtn').onclick=async()=>{cloudUser=null;await enterApp(DEFAULT_ACCOUNT)};
