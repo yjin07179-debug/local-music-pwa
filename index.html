@@ -288,7 +288,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.3.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.3.1</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -407,13 +407,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.3.0</div>
-   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.3.0-20261228-1112</span><br>构建时间：<span id="aboutTime">2026-12-28 11:12 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
+   <div class="aboutVer" id="aboutVersion">V1.3.1</div>
+   <div class="aboutMeta">Build ID：<span id="aboutBuild">ano-1.3.1-20261228-1152</span><br>构建时间：<span id="aboutTime">2026-12-28 11:52 KST</span><br>提交：<span id="aboutCommit">发布时填写</span></div>
   </div>
-  <div class="changelog"><b>V1.3.0 更新说明</b>
-   · 抖音链接提取支持解析后端（免费云函数）：部署后在「更多 → 链接解析后端」填入地址，粘贴分享链接即可提取<br>
-   · 未配置后端或解析失败时，仍如实提示并回退到保存相册再提取<br>
-   · 只解析你有权保存的公开分享内容<br>
+  <div class="changelog"><b>V1.3.1 更新说明</b>
+   · 歌曲识别提速：封面、歌词、完整版信息并行识别，4 秒超时，识别结果缓存<br>
+   · 歌曲先显示、后台识别，不阻塞添加和播放；重命名识别防抖合并<br>
+   · 抖音链接提取支持解析后端，未配置或失败时回退保存相册再提取<br>
    之前版本已加入：关于与版本页、备份/恢复、隐私说明、性能与无障碍改进。
   </div>
   <div id="aboutStatus" role="status" aria-live="polite"></div>
@@ -431,7 +431,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.3.0',BUILD_ID='ano-1.3.0-20261228-1112',BUILD_TIME='2026-12-28 11:12 KST';
+const APP_VERSION='V1.3.1',BUILD_ID='ano-1.3.1-20261228-1152',BUILD_TIME='2026-12-28 11:52 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -564,8 +564,7 @@ function trackMenu(t,pl){
       const n=prompt('音乐名称',t.name);if(!n||!n.trim())return;
       t.name=n.trim();delete t.artwork;delete t.lyrics;delete t.identify;await dbPut(t);
       if(t.id===currentId){$('now').textContent=t.name;$('miniName').textContent=t.name;setCover(t.name,t)}
-      render();enrich(t);
-      if(t.sourceType==='link'||t.sourceType==='video')queueIdentify(t,{candidateTitle:t.name,force:true});
+      render();scheduleRenameRecognize(t);
     }},
     {icon:'＋',label:'添加到歌单',fn:()=>{
       const pls=loadPlaylists();
@@ -873,22 +872,35 @@ function parseLrc(lrc){
   }
   return out.sort((a,b)=>a[0]-b[0]);
 }
+const enrichInFlight=new Map();
+const renameTimers=new Map();
+function scheduleRenameRecognize(t){
+  clearTimeout(renameTimers.get(t.id));
+  renameTimers.set(t.id,setTimeout(()=>{
+    renameTimers.delete(t.id);
+    enrich(t);
+    if(t.sourceType==='link'||t.sourceType==='video')queueIdentify(t,{candidateTitle:t.name,force:true});
+  },600));
+}
 async function enrich(t,termOverride){
-  let changed=false;
+  if(t.artwork!==undefined&&t.lyrics!==undefined)return; /* cached: skip */
   const term=searchTerm(termOverride||t.name);
-  if(t.artwork===undefined){
+  const key=t.id+'|'+term;
+  if(enrichInFlight.has(key))return enrichInFlight.get(key);
+  const job=(async()=>{
+  let changed=false;
+  const tasks=[];
+  if(t.artwork===undefined)tasks.push((async()=>{
     try{
-      const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&limit=1');
-      const j=await r.json();
+      const j=await fetchJson('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&limit=1',4000);
       const a=j.results&&j.results[0]&&j.results[0].artworkUrl100;
       t.artwork=a?a.replace('100x100','600x600'):'';
     }catch(e){t.artwork=''}
     changed=true;
-  }
-  if(t.lyrics===undefined){
+  })());
+  if(t.lyrics===undefined)tasks.push((async()=>{
     try{
-      const r=await fetch('https://lrclib.net/api/search?track_name='+encodeURIComponent(term));
-      const j=await r.json();
+      const j=await fetchJson('https://lrclib.net/api/search?track_name='+encodeURIComponent(term),4000);
       const hit=Array.isArray(j)?(j.find(x=>x.syncedLyrics)||j.find(x=>x.plainLyrics)||j[0]):null;
       if(hit&&hit.instrumental)t.lyrics={type:'instrumental'};
       else if(hit&&hit.syncedLyrics)t.lyrics={type:'synced',lines:parseLrc(hit.syncedLyrics)};
@@ -896,10 +908,10 @@ async function enrich(t,termOverride){
       else t.lyrics={type:'instrumental'};
     }catch(e){t.lyrics={type:'instrumental'}}
     changed=true;
-  }
+  })());
+  await Promise.allSettled(tasks); /* artwork + lyrics in parallel, 4s cap each */
   if(changed){
     try{
-      /* Atomic read-modify-write: never resurrect a deleted/restored-away track */
       const d=await db();
       await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');const st=tx.objectStore('tracks');
         const q=st.get(t.id);
@@ -911,6 +923,9 @@ async function enrich(t,termOverride){
     render();
     if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
   }
+  })();
+  enrichInFlight.set(key,job);
+  try{await job}finally{enrichInFlight.delete(key)}
 }
 /* Liquid Glass lyrics engine: rAF translate (pause-freezable), stepped opacity/blur */
 let lyricAnim={from:0,to:0,start:0,dur:650,raf:0,current:0,pausedElapsed:null};
@@ -1046,14 +1061,21 @@ function candidateFromShare(text,url){
   }catch(e){}
   return '';
 }
-async function fetchJson(url,timeout=9000){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),timeout);
-  try{
-    const response=await fetch(url,{signal:controller.signal});
-    if(!response.ok)throw new Error(response.status);
-    return await response.json();
-  }finally{clearTimeout(timer)}
+const jsonCache=new Map(); /* session cache + in-flight dedupe for identify APIs */
+function fetchJson(url,timeout=4000){
+  if(jsonCache.has(url))return jsonCache.get(url);
+  const job=(async()=>{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),timeout);
+    try{
+      const response=await fetch(url,{signal:controller.signal});
+      if(!response.ok)throw new Error(response.status);
+      return await response.json();
+    }finally{clearTimeout(timer)}
+  })();
+  jsonCache.set(url,job);
+  job.catch(()=>jsonCache.delete(url)); /* failures retry next time, successes cached */
+  return job;
 }
 function matchScore(candidate,title,artist){
   const c=normalizeText(candidate),t=normalizeText(title),a=normalizeText(artist);
@@ -1082,8 +1104,8 @@ async function identifyTrack(t,options={}){
   if(!t.duration)t.duration=await blobDuration(t.blob);
   setStatus('正在识别「'+candidate+'」的完整版…');
   const [itunes,lrclib]=await Promise.allSettled([
-    fetchJson('https://itunes.apple.com/search?term='+encodeURIComponent(candidate)+'&media=music&entity=song&limit=10'),
-    fetchJson('https://lrclib.net/api/search?track_name='+encodeURIComponent(candidate))
+    fetchJson('https://itunes.apple.com/search?term='+encodeURIComponent(candidate)+'&media=music&entity=song&limit=10',4000),
+    fetchJson('https://lrclib.net/api/search?track_name='+encodeURIComponent(candidate),4000)
   ]);
   const matches=[];
   if(itunes.status==='fulfilled'&&Array.isArray(itunes.value.results)){
@@ -1103,12 +1125,12 @@ async function identifyTrack(t,options={}){
       const found=matches.find(m=>normalizeText(m.title)===normalizeText(item.trackName)&&normalizeText(m.artist)===normalizeText(item.artistName));
       if(found){
         if(!found.fullDuration&&item.duration)found.fullDuration=item.duration;
-        found.source+='+LRCLIB';
+        found.source+='+LRCLIB';found.lrclibItem=item;
       }else{
         matches.push({
           title:item.trackName,artist:item.artistName||'',album:item.albumName||'',
           fullDuration:item.duration||0,artwork:'',source:'LRCLIB',externalId:item.id||'',
-          score:matchScore(candidate,item.trackName,item.artistName)
+          score:matchScore(candidate,item.trackName,item.artistName),lrclibItem:item
         });
       }
     }
@@ -1129,7 +1151,12 @@ async function identifyTrack(t,options={}){
     source:best.source,externalId:best.externalId,score:best.score,decision:null,checkedAt:Date.now()
   };
   if(best.artwork)t.artwork=best.artwork;
-  if(t.lyrics&&t.lyrics.type==='instrumental')delete t.lyrics;
+  if(best.lrclibItem&&(t.lyrics===undefined||(t.lyrics&&t.lyrics.type==='instrumental'))){
+    const li=best.lrclibItem;
+    if(li.syncedLyrics)t.lyrics={type:'synced',lines:parseLrc(li.syncedLyrics)};
+    else if(li.plainLyrics)t.lyrics={type:'plain',lines:li.plainLyrics.split(/\r?\n/).map(x=>[null,x])};
+    else if(li.instrumental)t.lyrics={type:'instrumental'};
+  }
   if(isGenericTitle(t.name))t.name=best.title+(fragment?'（片段）':'');
   await dbPut(t);
   const cur=tracks.find(x=>x.id===t.id);
@@ -1140,21 +1167,19 @@ async function identifyTrack(t,options={}){
   else setStatus('已识别为「'+best.title+'」'+(best.artist?' · '+best.artist:''));
   return t.identify;
 }
-const identifyQueue=[];
-let identifyBusy=false;
+const identifyQueue=[];let identifyRunning=0;
 function queueIdentify(t,options={}){
-  identifyQueue.push({t,options});
-  processIdentifyQueue();
+  if(t.identify&&t.identify.status&&t.identify.status!=='link-parse'&&!options.force)return; /* cached */
+  if(identifyQueue.some(j=>j.t.id===t.id))return; /* dedupe */
+  identifyQueue.push({t,options});processIdentifyQueue();
 }
-async function processIdentifyQueue(){
-  if(identifyBusy)return;
-  identifyBusy=true;
-  try{
-    while(identifyQueue.length){
-      const job=identifyQueue.shift();
-      try{await identifyTrack(job.t,job.options)}catch(e){setStatus('完整版识别失败，已保留原音频')}
-    }
-  }finally{identifyBusy=false}
+function processIdentifyQueue(){
+  while(identifyRunning<3&&identifyQueue.length){ /* up to 3 songs in parallel */
+    const job=identifyQueue.shift();identifyRunning++;
+    identifyTrack(job.t,job.options)
+      .catch(()=>setStatus('完整版识别失败，已保留原音频'))
+      .finally(()=>{identifyRunning--;processIdentifyQueue()});
+  }
 }
 function parseArchiveLength(value){
   if(typeof value==='number')return value;
@@ -1393,7 +1418,7 @@ function openAbout(){
   $('aboutWrap').style.display='flex';
 }
 window.openAbout=openAbout;
-/* ===== Backup / Restore (V1.3.0 Reliability) =====
+/* ===== Backup / Restore (V1.3.1 Reliability) =====
    ZIP (store-only, CRC32) with manifest.json + original audio blobs.
    Restore validates the whole package (CRC, size, SHA-256) BEFORE any
    write; a corrupt package leaves existing data untouched. */
