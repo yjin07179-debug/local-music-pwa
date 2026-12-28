@@ -50,9 +50,8 @@ export function isDouyinHost(host) {
 export function videoIdFromUrl(url) {
   const s = String(url);
   const m =
-    s.match(/\/video\/(\d{6,})/) ||
-    s.match(/[?&](?:modal_id|aweme_id|item_id|video_id)=(\d{6,})/) ||
-    s.match(/\/share\/video\/(\d{6,})/);
+    s.match(/\/(?:share\/)?(?:video|slides|note)\/(\d{6,})/) ||
+    s.match(/[?&](?:modal_id|aweme_id|item_id|video_id)=(\d{6,})/);
   return m ? m[1] : null;
 }
 
@@ -164,7 +163,7 @@ export function parsePageHtml(html, videoId) {
   }
   // Fallback: any JSON-ish script containing play_addr
   if (!candidates.length) {
-    for (const m of html.matchAll(/<script[^>]*>([\s\S]*?play_addr[\s\S]*?)<\/script>/gi)) {
+    for (const m of html.matchAll(/<script[^>]*>([\s\S]*?(?:play_addr|play_url)[\s\S]*?)<\/script>/gi)) {
       candidates.push(m[1]);
       if (candidates.length >= 3) break;
     }
@@ -232,8 +231,10 @@ export async function parseDouyin(input, fetchImpl = fetch) {
   }
   if (videoId) {
     const shareUrls = [
+      'https://www.iesdouyin.com/share/slides/' + videoId + '/',
       'https://www.iesdouyin.com/share/video/' + videoId + '/',
       'https://www.douyin.com/video/' + videoId,
+      'https://www.douyin.com/note/' + videoId,
     ];
     for (const su of shareUrls) {
       try {
