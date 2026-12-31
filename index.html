@@ -283,7 +283,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.5.1</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.6.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -325,7 +325,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <button id="closeBtn" aria-label="收起">⌄</button>
   <div id="bigCover"><img id="bigArt" alt="" hidden></div>
   <div id="now">未播放</div>
-  <div id="lyrics"><div class="lyricViewport"><div class="lyricTrack" id="lyricTrack"><div class="none">纯音乐无歌词</div></div></div></div>
+  <div id="lyrics"><div class="lyricViewport"><div class="lyricTrack" id="lyricTrack"><div class="none">暂无歌词</div></div></div></div>
   <div class="seekWrap">
     <input type="range" id="seek" min="0" max="100" value="0" aria-label="进度">
     <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
@@ -362,6 +362,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   </div>
 </div>
 
+<div id="lyricsEditWrap" role="dialog" aria-modal="true" aria-labelledby="lyricsEditTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
+<div class="glass" style="margin:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%">
+<h3 id="lyricsEditTitle" style="margin:0 0 12px">添加歌词</h3>
+<textarea id="lyricsEditText" aria-label="歌词文本" placeholder="粘贴歌词，普通文本或 [00:12.00] 格式都可以" style="width:100%;height:180px;box-sizing:border-box;border:1px solid rgba(106,169,216,.35);border-radius:16px;padding:12px;font-size:15px;line-height:1.6;background:rgba(255,255,255,.75);color:var(--text);resize:vertical"></textarea>
+<button id="lyricsEditSave" class="menuBtn" style="justify-content:center;margin-top:12px">保存歌词</button>
+<button id="lyricsEditCancel" class="menuBtn" style="justify-content:center">取消</button>
+</div>
+</div>
 <input type="file" id="fileInput" accept="video/*,audio/*" multiple hidden>
 <input type="file" id="backupInput" accept=".zip,application/zip" hidden>
 <div id="privacyWrap" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
@@ -384,12 +392,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.5.1</div>
+   <div class="aboutVer" id="aboutVersion">V1.6.0</div>
   </div>
-  <div class="changelog"><b>V1.5.9 更新说明</b>
-   · 提取不再转码，修复音乐乱码<br>· 邮箱6位验证码登录<br>· 提取双线路自动切换<br>
-   · 一条线路不通自动换另一条
-  </div>
+<div class="changelog"><b>V1.6.0 更新说明</b>
+ · 歌词系统修复：搜不到不再误判纯音乐，标题清洗+精确匹配，可手动添加歌词
+ </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
  </div>
@@ -402,7 +409,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.5.9',BUILD_ID='ano-1.5.9-20261228-2216',BUILD_TIME='2026-12-28 22:16 KST';
+const APP_VERSION='V1.6.0',BUILD_ID='ano-1.6.0-20261231-1214',BUILD_TIME='2026-12-31 12:14 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -531,7 +538,7 @@ async function refresh(){
   saveAccounts();
   tracks=allTracks.filter(t=>ownerOf(t)===currentAccount);
   render();
-  tracks.forEach(t=>{if(t.artwork===undefined||t.lyrics===undefined)enrich(t)});
+  tracks.forEach(t=>{if(t.artwork===undefined||lyricsNeedsFetch(t))enrich(t)});
 }
 /* Playlists: custom playlists reference track IDs only, audio never duplicated.
    Stored per account in localStorage; IndexedDB tracks untouched. */
@@ -631,11 +638,19 @@ function trackMenu(t,pl){
     }},
     {icon:'✎',label:'重命名',fn:async()=>{
       const n=prompt('音乐名称',t.name);if(!n||!n.trim())return;
-      t.name=stripDouyinSuffix(n.trim());t.updatedAt=Date.now();delete t.artwork;delete t.lyrics;await dbPut(t);scheduleCloudSync();
+      t.name=stripDouyinSuffix(n.trim());t.updatedAt=Date.now();delete t.artwork;if(!(t.lyrics&&t.lyrics.source==='manual'))delete t.lyrics;await dbPut(t);scheduleCloudSync();
       if(t.id===currentId){$('now').textContent=t.name;$('miniName').textContent=t.name;setCover(t.name,t)}
       render();scheduleRenameEnrich(t);
     }},
-    {icon:'＋',label:'添加到歌单',fn:()=>{
+    {icon:'♪',label:(t.lyrics&&t.lyrics.lines&&t.lyrics.lines.length)?'编辑歌词':'添加歌词',fn:()=>openLyricsEditor(t)},
+{icon:'↻',label:'重新搜索歌词',fn:async()=>{
+if(t.lyrics&&t.lyrics.source==='manual'){setStatus('这是手动添加的歌词，不会被自动搜索覆盖。');return}
+delete t.lyrics;t.updatedAt=Date.now();await dbPut(t);setStatus('正在重新搜索歌词…');
+await enrich(t);
+if(t.id===currentId)renderLyrics(t);
+setStatus(t.lyrics&&t.lyrics.status==='success'?'歌词已找到。':'暂未找到歌词，可手动添加。');
+}},
+{icon:'＋',label:'添加到歌单',fn:()=>{
       const pls=loadPlaylists();
       if(!pls.length){openMenu('添加到歌单',[{icon:'＋',label:'新建歌单并添加',fn:()=>createPlaylist(t.id)}]);return}
       openMenu('添加到歌单',pls.map(x=>({icon:'♪',label:x.name,fn:()=>{
@@ -1111,72 +1126,267 @@ async function extractLink(){
 $('linkBtn').onclick=extractLink;
 
 
-/* Artwork + lyrics: fetch once, cache in track record forever */
+/* ===== Lyrics Engine v2 (V1.6.0) =====
+没找到歌词 ≠ 纯音乐。Only a verified LRCLIB instrumental hit may be
+cached as 纯音乐; no-hit -> not_found (retry 7d), network/HTTP error
+-> error (retry 30min), success/manual -> permanent. */
 let lyricLines=[],lyricIdx=-1;
-function searchTerm(name){return name.replace(/[\[\(【].*?[\]\)】]/g,'').replace(/[-_]/g,' ').trim()||name}
+function searchTerm(name){return cleanLyricsTitle(name).replace(/[\(（].*?[\)）]/g,' ').replace(/\s+/g,' ').trim()||name}
 function parseLrc(lrc){
-  const out=[];
-  for(const line of String(lrc).split(/\r?\n/)){
-    const tags=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
-    const text=line.replace(/\[[^\]]*\]/g,'').trim();
-    for(const m of tags)out.push([parseInt(m[1])*60+parseFloat(m[2]),text]);
-  }
-  return out.sort((a,b)=>a[0]-b[0]);
+const out=[];
+for(const line of String(lrc).split(/\r?\n/)){
+const tags=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+const text=line.replace(/\[[^\]]*\]/g,'').trim();
+for(const m of tags)out.push([parseInt(m[1])*60+parseFloat(m[2]),text]);
+}
+return out.sort((a,b)=>a[0]-b[0]);
+}
+/* Search-only title cleaning; original title stays stored/displayed. */
+function cleanLyricsTitle(input){
+let title=String(input||'').trim();
+title=title.replace(/^@[^—\-|]+(?:创作的原声|的原声)\s*[-—|：:]?\s*/i,'');
+title=title.replace(/#[^\s#]+/g,' ');
+title=title.replace(/(?:抖音原声|视频原声|原声作品|创作的原声)\s*$/i,'');
+title=title.replace(/[【】\[\]「」]/g,' ');
+title=title.replace(/\s+/g,' ').trim();
+return title;
+}
+function isCreatorTitle(value){
+const t=String(value||'').trim();
+return!t||/^@/.test(t)||/创作的原声|视频原声|抖音原声/.test(t)||t.length<2;
+}
+function lyricsTitleCandidates(t,termOverride){
+const raw=[termOverride,t&&t.name,t&&t.candidateTitle].filter(Boolean);
+const out=[],seen=new Set();
+const push=v=>{v=cleanLyricsTitle(v);if(v&&!isCreatorTitle(v)&&!seen.has(v)){seen.add(v);out.push(v)}};
+for(const r of raw){
+push(r);
+for(const part of String(r).split(/\s+-\s+|—|–|\|/))push(part);
+}
+return out.slice(0,3);
+}
+function normalizeForMatch(v){
+return String(v||'').normalize('NFKC').toLowerCase()
+.replace(/[\s\-_·・.,，。!！?？:：;；'’"“”()（）\[\]「」]/g,'');
+}
+function textSimilarity(a,b){
+a=normalizeForMatch(a);b=normalizeForMatch(b);
+if(!a||!b)return 0;
+if(a===b)return 1;
+if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length);
+const grams=x=>{const g=new Set();for(let i=0;i<x.length-1;i++)g.add(x.slice(i,i+2));return g};
+const ga=grams(a),gb=grams(b);
+if(!ga.size||!gb.size)return 0;
+let hit=0;for(const g of ga)if(gb.has(g))hit++;
+return 2*hit/(ga.size+gb.size);
+}
+/* Score: title 60 + artist 25 + duration 15 (delta<=2), 8 (<=5), -30 (>15). */
+function scoreLyricsCandidate(queryTitle,artist,duration,cand){
+const titleSim=textSimilarity(queryTitle,cand&&cand.trackName);
+let score=titleSim*60,artistSim=null,durDelta=null;
+if(artist&&cand&&cand.artistName){artistSim=textSimilarity(artist,cand.artistName);score+=artistSim*25}
+if(duration&&cand&&cand.duration){
+durDelta=Math.abs(duration-cand.duration);
+if(durDelta<=2)score+=15;else if(durDelta<=5)score+=8;else if(durDelta>15)score-=30;
+}
+return {score,titleSim,artistSim,durDelta};
+}
+function lyricsCandidateAccepted(sc,hasArtist){
+if(sc.score>=75)return true;
+/* No artist info: require near-exact title, and duration not conflicting. */
+if(!hasArtist&&sc.titleSim>=0.95&&(sc.durDelta===null||sc.durDelta<=5))return true;
+return false;
+}
+/* Priority for cloud merge: manual > success > not_found/error > legacy poison. */
+function lyricsPriority(ly){
+if(!ly)return 0;
+if(ly.source==='manual')return 4;
+if(ly.status==='success')return 3;
+if((ly.type==='synced'||ly.type==='plain')&&ly.lines&&ly.lines.length)return 3;
+if(ly.type==='instrumental'&&ly.verified)return 3;
+return 1;
+}
+/* Migrate legacy records: unverified instrumental was a cached failure. */
+function migrateLyrics(ly,now){
+now=now||Date.now();
+if(!ly)return ly;
+if(ly.source==='manual'||ly.status)return ly;
+if(ly.type==='instrumental'&&!ly.verified)
+return {schemaVersion:2,status:'not_found',type:null,attempts:0,
+nextRetryAt:now,migratedFrom:1};
+if((ly.type==='synced'||ly.type==='plain')&&ly.lines&&ly.lines.length)
+return {...ly,schemaVersion:2,status:'success'};
+if(ly.type==='instrumental'&&ly.verified)
+return {...ly,schemaVersion:2,status:'success'};
+return {schemaVersion:2,status:'not_found',type:null,attempts:0,nextRetryAt:now,migratedFrom:1};
+}
+function lyricsNeedsFetch(t){
+if(!t)return false;
+const ly=migrateLyrics(t.lyrics);
+if(ly!==t.lyrics)t.lyrics=ly;
+if(!ly)return true;
+if(ly.source==='manual'||ly.status==='success')return false;
+if(ly.status==='not_found'||ly.status==='error')
+return!ly.nextRetryAt||Date.now()>=ly.nextRetryAt;
+return false;
+}
+async function fetchLyricsJson(url,timeout){
+const controller=new AbortController();
+const timer=setTimeout(()=>controller.abort(),timeout||5000);
+try{
+const res=await fetch(url,{signal:controller.signal});
+if(res.status===404)return null; /* exact-match miss, not an error */
+if(!res.ok)throw new Error('HTTP '+res.status);
+return await res.json();
+}finally{clearTimeout(timer)}
+}
+function lyricsFromHit(hit,sc){
+const base={schemaVersion:2,status:'success',source:'lrclib',
+sourceId:hit.id||null,trackName:hit.trackName||'',artistName:hit.artistName||'',
+matchScore:Math.round(sc.score),fetchedAt:Date.now()};
+if(hit.instrumental)return {...base,type:'instrumental',verified:true};
+if(hit.syncedLyrics){
+const lines=parseLrc(hit.syncedLyrics);
+if(lines.length)return {...base,type:'synced',lines};
+}
+if(hit.plainLyrics&&hit.plainLyrics.trim())
+return {...base,type:'plain',lines:hit.plainLyrics.split(/\r?\n/).map(x=>[null,x])};
+return null;
+}
+async function resolveLyrics(t,termOverride){
+const attempts=((t.lyrics&&t.lyrics.attempts)||0)+1;
+const titles=lyricsTitleCandidates(t,termOverride);
+/* Exact artist only from music metadata, never the Douyin video author. */
+const exactArtist=[t.musicArtist,t.artist,t.identify&&t.identify.artist]
+.find(a=>a&&!isCreatorTitle(a))||'';
+const searchArtist=exactArtist||((t.author&&!isCreatorTitle(t.author))?t.author:'');
+const duration=t.duration?Math.round(t.duration):0;
+let sawError=false,best=null;
+const consider=(hit,queryTitle)=>{
+if(!hit)return;
+const sc=scoreLyricsCandidate(queryTitle,searchArtist,duration,hit);
+if(!lyricsCandidateAccepted(sc,!!searchArtist))return;
+const ly=lyricsFromHit(hit,sc);
+if(!ly)return;
+const rank=sc.score+(ly.type==='synced'?2:0);
+if(!best||rank>best.rank)best={rank,lyrics:ly};
+};
+for(const title of titles){
+const queries=[];
+if(exactArtist)queries.push('https://lrclib.net/api/get?track_name='+encodeURIComponent(title)
++'&artist_name='+encodeURIComponent(exactArtist)+(duration?'&duration='+duration:''));
+queries.push('https://lrclib.net/api/search?track_name='+encodeURIComponent(title)
++(searchArtist?'&artist_name='+encodeURIComponent(searchArtist):''));
+queries.push('https://lrclib.net/api/search?q='+encodeURIComponent(title+(searchArtist?' '+searchArtist:'')));
+for(const url of queries){
+try{
+const j=await fetchLyricsJson(url,5000);
+if(Array.isArray(j))for(const hit of j)consider(hit,title);
+else consider(j,title);
+}catch(e){sawError=true}
+if(best&&best.lyrics.type==='synced')return best.lyrics;
+}
+if(best)return best.lyrics;
+}
+if(sawError)return {schemaVersion:2,status:'error',type:null,attempts,
+nextRetryAt:Date.now()+30*60*1000};
+return {schemaVersion:2,status:'not_found',type:null,attempts,
+nextRetryAt:Date.now()+7*24*60*60*1000};
 }
 const enrichInFlight=new Map();
 const renameTimers=new Map();
 function scheduleRenameEnrich(t){
-  clearTimeout(renameTimers.get(t.id));
-  renameTimers.set(t.id,setTimeout(()=>{
-    renameTimers.delete(t.id);
-    void enrich(t); /* cover/lyrics in background, never blocks saving */
-  },600));
+clearTimeout(renameTimers.get(t.id));
+renameTimers.set(t.id,setTimeout(()=>{
+renameTimers.delete(t.id);
+void enrich(t); /* cover/lyrics in background, never blocks saving */
+},600));
 }
 async function enrich(t,termOverride){
-  if(t.artwork!==undefined&&t.lyrics!==undefined)return; /* cached: skip */
-  const term=searchTerm(termOverride||t.name);
-  const key=t.id+'|'+term;
-  if(enrichInFlight.has(key))return enrichInFlight.get(key);
-  const job=(async()=>{
-  let changed=false;
-  const tasks=[];
-  if(t.artwork===undefined)tasks.push((async()=>{
-    try{
-      const j=await fetchJson('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&limit=1',4000);
-      const a=j.results&&j.results[0]&&j.results[0].artworkUrl100;
-      t.artwork=a?a.replace('100x100','600x600'):'';
-    }catch(e){t.artwork=''}
-    changed=true;
-  })());
-  if(t.lyrics===undefined)tasks.push((async()=>{
-    try{
-      const j=await fetchJson('https://lrclib.net/api/search?track_name='+encodeURIComponent(term),4000);
-      const hit=Array.isArray(j)?(j.find(x=>x.syncedLyrics)||j.find(x=>x.plainLyrics)||j[0]):null;
-      if(hit&&hit.instrumental)t.lyrics={type:'instrumental'};
-      else if(hit&&hit.syncedLyrics)t.lyrics={type:'synced',lines:parseLrc(hit.syncedLyrics)};
-      else if(hit&&hit.plainLyrics)t.lyrics={type:'plain',lines:hit.plainLyrics.split(/\r?\n/).map(x=>[null,x])};
-      else t.lyrics={type:'instrumental'};
-    }catch(e){t.lyrics={type:'instrumental'}}
-    changed=true;
-  })());
-  await Promise.allSettled(tasks); /* artwork + lyrics in parallel, 4s cap each */
-  if(changed){
-    try{
-      const d=await db();
-      await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');const st=tx.objectStore('tracks');
-        const q=st.get(t.id);
-        q.onsuccess=()=>{if(q.result){const cur=q.result;cur.artwork=t.artwork;cur.lyrics=t.lyrics;
-          st.put(cur)}};
-        tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
-    }catch(e){setStatus(e.message);return}
-    const cur=tracks.find(x=>x.id===t.id);if(cur){cur.artwork=t.artwork;cur.lyrics=t.lyrics;cur.name=t.name}
-    scheduleCloudSync();
-    render();
-    if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
-  }
-  })();
-  enrichInFlight.set(key,job);
-  try{await job}finally{enrichInFlight.delete(key)}
+if(!t)return;
+if(t.lyrics)t.lyrics=migrateLyrics(t.lyrics);
+const needArt=t.artwork===undefined,needLy=lyricsNeedsFetch(t);
+if(!needArt&&!needLy)return;
+const key=String(t.id); /* in-flight dedupe per track */
+if(enrichInFlight.has(key))return enrichInFlight.get(key);
+const job=(async()=>{
+let changed=false;
+const tasks=[];
+if(needArt)tasks.push((async()=>{
+try{
+const term=searchTerm(termOverride||t.name);
+const j=await fetchJson('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&limit=1',4000);
+const a=j.results&&j.results[0]&&j.results[0].artworkUrl100;
+t.artwork=a?a.replace('100x100','600x600'):'';
+}catch(e){t.artwork=''}
+changed=true;
+})());
+if(needLy)tasks.push((async()=>{
+if(!(t.lyrics&&t.lyrics.source==='manual')){
+t.lyrics=await resolveLyrics(t,termOverride);
+changed=true;
+}
+})());
+await Promise.allSettled(tasks); /* background, never blocks import/playback */
+if(changed){
+try{
+const d=await db();
+await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');const st=tx.objectStore('tracks');
+const q=st.get(t.id);
+q.onsuccess=()=>{if(q.result){const cur=q.result;
+if(needArt)cur.artwork=t.artwork;
+/* Never let auto search overwrite manual lyrics saved meanwhile. */
+if(needLy&&!(cur.lyrics&&cur.lyrics.source==='manual'))cur.lyrics=t.lyrics;
+st.put(cur)}};
+tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
+}catch(e){setStatus(e.message);return}
+const cur=tracks.find(x=>x.id===t.id);
+if(cur){if(needArt)cur.artwork=t.artwork;
+if(needLy&&!(cur.lyrics&&cur.lyrics.source==='manual'))cur.lyrics=t.lyrics;
+cur.name=t.name}
+scheduleCloudSync();
+render();
+if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
+}
+})();
+enrichInFlight.set(key,job);
+try{await job}finally{enrichInFlight.delete(key)}
+}
+/* Manual lyrics: paste plain text or LRC; locked against auto search. */
+let lyricsEditTrack=null;
+function openLyricsEditor(t){
+lyricsEditTrack=t;
+$('lyricsEditTitle').textContent=((t.lyrics&&t.lyrics.lines&&t.lyrics.lines.length)?'编辑歌词':'添加歌词')+' · '+t.name;
+let text='';
+if(t.lyrics&&t.lyrics.lines&&t.lyrics.lines.length){
+text=t.lyrics.lines.map(([time,line])=>{
+if(time===null||time===undefined)return line;
+const m=String(Math.floor(time/60)).padStart(2,'0');
+const sec=(time%60).toFixed(2).padStart(5,'0');
+return '['+m+':'+sec+']'+line;
+}).join('\n');
+}
+$('lyricsEditText').value=text;
+$('lyricsEditWrap').style.display='flex';
+setTimeout(()=>$('lyricsEditText').focus(),50);
+}
+function closeLyricsEditor(){$('lyricsEditWrap').style.display='none';lyricsEditTrack=null}
+async function saveManualLyrics(){
+const t=lyricsEditTrack;if(!t)return closeLyricsEditor();
+const text=$('lyricsEditText').value.trim();
+if(!text){setStatus('歌词是空的，没有保存。');return}
+const synced=/\[\d+:\d+(?:\.\d+)?\]/.test(text)?parseLrc(text):[];
+t.lyrics=synced.length
+?{schemaVersion:2,status:'success',type:'synced',source:'manual',locked:true,lines:synced,fetchedAt:Date.now()}
+:{schemaVersion:2,status:'success',type:'plain',source:'manual',locked:true,
+lines:text.split(/\r?\n/).map(x=>[null,x]),fetchedAt:Date.now()};
+t.updatedAt=Date.now();
+await dbPut(t);
+const cur=tracks.find(x=>x.id===t.id);if(cur&&cur!==t)cur.lyrics=t.lyrics;
+closeLyricsEditor();
+scheduleCloudSync();render();
+if(t.id===currentId)renderLyrics(t);
+setStatus('歌词已保存。');
 }
 /* Liquid Glass lyrics engine: rAF translate (pause-freezable), stepped opacity/blur */
 let lyricAnim={from:0,to:0,start:0,dur:650,raf:0,current:0,pausedElapsed:null};
@@ -1234,12 +1444,16 @@ function renderLyrics(t,atTime){
     lyricAnim={from:0,to:0,start:0,dur:650,raf:0,current:0,pausedElapsed:null};
     lyricLines=[];lyricIdx=-1;setMiniLyric('');
     box.classList.remove('plain');
-    if(!t||t.lyrics===undefined){
-      track.innerHTML='<div class="none">歌词加载中…</div>';
-    }else if(t.lyrics.type==='instrumental'||!t.lyrics.lines||!t.lyrics.lines.length){
-      track.innerHTML='<div class="none">纯音乐无歌词</div>';
-    }else{
-      lyricLines=t.lyrics.lines;
+ const ly=t?migrateLyrics(t.lyrics):null;
+if(t&&ly!==t.lyrics)t.lyrics=ly;
+if(!t||ly===undefined||ly===null){
+track.innerHTML='<div class="none">歌词加载中…</div>';
+}else if(ly.type==='instrumental'&&ly.verified){
+track.innerHTML='<div class="none">纯音乐无歌词</div>';
+}else if(!ly.lines||!ly.lines.length){
+track.innerHTML='<div class="none">暂无歌词</div>';
+}else{
+      lyricLines=ly.lines;
       if(lyricLines[0][0]===null)box.classList.add('plain');
       track.innerHTML='';
       for(const [,text] of lyricLines){
@@ -1617,7 +1831,10 @@ async function syncNow(manual){
           local.name=stripDouyinSuffix(row.title||row.name||local.name)||local.name;
           local.author=row.author||row.artist||local.author||'';
           if(row.cover||row.cover_url)local.artwork=row.cover||row.cover_url;
-          const ly=parseCloudLyrics(row.lyrics);if(ly)local.lyrics=ly;
+          const ly=migrateLyrics(parseCloudLyrics(row.lyrics));
+/* Older instrumental/not_found must not overwrite success/manual;
+local wins here and the push phase below re-uploads it. */
+if(ly&&lyricsPriority(ly)>=lyricsPriority(local.lyrics))local.lyrics=ly;
           if(row.duration)local.duration=row.duration;
           if(row.mime||row.content_type)local.mime=row.mime||row.content_type;
           if(row.size||row.file_size)local.size=row.size||row.file_size;
@@ -1917,6 +2134,9 @@ let searchTimer=null;
 $('searchInput').addEventListener('input',e=>{const v=e.target.value;clearTimeout(searchTimer);
   searchTimer=setTimeout(()=>{searchQuery=v;renderLimit=120;render()},90)});
 $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu()});
+$('lyricsEditSave').onclick=()=>{void saveManualLyrics()};
+$('lyricsEditCancel').onclick=closeLyricsEditor;
+$('lyricsEditWrap').addEventListener('click',e=>{if(e.target===$('lyricsEditWrap'))closeLyricsEditor()});
 $('settingsBtn').onclick=()=>{
   openMenu(currentAccount+' · '+APP_VERSION,[
     ...(isCloudAccount()
