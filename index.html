@@ -196,10 +196,6 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 #auth{overflow-y:auto;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 24px)}
 .authRow{display:flex;gap:10px;margin-top:10px}
 .authRow button{flex:1;padding:12px;border-radius:16px;font-weight:700;color:var(--gold-deep);background:rgba(255,255,255,.7);border:1px solid var(--line)}
-#otpWrap{display:none;margin-top:12px}
-#otpWrap.show{display:block}
-#otpCode{text-align:center;letter-spacing:8px;font-size:22px;font-weight:750}
-#otpBtn{width:100%;padding:14px;border-radius:18px;color:#ffffff;font-weight:750;font-size:16px;background:linear-gradient(145deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep))}
 .authDivider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:16px 0 12px}
 .authDivider::before,.authDivider::after{content:"";flex:1;height:1px;background:var(--line)}
 #localBtn{width:100%;padding:13px;border-radius:18px;font-weight:700;color:var(--gold-deep);background:rgba(255,255,255,.7);border:1px solid var(--line)}
@@ -283,18 +279,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.7.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.8.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
   <h2>阿诺音乐</h2>
   <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="authCard glass">
-    <input type="email" id="authName" aria-label="邮箱" placeholder="邮箱（云端账号）" autocomplete="email" inputmode="email">
-    <input type="password" id="authPass" aria-label="密码" placeholder="密码" autocomplete="current-password">
-    <button id="authBtn">云端登录</button>
-    <div class="authRow"><button id="registerBtn">注册账号</button><button id="forgotBtn">忘记密码</button></div>
-    <div id="otpWrap"><input type="text" id="otpCode" aria-label="6位邮箱验证码" placeholder="6位验证码" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]*"><button id="otpBtn">验证并进入</button><div class="authRow"><button id="otpResendBtn">重新发送验证码</button></div></div>
+    <input type="text" id="authName" aria-label="用户名" placeholder="用户名" autocomplete="username" autocapitalize="none" autocorrect="off">
+    <input type="password" id="authPass" aria-label="密码" placeholder="密码（至少6位）" autocomplete="current-password">
+    <button id="authBtn">登录</button>
+    <div class="authRow"><button id="registerBtn">注册账号</button></div>
     <div id="authMsg" role="status" aria-live="polite"></div>
     <div class="authDivider">或</div>
     <button id="guestBtn">游客登录</button>
@@ -377,7 +372,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <h3 id="privacyTitle" style="margin:0 0 12px">隐私说明</h3>
   <div style="font-size:14px;line-height:1.75;color:var(--text)">
    <p>阿诺音乐默认是本地播放器：不登录云端账号时，音乐文件、歌单、歌词缓存和设置只保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里。登录云端账号后，为实现换设备同步，你的歌曲信息、歌单、收藏和音频文件会上传到 Supabase 云端（音频存放在只有你本人可访问的私有存储桶中）。</p>
-   <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱6位验证码找回；换设备登录同一邮箱即可同步收藏、歌单和音频。游客登录只保存在本机，清除浏览器数据会删除本机数据；可在右上角菜单里升级为邮箱账号，歌曲会自动迁移同步，云端数据可重新登录恢复。</p>
+   <p>云端账号用用户名和密码登录，不再使用邮箱和验证码。用户名会映射为一个内部标识，密码由 Supabase Auth 托管；换设备登录同一用户名即可同步收藏、歌单和音频。请保管好密码，忘记密码无法通过邮箱找回。游客登录只保存在本机，清除浏览器数据会删除本机数据；可在右上角菜单里升级为账号，歌曲会自动迁移同步，云端数据可重新登录恢复。</p>
    <p>为匹配封面，应用会把歌曲名发送给 iTunes Search。歌词由实时转化生成：音频会发送到你自己的提取服务（Cloudflare Workers AI）转成带时间的歌词，转化一次后缓存，不再靠歌名搜索歌词库。</p>
    <p>抖音链接提取：你主动粘贴的分享链接会发送到应用的提取服务，解析公开分享页并代理下载媒体；提取失败时应用会如实提示，并建议换个网络重试。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
    <p>删除：在歌曲菜单里删除音乐会删除该歌曲并自动同步；退出登录不会删除音乐。云端歌曲默认在线播放，只有你点「下载到本地」后音频才会保存到这台设备。</p>
@@ -392,10 +387,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.7.0</div>
+   <div class="aboutVer" id="aboutVersion">V1.8.0</div>
   </div>
-<div class="changelog"><b>V1.7.0 更新说明</b>
- · 歌词实时转化：直接听音频生成带时间歌词，不再靠歌名搜索
+<div class="changelog"><b>V1.8.0 更新说明</b>
+ · 登录改用户名+密码，不再用邮箱验证码
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -409,7 +404,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.7.0',BUILD_ID='ano-1.7.0-20261231-1318',BUILD_TIME='2026-12-31 13:18 KST';
+const APP_VERSION='V1.8.0',BUILD_ID='ano-1.8.0-20261231-1341',BUILD_TIME='2026-12-31 13:41 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1719,6 +1714,12 @@ try{
 }catch(e){supabaseClient=null}
 function cloudEmail(){return cloudUser?normalizeAccount(cloudUser.email).toLowerCase():''}
 function isCloudAccount(){return !!cloudUser&&currentAccount===cloudEmail()}
+function cloudDisplayName(){
+  const u=cloudUser&&cloudUser.user_metadata&&cloudUser.user_metadata.username;
+  if(u)return u;
+  const e=cloudEmail();
+  return e.endsWith('@ano-music.example.com')?'云端账号':e;
+}
 function cloudErr(e){return (e&&(e.message||e.error_description||e.msg))||String(e||'未知错误')}
 function cloudUuid(){
   if(crypto&&crypto.randomUUID)return crypto.randomUUID();
@@ -1846,7 +1847,7 @@ async function syncNow(manual){
     if(manual)setStatus('正在同步云端…');
     /* profile (best effort, schema varies) */
     await cloudWrite('profiles',{id:cloudUser.id,user_id:cloudUser.id,
-      email:cloudEmail(),display_name:cloudEmail(),
+      email:cloudEmail(),display_name:cloudDisplayName(),
       updated_at:new Date().toISOString()},{onConflict:'id'}).catch(()=>{});
     /* ---- pull ---- */
     let cloudTracks=[],cloudPlaylists=[],cloudItems=[],cloudFavs=[];
@@ -2038,7 +2039,7 @@ async function enterCloud(user){
     view={type:'home'};searchQuery='';
     stopPlayer();
     await refresh();
-    setStatus('云端账号 '+cloudEmail()
+    setStatus('云端账号 '+cloudDisplayName()
       +(migrated?'，已迁移本机 '+migrated+' 首歌，正在上传同步…':'，正在同步…'));
     syncNow(true).catch(()=>{});
   }catch(e){
@@ -2047,23 +2048,51 @@ async function enterCloud(user){
 }
 function cloudAuthError(e){
   const m=cloudErr(e);
-  if(/Invalid login credentials/i.test(m))return '邮箱或密码不对';
-  if(/Email not confirmed/i.test(m))return '邮箱未验证，请点注册账号获取6位验证码';
-  if(/Token has expired|invalid.*token|otp/i.test(m))return '验证码不对或已过期，请重新发送';
-  if(/already registered|already exists/i.test(m))return '这个邮箱已注册，请直接登录';
+  if(/Invalid login credentials/i.test(m))return '用户名或密码不正确';
+  if(/Email not confirmed/i.test(m))return '账号已创建，请直接登录';
+  if(/already registered|already exists|User already/i.test(m))return '该用户名已被注册，请直接登录';
   if(/rate limit|too many/i.test(m))return '操作太频繁，请稍后再试';
-  if(/Password should be at least/i.test(m))return '密码至少 6 位';
+  if(/Password should be at least|weak password/i.test(m))return '密码至少6位';
   return m;
 }
-function cloudCredentials(){
-  const email=$('authName').value.trim().toLowerCase(),pass=$('authPass').value;
+/* Username+password login (V1.8.0): no email, no OTP.
+   Username is mapped deterministically to an internal identifier that
+   Supabase Auth accepts as an email; it is never a real mailbox and no
+   mail is sent. Existing email accounts keep working by typing the full
+   email as the username. */
+function normalizeUsername(raw){
+  return String(raw||'').trim().toLowerCase();
+}
+function validUsername(u){
+  if(u.includes('@'))return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u);
+  const len=[...u].length;
+  return len>=2&&len<=20&&/^[\p{L}\p{N}_]+$/u.test(u);
+}
+async function usernameToInternalEmail(username){
+  const u=normalizeUsername(username);
+  if(u.includes('@'))return u;
+  const data=new TextEncoder().encode('ano-music-user:'+u);
+  let hex='';
+  if(crypto&&crypto.subtle){
+    const buf=await crypto.subtle.digest('SHA-256',data);
+    hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }else{ /* non-secure-context fallback: FNV-1a, still deterministic */
+    let h1=0x811c9dc5,h2=0x01000193;
+    for(const b of data){h1=Math.imul(h1^b,0x01000193)>>>0;h2=Math.imul(h2+b,0x811c9dc5)>>>0}
+    hex=(h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0')).repeat(2);
+  }
+  return 'u_'+hex.slice(0,24)+'@ano-music.example.com';
+}
+async function cloudCredentials(){
+  const username=normalizeUsername($('authName').value),pass=$('authPass').value;
   if(!supabaseClient){$('authMsg').textContent='云端服务加载失败，请检查网络后刷新；也可以先用游客登录。';return null}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('authMsg').textContent='输入正确的邮箱';return null}
+  if(!validUsername(username)){$('authMsg').textContent='用户名2-20位，只能用中文、字母、数字或下划线';return null}
   if(!pass){$('authMsg').textContent='输入密码';return null}
-  return {email,pass};
+  const email=await usernameToInternalEmail(username);
+  return {username,email,pass};
 }
 
-/* Auth: cloud email account + local guest account */
+/* Auth: cloud username account + local guest account */
 function loadUsers(){try{return JSON.parse(localStorage.getItem('users')||'{}')}catch(e){return{}}}
 function saveUsers(u){localStorage.setItem('users',JSON.stringify(u))}
 async function hashPass(salt,pass){
@@ -2083,80 +2112,33 @@ async function enterApp(name){
   setStatus('欢迎回来，'+name);
 }
 $('authBtn').onclick=async()=>{
-  const c=cloudCredentials();if(!c)return;
+  const c=await cloudCredentials();if(!c)return;
   $('authMsg').textContent='正在登录…';
   const {data,error}=await supabaseClient.auth.signInWithPassword({email:c.email,password:c.pass});
   if(error){$('authMsg').textContent=cloudAuthError(error);return}
   $('authMsg').textContent='';
   await enterCloud(data.user);
 };
-/* Email verification by 6-digit code.
-   Register: signUp sends confirmation code; verifyOtp type 'signup'.
-   Forgot: resetPasswordForEmail sends recovery code; verifyOtp type
-   'recovery', then updateUser sets password typed above. */
-let otpFlow=null;
-function showOtp(type,email,msg){
-  otpFlow={type,email};
-  $('otpWrap').classList.add('show');
-  $('otpCode').value='';
-  $('authMsg').textContent=msg;
-  setTimeout(()=>$('otpCode').focus(),60);
-}
-async function sendOtpCode(){
-  if(!otpFlow)return;
-  $('authMsg').textContent='正在发送验证码…';
-  if(otpFlow.type==='recovery-done'){$('authMsg').textContent='已验证，输入新密码后点验证即可。';return}
-  let error=null;
-  if(otpFlow.type==='signup'){
-    ({error}=await supabaseClient.auth.resend({type:'signup',email:otpFlow.email}));
-  }else{
-    ({error}=await supabaseClient.auth.resetPasswordForEmail(otpFlow.email));
-  }
-  $('authMsg').textContent=error?cloudAuthError(error):'6位验证码已发送到邮箱，请查收（也看一下垃圾箱）。';
-}
-$('otpResendBtn').onclick=sendOtpCode;
-$('otpBtn').onclick=async()=>{
-  if(!otpFlow||!supabaseClient)return;
-  let data=null;
-  if(otpFlow.type!=='recovery-done'){
-    const token=$('otpCode').value.trim();
-    if(!/^\d{6}$/.test(token)){$('authMsg').textContent='输入邮箱里的6位验证码';return}
-    $('authMsg').textContent='正在验证…';
-    const r=await supabaseClient.auth.verifyOtp({email:otpFlow.email,token,type:otpFlow.type});
-    if(r.error){$('authMsg').textContent=cloudAuthError(r.error);return}
-    data=r.data;
-  }
-  if(otpFlow.type==='recovery'||otpFlow.type==='recovery-done'){
-    const pass=$('authPass').value;
-    if(pass.length<6){$('authMsg').textContent='验证成功。在上方密码框输入新密码（至少6位），再点一次验证。';otpFlow={type:'recovery-done',email:otpFlow.email};return}
-    const {error:upErr}=await supabaseClient.auth.updateUser({password:pass});
-    if(upErr){$('authMsg').textContent=cloudAuthError(upErr);return}
-  }
-  otpFlow=null;$('otpWrap').classList.remove('show');$('authMsg').textContent='';
-  const user=(data&&data.user)||(data&&data.session&&data.session.user);
-  if(user)await enterCloud(user);
-  else $('authMsg').textContent='验证成功，请登录。';
-};
 $('registerBtn').onclick=async()=>{
-  const c=cloudCredentials();if(!c)return;
-  if(c.pass.length<6){$('authMsg').textContent='密码至少 6 位';return}
+  const c=await cloudCredentials();if(!c)return;
+  if(c.pass.length<6){$('authMsg').textContent='密码至少6位';return}
   $('authMsg').textContent='正在注册…';
-  const {data,error}=await supabaseClient.auth.signUp({email:c.email,password:c.pass});
+  const {data,error}=await supabaseClient.auth.signUp(
+    {email:c.email,password:c.pass,options:{data:{username:c.username}}});
   if(error){$('authMsg').textContent=cloudAuthError(error);return}
-  if(data.session&&data.user){$('authMsg').textContent='';await enterCloud(data.user)}
-  else showOtp('signup',c.email,'6位验证码已发送到邮箱，输入后完成注册。');
-};
-$('forgotBtn').onclick=async()=>{
-  const email=$('authName').value.trim().toLowerCase();
-  if(!supabaseClient){$('authMsg').textContent='云端服务加载失败，请检查网络后刷新。';return}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('authMsg').textContent='先输入邮箱，再点忘记密码';return}
-  if($('authPass').value.length<6){$('authMsg').textContent='在密码框输入要设置的新密码（至少6位），再点忘记密码';return}
-  otpFlow={type:'recovery',email};
-  await sendOtpCode();
-  if(!$('authMsg').textContent.includes('已发送'))return;
-  showOtp('recovery',email,'6位验证码已发送到邮箱，输入后将密码改为上方填写的新密码。');
+  /* Supabase may return an obfuscated user with no identities when the
+     username is already registered (anti-enumeration). */
+  if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+    $('authMsg').textContent='该用户名已被注册，请直接登录';return;
+  }
+  if(data.session&&data.user){$('authMsg').textContent='';await enterCloud(data.user);return}
+  /* Email confirmation still on in dashboard: try signing in, else be honest. */
+  const r=await supabaseClient.auth.signInWithPassword({email:c.email,password:c.pass});
+  if(!r.error&&r.data.user){$('authMsg').textContent='';await enterCloud(r.data.user);return}
+  $('authMsg').textContent='账号已创建，请登录';
 };
 $('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('authBtn').click()});
+$('authName').addEventListener('keydown',e=>{if(e.key==='Enter')$('authPass').focus()});
 $('guestBtn').onclick=async()=>{cloudUser=null;await enterApp(DEFAULT_ACCOUNT)};
 function stopPlayer(){
   audio.pause();audio.removeAttribute('src');audio.load();currentId=null;
@@ -2180,12 +2162,21 @@ $('lyricsEditWrap').addEventListener('click',e=>{if(e.target===$('lyricsEditWrap
 $('settingsBtn').onclick=()=>{
   openMenu(currentAccount+' · '+APP_VERSION,[
     ...(isCloudAccount()
-      ?[{icon:'☁',label:'云端账号 · '+cloudEmail()+'（自动同步）',fn:()=>setStatus('云端账号 '+cloudEmail()+'，添加、删除、重命名、收藏后自动同步。')}]
-      :[{icon:'☁',label:'升级为邮箱账号（换设备同步）',fn:()=>{
+      ?[{icon:'☁',label:'云端账号 · '+cloudDisplayName()+'（自动同步）',fn:()=>setStatus('云端账号 '+cloudDisplayName()+'，添加、删除、重命名、收藏后自动同步。')}]
+      :[{icon:'☁',label:'升级为账号（换设备同步）',fn:()=>{
           stopPlayer();view={type:'home'};clearSearch();
           $('authMsg').textContent='登录后本机歌曲会自动迁移并同步到云端。';
           $('auth').classList.remove('hide');
         }}]),
+    ...(isCloudAccount()
+      ?[{icon:'⚿',label:'设置登录密码',fn:async()=>{
+          const pass=prompt('设置新密码（至少6位）。之后可用用户名或邮箱加这个密码登录。');
+          if(pass===null)return;
+          if(pass.length<6){setStatus('密码至少6位');return}
+          const {error}=await supabaseClient.auth.updateUser({password:pass});
+          setStatus(error?('设置失败：'+cloudAuthError(error)):'登录密码已设置');
+        }}]
+      :[]),
     {icon:'ⓘ',label:'关于与版本（'+APP_VERSION+'）',fn:()=>openAbout()},
     {icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},
     {icon:'＋',label:'添加音乐',fn:openSheet},

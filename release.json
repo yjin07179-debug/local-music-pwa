@@ -1,11 +1,11 @@
 {
   "app": "阿诺音乐",
-  "version": "V1.7.0",
-  "buildId": "ano-1.7.0-20261231-1318",
-  "buildTime": "2026-12-31 13:18 KST",
+  "version": "V1.8.0",
+  "buildId": "ano-1.8.0-20261231-1341",
+  "buildTime": "2026-12-31 13:41 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "歌词实时转化：直接听音频生成带时间歌词，不再靠歌名搜索"
+    "登录改用户名+密码，不再用邮箱验证码"
   ]
 }
