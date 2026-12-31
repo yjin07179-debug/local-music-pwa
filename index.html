@@ -631,14 +631,14 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 .prow:active{background:rgba(255,255,255,.72)}
 .prow .moreBtn{flex:0 0 40px;width:40px;min-width:40px;letter-spacing:-3px;font-size:16px;padding:0;white-space:nowrap}
 
-/* V2.0.8 phone fixed shell: no zoom, no bounce, content scrolls only */
+/* V2.0.9 phone fixed shell: no zoom, no bounce, content scrolls only */
 html{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{position:fixed;inset:0;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;-webkit-user-select:none;user-select:none}
 input,textarea,select{font-size:16px!important;-webkit-user-select:text;user-select:text}
 button,a{touch-action:manipulation}
 img{-webkit-user-drag:none}
 
-/* V2.0.8 mini player sits low: small gap above home indicator, no double safe-area */
+/* V2.0.9 mini player sits low: small gap above home indicator, no double safe-area */
 #miniWrap{bottom:calc(10px + env(safe-area-inset-bottom)*0.55)}
 body{padding-bottom:calc(128px + env(safe-area-inset-bottom)*0.55)}
 #updatePrompt{bottom:calc(124px + env(safe-area-inset-bottom)*0.55)}
@@ -654,7 +654,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.8</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.9</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -800,9 +800,9 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.0.8</div>
+   <div class="aboutVer" id="aboutVersion">V2.0.9</div>
   </div>
-<div class="changelog"><b>V2.0.8 更新说明</b>
+<div class="changelog"><b>V2.0.9 更新说明</b>
  · 播放栏位置
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -817,7 +817,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.0.8',BUILD_ID='ano-2.0.8-20261231-1736',BUILD_TIME='2026-12-31 17:36 KST';
+const APP_VERSION='V2.0.9',BUILD_ID='ano-2.0.9-20261231-1743',BUILD_TIME='2026-12-31 17:43 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1097,6 +1097,7 @@ function checkEndTrim(){
   if(!eff||audio.currentTime<eff-0.05)return false;
   if(endTrimFiredFor===currentId)return true;
   endTrimFiredFor=currentId;
+  audio.pause(); /* stop immediately: cloud next-track download must not let tail prompt play */
   if(mode==='one'){audio.currentTime=0;endTrimFiredFor=null;audio.play().catch(()=>{})}
   else step(1);
   return true;
