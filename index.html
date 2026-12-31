@@ -751,7 +751,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <div id="appBackground" aria-hidden="true"></div>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.2.1</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.2.2</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -906,10 +906,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.2.1</div>
+   <div class="aboutVer" id="aboutVersion">V2.2.2</div>
   </div>
-<div class="changelog"><b>V2.2.1 更新说明</b>
- · 歌单顶栏吸顶，加号添加歌曲
+<div class="changelog"><b>V2.2.2 更新说明</b>
+ · 歌曲菜单精简
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -923,7 +923,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.2.1',BUILD_ID='ano-2.2.1-20270101-0058',BUILD_TIME='2027-01-01 00:58 KST';
+const APP_VERSION='V2.2.2',BUILD_ID='ano-2.2.2-20270101-0143',BUILD_TIME='2027-01-01 01:43 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1373,7 +1373,7 @@ function renderQueue(){
   const box=$('queueList');box.innerHTML='';
   const ids=qEffectiveOrder(playQueue).map(i=>playQueue.ids[i]);
   $('queueTitle').textContent='播放队列'+(queueSourceName?' · '+queueSourceName:'')+(ids.length?'（'+ids.length+' 首）':'');
-  if(!ids.length){box.innerHTML='<div class="emptyList">队列是空的<br>在歌曲菜单里点「下一首播放」或「添加到队列」</div>';return}
+  if(!ids.length){box.innerHTML='<div class="emptyList">队列是空的<br>播放一首歌后队列会显示在这里</div>';return}
   ids.forEach((id,effIdx)=>{
     const t=tracks.find(x=>x.id===id);
     const row=document.createElement('div');row.className='qrow'+(effIdx===playQueue.pos?' current':'');
@@ -1479,13 +1479,6 @@ function trackMenu(t,pl){
   const favPl=loadPlaylists().find(x=>x.name==='收藏'||x.name==='我的收藏');
   const isFav=!!(favPl&&favPl.trackIds.includes(t.id));
   const items=[
-    {icon:'▶',label:'下一首播放',fn:()=>{
-      if(!currentId||!playQueue.ids.length){play(t.id,{queueIds:[t.id],queueName:''});return}
-      qInsertNext(playQueue,t.id);setStatus('下一首播放「'+t.name+'」');prefetchNextCloud();
-    }},
-    {icon:'＋',label:'添加到队列',fn:()=>{
-      qAppend(playQueue,t.id);setStatus('');
-    }},
     {icon:'⇩',label:t.blob?'已下载到本地':'下载到本地',fn:()=>downloadTrackToLocal(t)},
     {icon:isFav?'♥':'♡',label:isFav?'取消收藏':'收藏',fn:()=>toggleFavorite(t)},
     {icon:'✎',label:'重命名',fn:async()=>{
@@ -1494,14 +1487,6 @@ function trackMenu(t,pl){
       if(t.id===currentId){$('now').textContent=t.name;$('miniName').textContent=t.name;setCover(t.name,t)}
       render();scheduleRenameEnrich(t);
     }},
-    {icon:'♪',label:(t.lyrics&&t.lyrics.lines&&t.lyrics.lines.length)?'编辑歌词':'添加歌词',fn:()=>openLyricsEditor(t)},
-{icon:'↻',label:'重新转化歌词',fn:async()=>{
-if(t.lyrics&&t.lyrics.source==='manual'){setStatus('这是手动添加的歌词，不会被自动转化覆盖。');return}
-delete t.lyrics;t.updatedAt=Date.now();await dbPut(t);setStatus('正在重新转化歌词…');
-await enrich(t);
-if(t.id===currentId)renderLyrics(t);
-setStatus(t.lyrics&&t.lyrics.status==='success'?'歌词转化完成。':'歌词转化未成功，可手动添加。');
-}},
 {icon:'＋',label:'添加到歌单',fn:()=>{
       const pls=loadPlaylists();
       if(!pls.length){openMenu('添加到歌单',[{icon:'＋',label:'新建歌单并添加',fn:()=>createPlaylist(t.id)}]);return}
@@ -1926,7 +1911,7 @@ async function downloadMediaMeta(mediaUrl,onProgress){
 async function downloadMedia(mediaUrl,onProgress){
   return (await downloadMediaMeta(mediaUrl,onProgress)).blob;
 }
-/* V2.2.1 audio-only: server streams the Douyin MP4, keeps only AAC
+/* V2.2.0 audio-only: server streams the Douyin MP4, keeps only AAC
    sample bytes, remuxes M4A (tail 3.5s already cut). Phone downloads
    ~5MB instead of the whole video. Any failure -> caller falls back
    to the old whole-file path. */
