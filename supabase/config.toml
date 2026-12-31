@@ -2,3 +2,5 @@ project_id = "lxlclmsbhcqapgrkstlf"
 
 [functions.ano-parse]
 verify_jwt = false
+
+# V2.2.0
