@@ -1,0 +1,4 @@
+project_id = "lxlclmsbhcqapgrkstlf"
+
+[functions.ano-parse]
+verify_jwt = false
