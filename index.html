@@ -114,7 +114,7 @@ h1{font-size:40px;line-height:1.08;margin:0;font-weight:750;letter-spacing:.01em
 /* Now playing */
 #nowPlaying{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 26px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(620px 460px at 50% -8%,rgba(106,169,216,.24),transparent 64%),linear-gradient(170deg,#f7fbff,var(--bg) 58%,#dceefb);transform:translateY(103%);transition:transform .42s cubic-bezier(.32,.72,.24,1);visibility:hidden}
 #nowPlaying.open{transform:none;visibility:visible}
-#closeBtn{align-self:center;width:56px;height:44px;min-height:44px;color:var(--muted);font-size:22px}
+#closeBtn{align-self:center;width:64px;height:48px;min-height:48px;color:#000;font-size:38px;font-weight:900;line-height:1;text-shadow:0 1px 2px rgba(255,255,255,.7)}
 #bigCover{width:min(56vw,290px);aspect-ratio:1;border-radius:30px;position:relative;overflow:hidden;margin-top:4vh;box-shadow:0 34px 80px rgba(106,169,216,.30),inset 0 1px 0 rgba(255,255,255,.2);transition:opacity .4s ease}
 #bigCover::after{content:"♪";position:absolute;inset:0;display:grid;place-items:center;color:rgba(74,134,196,.94);font-size:96px;text-shadow:0 10px 36px rgba(255,255,255,.8)}
 #now{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:24px;font-weight:720;margin-top:20px;text-align:center}
@@ -640,7 +640,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.4</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.5</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -788,10 +788,10 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.0.4</div>
+   <div class="aboutVer" id="aboutVersion">V2.0.5</div>
   </div>
-<div class="changelog"><b>V2.0.4 更新说明</b>
- · 自动剪掉最后五秒
+<div class="changelog"><b>V2.0.5 更新说明</b>
+ · 播放器细节
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -805,7 +805,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.0.4',BUILD_ID='ano-2.0.4-20261231-1710',BUILD_TIME='2026-12-31 17:10 KST';
+const APP_VERSION='V2.0.5',BUILD_ID='ano-2.0.5-20261231-1717',BUILD_TIME='2026-12-31 17:17 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -2328,7 +2328,7 @@ async function play(id,opts){
   audio.src=src;$('now').textContent=t.name;$('nowArtist').textContent=artistOf(t);$('miniName').textContent=t.name;$('miniArtist').textContent=artistOf(t);setCover(t.name,t);syncFavButtons();syncMiniProgress();renderLyrics(t,0);enrich(t);
   audio.play().catch(()=>setStatus('点播放键开始'));
   if('mediaSession' in navigator){
-    navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:'阿诺音乐',artwork:t.artwork?[{src:t.artwork,sizes:'600x600'}]:[]});
+    navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:'阿诺音乐',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'},{src:new URL('logo.png',location.href).href,sizes:'1092x339',type:'image/png'}]});
     navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));
     navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));
   }
