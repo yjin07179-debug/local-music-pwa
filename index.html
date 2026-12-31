@@ -635,78 +635,12 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
   box-shadow:0 14px 34px rgba(45,105,175,.16),inset 0 1px 0 rgba(255,255,255,.85);padding:12px}
 .prow:active{background:rgba(255,255,255,.72)}
 .prow .moreBtn{flex:0 0 40px;width:40px;min-width:40px;letter-spacing:-3px;font-size:16px;padding:0;white-space:nowrap}
-
-/* ===== V1.9.8 logo deepen/bold, mini logo cover, full title, 2.5D mini bar ===== */
-/* Logo everywhere: much deeper navy + layered shadows thicken strokes */
-.logo img,body.playlistView .logo img,body.homeView .logo img,#splash .splashBrand img,#authMascot,.aboutHead img,.emptyGuide img{
-  filter:brightness(.48) saturate(1.9) contrast(1.4)
-    drop-shadow(0 0 1px rgba(4,32,84,.95)) drop-shadow(0 1px 1px rgba(4,32,84,.85))
-    drop-shadow(1px 0 0 rgba(4,32,84,.55)) drop-shadow(-1px 0 0 rgba(4,32,84,.55))
-    drop-shadow(0 3px 7px rgba(6,45,105,.35))}
-/* Mini cover when no artwork: exact header logo.png on white, same filter.
-   Song artwork (img.hasArt) still covers it fully. */
-#miniCover{background-image:none!important;background-color:#fff}
-#miniCover::before{content:"";position:absolute;inset:0;border-radius:inherit;
-  background:linear-gradient(160deg,#ffffff,#eef6fe)}
-#miniCover::after{content:"";display:block;position:absolute;inset:0;border-radius:inherit;
-  background:url("logo.png") center/94% auto no-repeat;
-  filter:brightness(.48) saturate(1.9) contrast(1.4)
-    drop-shadow(0 0 1px rgba(4,32,84,.9)) drop-shadow(0 1px 1px rgba(4,32,84,.7))}
-#miniCover.hasArt::before,#miniCover.hasArt::after{display:none}
-#miniCover img{z-index:1}
-/* Full player: no small artist line; title 18px, up to 2 full lines */
-#nowArtist{display:none!important}
-#now{font-size:18px;line-height:1.4;margin-top:22px}
-/* Mini bar texture upgrade: richer frosted card */
-#mini{background:linear-gradient(165deg,rgba(255,255,255,.97),rgba(233,244,255,.86) 55%,rgba(219,238,255,.9));
-  border:1px solid rgba(255,255,255,.98);
-  box-shadow:0 24px 54px rgba(35,95,170,.30),0 6px 18px rgba(35,95,170,.16),0 2px 0 rgba(255,255,255,.9),
-    inset 0 1px 0 #fff,inset 0 -1px 0 rgba(150,195,235,.45),inset 1px 0 0 rgba(255,255,255,.7),inset -1px 0 0 rgba(255,255,255,.7);
-  backdrop-filter:blur(30px) saturate(175%);-webkit-backdrop-filter:blur(30px) saturate(175%)}
-#miniProgress::before{background:linear-gradient(180deg,rgba(105,155,205,.38),rgba(150,195,235,.28));
-  box-shadow:inset 0 1px 2px rgba(45,100,160,.28),0 1px 0 rgba(255,255,255,.9)}
-#miniProgress i{background:linear-gradient(180deg,#5db1ff,#1b78e8 60%,#0f63cf);
-  box-shadow:0 1px 5px rgba(20,110,225,.55),inset 0 1px 0 rgba(255,255,255,.75)}
-#miniProgressThumb{width:17px;height:17px;
-  background:radial-gradient(circle at 32% 28%,#fff 0%,#f2f9ff 42%,#cfe6fb 78%,#a9cff3 100%);
-  box-shadow:0 3px 9px rgba(25,85,155,.42),0 1px 2px rgba(25,85,155,.3),
-    inset 0 1px 1px #fff,inset 0 -2px 3px rgba(90,150,210,.45)}
-#miniCover{box-shadow:0 9px 22px rgba(35,95,170,.34),0 2px 0 rgba(255,255,255,.85),
-  inset 0 0 0 1px rgba(255,255,255,.75),inset 0 -2px 5px rgba(90,150,210,.22)}
-/* 2.5D play button: glossy top, dark bottom thickness, press compresses */
-#miniPlay{position:relative;transform:translateY(0);transition:transform .08s ease,box-shadow .08s ease;
-  background:linear-gradient(180deg,#63b6ff 0%,#2b8bf2 38%,#1270e2 72%,#0b5fc6 100%);
-  box-shadow:0 5px 0 #084a9e,0 14px 28px rgba(15,100,215,.48),0 4px 10px rgba(15,100,215,.35),
-    inset 0 2px 2px rgba(255,255,255,.85),inset 0 -4px 8px rgba(5,55,130,.45),inset 0 10px 14px rgba(255,255,255,.22)}
-#miniPlay::before{content:"";position:absolute;left:9%;right:9%;top:5%;height:42%;border-radius:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.05));pointer-events:none}
-#miniPlay svg{position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(5,55,130,.5))}
-#miniPlay:active{transform:translateY(4px) scale(.98);
-  box-shadow:0 1px 0 #084a9e,0 7px 16px rgba(15,100,215,.42),
-    inset 0 2px 2px rgba(255,255,255,.7),inset 0 -3px 7px rgba(5,55,130,.5)}
-/* 2.5D heart white circle */
-#miniFav{position:relative;transform:translateY(0);transition:transform .08s ease,box-shadow .08s ease;
-  background:linear-gradient(180deg,#ffffff 0%,#f4faff 55%,#dceefc 100%);
-  border:1px solid rgba(175,212,242,.95);
-  box-shadow:0 4px 0 #b9d6f0,0 12px 24px rgba(55,115,180,.24),
-    inset 0 2px 2px #fff,inset 0 -4px 8px rgba(120,175,225,.32)}
-#miniFav::before{content:"";position:absolute;left:12%;right:12%;top:6%;height:40%;border-radius:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.05));pointer-events:none}
-#miniFav svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(70,125,185,.35))}
-#miniFav:active{transform:translateY(3px) scale(.97);
-  box-shadow:0 1px 0 #b9d6f0,0 6px 14px rgba(55,115,180,.22),inset 0 2px 2px #fff,inset 0 -3px 7px rgba(120,175,225,.38)}
-/* Crisper side icons with subtle depth + press */
-#miniMode,#miniNext,#miniQueue{color:#1d3247;transition:transform .08s ease,background .12s ease}
-#miniMode svg,#miniNext svg,#miniQueue svg{filter:drop-shadow(0 1px 1px rgba(255,255,255,.95)) drop-shadow(0 2px 3px rgba(60,115,175,.28))}
-#miniMode:active,#miniNext:active,#miniQueue:active{transform:scale(.9);background:rgba(205,231,252,.65)}
-#miniName{color:#122334}
-#miniArtist{color:#5f7890}
 </style>
 </head>
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.8</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.7</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -854,10 +788,10 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.9.8</div>
+   <div class="aboutVer" id="aboutVersion">V1.9.7</div>
   </div>
-<div class="changelog"><b>V1.9.8 更新说明</b>
- · Logo加深与播放器质感
+<div class="changelog"><b>V1.9.7 更新说明</b>
+ · 主页天空与列表突出
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -871,7 +805,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.9.8',BUILD_ID='ano-1.9.8-20261231-1605',BUILD_TIME='2026-12-31 16:05 KST';
+const APP_VERSION='V1.9.7',BUILD_ID='ano-1.9.7-20261231-1556',BUILD_TIME='2026-12-31 15:56 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
