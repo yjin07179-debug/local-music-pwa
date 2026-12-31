@@ -644,7 +644,7 @@ img{-webkit-user-drag:none}
 body{padding-bottom:calc(128px + env(safe-area-inset-bottom)*0.55)}
 #updatePrompt{bottom:calc(124px + env(safe-area-inset-bottom)*0.55)}
 
-/* ===== V2.1.5 bottom color fix: unified white base + fixed background layer =====
+/* ===== V2.1.6 bottom color fix: unified white base + fixed background layer =====
    iPhone standalone exposes a bottom safe-area strip that the body background
    (100dvh, scroll-attached sky) did not cover, leaving a two-tone band under
    the mini player. Fix per GPT report: html/body share one white bottom
@@ -673,7 +673,7 @@ body.playlistView #appBackground{
   body{height:100vh;max-height:100vh}
   #appBackground{height:100vh}
 }
-/* V2.1.5 bottom band: mini player large blue downward shadow tinted strip below bar.
+/* V2.1.6 bottom band: mini player large blue downward shadow tinted strip below bar.
    Neutral small shadow, background layer extends beyond viewport. */
 #mini{box-shadow:0 4px 14px rgba(30,50,80,.10),inset 0 1px 0 #fff}
 #appBackground{height:calc(100dvh + 120px);bottom:auto}
@@ -691,7 +691,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <div id="appBackground" aria-hidden="true"></div>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.5</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.6</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -837,10 +837,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.1.5</div>
+   <div class="aboutVer" id="aboutVersion">V2.1.6</div>
   </div>
-<div class="changelog"><b>V2.1.5 更新说明</b>
- · 歌单大图可设置图片，设置菜单简化
+<div class="changelog"><b>V2.1.6 更新说明</b>
+ · 全部音乐大图可设置图片
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -854,7 +854,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.1.5',BUILD_ID='ano-2.1.5-20270101-0017',BUILD_TIME='2027-01-01 00:17 KST';
+const APP_VERSION='V2.1.6',BUILD_ID='ano-2.1.6-20270101-0030',BUILD_TIME='2027-01-01 00:30 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -989,6 +989,8 @@ async function refresh(){
    Stored per account in localStorage; IndexedDB tracks untouched. */
 let view={type:'home'};let renderLimit=120; /* home | all | playlist(id) */
 function playlistsKey(){return 'playlists:'+currentAccount}
+function allCoverKey(){return 'allMusicCover:'+currentAccount}
+function loadAllCover(){try{return localStorage.getItem(allCoverKey())||''}catch(e){return ''}}
 function parsePlaylists(raw){try{const v=JSON.parse(raw||'[]');return Array.isArray(v)?v.filter(pl=>pl&&Array.isArray(pl.trackIds)):[]}catch(e){return[]}}
 function loadPlaylists(){
   const current=parsePlaylists(localStorage.getItem(playlistsKey()));
@@ -1028,10 +1030,11 @@ function coverEl(t,cls,fallbackName,customImage){
 }
 /* Playlist custom cover: resized data URL on playlist object (localStorage),
    synced via playlists cover column when present (cloudWrite strips if absent). */
-function setPlaylistCover(pl){
+function pickCoverImage(onData){
   const input=document.createElement('input');input.type='file';input.accept='image/*';
+  input.style.display='none';document.body.appendChild(input);
   input.onchange=async()=>{
-    const file=input.files&&input.files[0];if(!file)return;
+    const file=input.files&&input.files[0];input.remove();if(!file)return;
     try{
       const url=URL.createObjectURL(file);
       const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
@@ -1043,14 +1046,23 @@ function setPlaylistCover(pl){
       const ss=Math.min(img.naturalWidth,img.naturalHeight);
       ctx.drawImage(img,sx,sy,ss,ss,0,0,side,side);
       URL.revokeObjectURL(url);
-      const data=cv.toDataURL('image/jpeg',.85);
-      const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);
-      if(x){x.coverImage=data;x.updatedAt=Date.now();savePlaylists(all);render();setStatus('歌单图片已设置')}
+      onData(cv.toDataURL('image/jpeg',.85));
     }catch(e){setStatus('图片设置失败，换一张试试')}
   };
   input.click();
 }
-
+function setPlaylistCover(pl){
+  pickCoverImage(data=>{
+    const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);
+    if(x){x.coverImage=data;x.updatedAt=Date.now();savePlaylists(all);render();setStatus('歌单图片已设置')}
+  });
+}
+function setAllMusicCover(){
+  pickCoverImage(data=>{
+    try{localStorage.setItem(allCoverKey(),data);render();setStatus('歌单图片已设置')}
+    catch(e){setStatus('图片设置失败，换一张试试')}
+  });
+}
 /* ===== V1.9.0 play queue: one queue for playlist/mini/full/MediaSession.
    Pure helpers (q*) operate on {ids:[],pos:-1,order:null}; order is a
    shuffle permutation of indices into ids, original order never destroyed. */
@@ -1102,7 +1114,7 @@ function qSetShuffle(q,on,rand){
 }
 const playQueue={ids:[],pos:-1,order:null};
 let queueSourceName='';
-/* ===== V2.1.5 cloud prefetch + memory LRU cache =====
+/* ===== V2.1.6 cloud prefetch + memory LRU cache =====
    Whole-blob playback kept (iOS signed-URL streaming garbles).
    Prefetch next queue song after current starts; cache max 3 songs /
    100MB soft in memory only (never IndexedDB, manual download unchanged).
@@ -1460,8 +1472,8 @@ function playlistHero(name,songs,pl){
   const wrap=document.createElement('div');wrap.className='vinylWrap';
   const vinyl=document.createElement('div');vinyl.className='vinyl';
   vinyl.innerHTML='<div class="vinylLabel">'+WAVE_SVG+'</div>';
-  const cover=coverEl(coverTrack,'plCover',name,pl&&pl.coverImage);
-  if(pl){cover.style.cursor='pointer';cover.title='点击设置歌单图片';cover.onclick=()=>setPlaylistCover(pl)}
+  const cover=coverEl(coverTrack,'plCover',name,pl?pl.coverImage:loadAllCover());
+  cover.style.cursor='pointer';cover.title='点击设置歌单图片';cover.onclick=()=>pl?setPlaylistCover(pl):setAllMusicCover()
   wrap.append(vinyl,cover);hero.appendChild(wrap);
   const title=document.createElement('div');title.className='plTitle';title.textContent=name;hero.appendChild(title);
   const cnt=document.createElement('div');cnt.className='plCount';cnt.textContent=songs.length+' 首歌曲';hero.appendChild(cnt);
@@ -1492,7 +1504,7 @@ function render(){
     const box=document.createElement('div');box.className='plist';
     box.appendChild(playlistRow('全部音乐',tracks.length,tracks[0],
       ()=>{view={type:'all'};render()},
-      ()=>openMenu('全部音乐',[{icon:'＋',label:'添加音乐',fn:openSheet},{icon:'♪',label:'新建歌单',fn:()=>createPlaylist()}])));
+      ()=>openMenu('全部音乐',[{icon:'＋',label:'添加音乐',fn:openSheet},{icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},{icon:'▣',label:'设置歌单图片',fn:setAllMusicCover}]),loadAllCover()));
     loadPlaylists().forEach(pl=>{
       const ts=playlistTracks(pl);
       box.appendChild(playlistRow(pl.name,ts.length,ts[0],
@@ -3321,7 +3333,7 @@ async function deleteAccountData(){
   for(const t of mine)tx.objectStore('tracks').delete(t.id);
   tx.objectStore('staging').clear();
   await txDone(tx);
-  localStorage.removeItem(playlistsKey());
+  localStorage.removeItem(playlistsKey());localStorage.removeItem(allCoverKey());
   const users=loadUsers();delete users[currentAccount];saveUsers(users);
   accounts=accounts.filter(a=>a!==currentAccount);
   logout();saveAccounts();
