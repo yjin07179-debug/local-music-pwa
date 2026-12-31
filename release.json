@@ -1,11 +1,12 @@
 {
   "app": "阿诺音乐",
-  "version": "V1.8.2",
-  "buildId": "ano-1.8.2-20261231-1405",
-  "buildTime": "2026-12-31 14:05 KST",
+  "version": "V1.9.0",
+  "buildId": "ano-1.9.0-20261231-1414",
+  "buildTime": "2026-12-31 14:14 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "大文件自动提取音频保存"
+    "沉浸式歌单页+黑胶唱片+新Logo",
+    "播放队列：下一首播放、添加到队列"
   ]
 }
