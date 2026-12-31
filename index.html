@@ -279,7 +279,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.8.1</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.8.2</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -398,10 +398,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.8.1</div>
+   <div class="aboutVer" id="aboutVersion">V1.8.2</div>
   </div>
-<div class="changelog"><b>V1.8.1 更新说明</b>
- · 修复设置登录密码没反应
+<div class="changelog"><b>V1.8.2 更新说明</b>
+ · 大文件自动提取音频保存
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -415,7 +415,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.8.1',BUILD_ID='ano-1.8.1-20261231-1353',BUILD_TIME='2026-12-31 13:53 KST';
+const APP_VERSION='V1.8.2',BUILD_ID='ano-1.8.2-20261231-1405',BUILD_TIME='2026-12-31 14:05 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -873,15 +873,46 @@ function blobDuration(blob){
 /* V1.5.1: cloud account adds are cloud-only. Audio is uploaded first and
    only metadata (blob:null) is stored in IndexedDB, so adding a song does
    not download/keep it on this device. Manual 下载到本地 saves the blob.
-   Local guest adds keep the blob locally as before. Upload failure is
-   honest: nothing is added locally behind the user's back. */
-async function persistAddedTrack(t){
+   Local guest adds keep the blob locally as before. Oversize files
+   are handled below (V1.8.2); other upload failures stay honest. */
+/* Supabase free plan caps a single storage object at 50MB (fixed).
+   Keep a safety margin: anything bigger is audio-extracted to MP3
+   before upload; if that still cannot fit, the song is kept on this
+   device (localOnly) instead of being lost. Normal-size files are
+   never re-encoded (re-encode garbles on iPhone). */
+const CLOUD_MAX_BYTES=45*1024*1024;
+function exceedsCloudLimit(size){return (size||0)>CLOUD_MAX_BYTES}
+function isCloudSizeError(e){const m=(e&&(e.message||e.error_description||e.msg))||String(e||'');
+  return /exceeded the maximum allowed size|object.*too large|payload too large|文件太大了/i.test(m)}
+async function persistAddedTrack(t,options={}){
   t.mime=(t.blob&&t.blob.type)||t.mime||'';
   t.size=(t.blob&&t.blob.size)||t.size||0;
   if(isCloudAccount()){
+    const saveLocalOnly=async()=>{
+      delete t.cloudId;delete t.storagePath;
+      t.localOnly=true;t.localDownloaded=true;
+      t.mime=(t.blob&&t.blob.type)||t.mime||'';
+      t.size=(t.blob&&t.blob.size)||t.size||0;
+      await dbPut(t);
+      void enrich(t);
+      setStatus('云端保存失败，已保存在本机');
+      return t;
+    };
+    if(exceedsCloudLimit(t.blob&&t.blob.size)){
+      setStatus('文件较大，正在提取音频…');
+      try{
+        const r=await extractMp3(t.blob,options.trimEndSeconds||0);
+        if(!r||!r.blob||!r.blob.size||exceedsCloudLimit(r.blob.size))
+          throw new Error('提取后仍超过云端大小限制');
+        t.blob=r.blob;
+        if(r.duration)t.duration=r.duration;
+        t.mime=t.blob.type||'audio/mpeg';t.size=t.blob.size;
+      }catch(e){return saveLocalOnly()}
+    }
     t.cloudId=cloudUuid();
     try{await uploadCloudBlob(t)}
     catch(e){
+      if(isCloudSizeError(e))return saveLocalOnly();
       const err=new Error('云端保存失败，未添加「'+t.name+'」：'+cloudErr(e)+'。请检查网络后重试。');
       err.persistError=true;throw err;
     }
@@ -930,14 +961,14 @@ async function addFile(file,options={}){
       if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
     }
     const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
-    return persistAddedTrack(t);
+    return persistAddedTrack(t,options);
   }
   /* Video: keep original file and play its audio track directly.
      Re-encoding garbles on iPhone; original plays clean. */
   const duration=await blobDuration(file);
   if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
   const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
-  return persistAddedTrack(t);
+  return persistAddedTrack(t,options);
 }
 
 
@@ -1103,7 +1134,7 @@ async function extractLink(){
       );
       stage='保存';
       setStatus('4/4 正在保存…');
-      await refresh();setStatus('已添加「'+track.name+'」'+(isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
+      await refresh();setStatus('已添加「'+track.name+'」'+(track.localOnly?'（保存在本机）':isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
       return;
     }
     stage='下载媒体';
@@ -1116,7 +1147,7 @@ async function extractLink(){
         new File([blob],'链接音乐.'+(blob.type.includes('audio')?'mp3':'mp4'),{type:blob.type}),
         {sourceType:'link',sourceUrl:url,candidateTitle,trimEndSeconds:/(^|\.)(douyin|iesdouyin)\.com$/i.test(new URL(url).hostname)?2:0}
       );
-      await refresh();setStatus('已添加「'+track.name+'」'+(isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
+      await refresh();setStatus('已添加「'+track.name+'」'+(track.localOnly?'（保存在本机）':isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
       return;
     }
     throw new Error('not media');
@@ -1731,7 +1762,9 @@ function cloudDisplayName(){
   const e=cloudEmail();
   return e.endsWith('@ano-music.example.com')?'云端账号':e;
 }
-function cloudErr(e){return (e&&(e.message||e.error_description||e.msg))||String(e||'未知错误')}
+function cloudErr(e){const m=(e&&(e.message||e.error_description||e.msg))||String(e||'未知错误');
+  if(/exceeded the maximum allowed size|object.*too large|payload too large/i.test(m))return '文件太大了，超过云端单个文件大小限制';
+  return m}
 function cloudUuid(){
   if(crypto&&crypto.randomUUID)return crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
@@ -1954,7 +1987,7 @@ if(ly&&lyricsPriority(ly)>=lyricsPriority(local.lyrics))local.lyrics=ly;
     try{savePlaylists(playlists)}finally{cloudSuppressSchedule=false}
     /* ---- push ---- */
     allTracks=await dbAll();
-    const pushTracks=allTracks.filter(t=>ownerOf(t)===currentAccount);
+    const pushTracks=allTracks.filter(t=>ownerOf(t)===currentAccount&&!t.localOnly);
     let pushed=0,uploaded=0;
     for(const t of pushTracks){
       if(!t.cloudId){t.cloudId=cloudUuid();await dbPut(t)}
@@ -2518,7 +2551,7 @@ $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
   dbAll,dbPut,dbDel,addFile,extractMp3,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
-  syncNow,enterCloud,cloudWrite,downloadCloudBlob,uploadCloudBlob,scheduleCloudSync,isCloudAccount,downloadTrackToLocal,downloadAllToLocal,persistAddedTrack,
+  syncNow,enterCloud,cloudWrite,downloadCloudBlob,uploadCloudBlob,scheduleCloudSync,isCloudAccount,downloadTrackToLocal,downloadAllToLocal,persistAddedTrack,exceedsCloudLimit,isCloudSizeError,CLOUD_MAX_BYTES,
   get cloudUser(){return cloudUser},get supabaseClient(){return supabaseClient},
   get tracks(){return tracks},get allTracks(){return allTracks},
   get currentAccount(){return currentAccount}};
