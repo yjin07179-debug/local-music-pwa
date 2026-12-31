@@ -344,6 +344,74 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
 .qrow.current .name{color:#1f7ad6}
 .qrow .meta{color:var(--muted);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qDel{flex:0 0 44px;width:44px;height:44px;border-radius:50%;color:var(--muted);font-size:17px}
+
+/* ===== V1.9.2 pixel-match playlist page to mockup ===== */
+html,body{overflow-x:hidden}
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#plBackBtn{display:none}
+body.playlistView{
+  background:
+    radial-gradient(320px 150px at 8% 6%,rgba(255,255,255,.85),transparent 70%),
+    radial-gradient(380px 170px at 92% 12%,rgba(255,255,255,.75),transparent 70%),
+    radial-gradient(300px 140px at 55% 30%,rgba(255,255,255,.55),transparent 70%),
+    linear-gradient(180deg,#91C9F7,#C5E4FA 24%,#EDF7FD 42%,#fff 64%);
+  background-attachment:scroll;
+  padding-left:0;padding-right:0;
+}
+body.playlistView::before{display:none}
+body.playlistView .topbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;height:56px;padding:0 16px;margin-bottom:6px}
+body.playlistView #plBackBtn{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;background:rgba(255,255,255,.88);color:#2c5f8a;font-size:26px;line-height:1;box-shadow:0 6px 18px rgba(70,130,190,.18)}
+body.playlistView .logo{justify-content:center}
+body.playlistView .logo img{height:42px}
+body.playlistView .headActions{justify-content:flex-end}
+body.playlistView #searchBtn,body.playlistView #addBtn{display:none}
+body.playlistView #settingsBtn{width:40px;height:40px;min-width:40px;min-height:40px;background:rgba(255,255,255,.88);border:0;color:#2c5f8a;box-shadow:0 6px 18px rgba(70,130,190,.18)}
+body.playlistView #searchWrap{display:none}
+body.playlistView #status{margin:0 20px 6px}
+body.playlistView #statusActions{margin-left:20px;margin-right:20px}
+body.playlistView #list{padding:0 14px}
+.plHero{margin:0;padding:10px 0 0;overflow:visible}
+.plHero::after{display:none}
+.plHero .vinylWrap{width:min(62vw,242px);margin:6px auto 20px;transform:translateX(-34px)}
+.plHero .vinyl{top:10px;right:-70px;width:222px;height:222px}
+.plHero .plCover{border-radius:24px;box-shadow:0 24px 54px rgba(40,90,150,.32)}
+.plTitle{font-size:28px;text-align:center;color:#17242f}
+.plCount{text-align:center;font-size:14px;color:#6b8296;margin-top:8px}
+.plActions{gap:12px;margin:24px 20px 18px}
+.plActions button{flex:1;height:48px;min-height:48px;border-radius:24px;font-size:16px}
+#plFavBtn{background:#fff;border:1px solid rgba(120,170,220,.45)}
+#plPlayAll{background:linear-gradient(120deg,#4aa3ec,#2b83e6)}
+.plAddSongs{display:block;margin:14px auto 4px}
+.srow{min-height:64px;padding:8px 12px;border-radius:12px;gap:10px}
+.srow.current{background:#EAF4FF;box-shadow:none}
+.srow .num{flex:0 0 28px;font-size:16px}
+.srow .name{font-size:17px;color:#17242f}
+.srow.current .name{color:#17242f}
+.srow .meta{font-size:13px;margin-top:2px}
+.srow .favBtn,.srow .moreBtn{flex:0 0 32px;width:32px;height:32px;min-width:32px;min-height:32px}
+.srow .favBtn{font-size:20px}
+.srow .moreBtn{font-size:17px}
+
+body.playlistView{display:flex;flex-direction:column}
+body.playlistView .topbar{order:1}
+body.playlistView #pageHead{order:3}
+body.playlistView #list{order:4}
+body.playlistView #status{order:5;margin-top:10px}
+body.playlistView #statusActions{order:6}
+.srow .moreBtn{letter-spacing:-2px;font-size:14px;padding:0;overflow:visible;white-space:nowrap}
+.plHero .vinylLabel{inset:29%}
+/* mini player mockup spec (all pages) */
+#mini{height:76px;padding:0 12px;gap:10px;border-radius:22px;background:rgba(255,255,255,.82);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+#miniProgress{left:16px;right:16px;height:2px;background:rgba(57,139,239,.16)}
+#miniProgress i{background:#398BEF}
+#miniCover{flex:0 0 48px;width:48px;height:48px;border-radius:10px}
+#miniName{font-size:14px}
+#miniArtist{font-size:12px;margin-top:2px}
+#miniLyric{display:none}
+#miniFav{flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;font-size:19px}
+#miniPlay{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;background:#398BEF;font-size:17px;box-shadow:0 8px 20px rgba(57,139,239,.35)}
+#miniQueue{flex:0 0 32px;width:32px;height:32px;min-width:32px;min-height:32px}
+#miniQueue svg{width:21px;height:21px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
   #lyrics .line{filter:none}
@@ -353,7 +421,7 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.1</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.2</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -369,6 +437,7 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
   </div>
 </div>
 <header class="topbar">
+  <button id="plBackBtn" aria-label="返回歌单">‹</button>
   <div class="logo"><img src="logo.png" alt="阿诺音乐 ANO MUSIC"></div>
   <div class="headActions">
     <button class="headBtn" id="searchBtn" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
@@ -494,10 +563,10 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.9.1</div>
+   <div class="aboutVer" id="aboutVersion">V1.9.2</div>
   </div>
-<div class="changelog"><b>V1.9.1 更新说明</b>
- · Logo换新
+<div class="changelog"><b>V1.9.2 更新说明</b>
+ · 界面还原效果图
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -511,7 +580,7 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.9.1',BUILD_ID='ano-1.9.1-20261231-1424',BUILD_TIME='2026-12-31 14:24 KST';
+const APP_VERSION='V1.9.2',BUILD_ID='ano-1.9.2-20261231-1501',BUILD_TIME='2026-12-31 15:01 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -943,7 +1012,7 @@ function trackRow(t,pl,idx,contextIds,contextName){
   const info=document.createElement('button');info.className='info';
   info.innerHTML='<div class="name"></div><div class="meta"></div>';
   info.children[0].textContent=t.name;
-  info.children[1].textContent=artistOf(t)+(t.duration?' · '+fmt(t.duration):'')+(t.blob?'':' · 云端');
+  info.children[1].textContent=artistOf(t);
   info.onclick=()=>play(t.id,{queueIds:contextIds&&contextIds.length?contextIds:[t.id],queueName:contextName||''});
   const fav=document.createElement('button');fav.className='favBtn'+(isFavorite(t.id)?' on':'');
   fav.textContent=isFavorite(t.id)?'♥':'♡';
@@ -960,10 +1029,6 @@ function playlistHero(name,songs,pl){
   const isFavPl=!!(pl&&(pl.name==='收藏'||pl.name==='我的收藏'));
   const coverTrack=songs[0]||null;
   const hero=document.createElement('div');hero.className='plHero';
-  const bg=document.createElement('div');bg.className='plHeroBg';
-  if(coverTrack&&coverTrack.artwork)bg.style.backgroundImage='url("'+coverTrack.artwork.replace(/"/g,'%22')+'")';
-  else bg.style.background=coverBg(name);
-  hero.appendChild(bg);
   const wrap=document.createElement('div');wrap.className='vinylWrap';
   const vinyl=document.createElement('div');vinyl.className='vinyl';
   vinyl.innerHTML='<div class="vinylLabel">'+WAVE_SVG+'</div>';
@@ -972,29 +1037,25 @@ function playlistHero(name,songs,pl){
   const title=document.createElement('div');title.className='plTitle';title.textContent=name;hero.appendChild(title);
   const cnt=document.createElement('div');cnt.className='plCount';cnt.textContent=songs.length+' 首歌曲';hero.appendChild(cnt);
   const actions=document.createElement('div');actions.className='plActions';
-  if(!isFavPl){
-    const favBtn=document.createElement('button');favBtn.id='plFavBtn';
-    favBtn.innerHTML='<span class="heart">♡</span> 收藏';
-    favBtn.onclick=()=>{
-      const fav=favPlaylist();
-      if(fav){view={type:'playlist',id:fav.id};render()}
-      else setStatus('还没有收藏的歌曲，点歌曲右边的 ♡ 收藏');
-    };
-    actions.appendChild(favBtn);
-  }
+  const favBtn=document.createElement('button');favBtn.id='plFavBtn';
+  favBtn.innerHTML='<span class="heart">♡</span> '+(isFavPl?'已收藏':'收藏');
+  favBtn.onclick=()=>{
+    if(isFavPl){setStatus('这是你的收藏歌单');return}
+    const fav=favPlaylist();
+    if(fav){view={type:'playlist',id:fav.id};render()}
+    else setStatus('还没有收藏的歌曲，点歌曲右边的 ♡ 收藏');
+  };
+  actions.appendChild(favBtn);
   const playAll=document.createElement('button');playAll.id='plPlayAll';playAll.textContent='▶ 全部播放';
   playAll.onclick=()=>{if(songs.length)play(songs[0].id,{queueIds:songs.map(x=>x.id),queueName:name})};
   actions.appendChild(playAll);
   hero.appendChild(actions);
-  if(pl){
-    const add=document.createElement('button');add.className='plAddSongs';add.textContent='＋ 添加歌曲';
-    add.onclick=()=>addSongsMenu(pl);hero.appendChild(add);
-  }
   return hero;
 }
 function render(){
   const list=$('list'),head=$('pageHead');list.innerHTML='';head.innerHTML='';
   const q=searchQuery.trim().toLowerCase();
+  document.body.classList.toggle('playlistView',!q&&view.type!=='home');
   if(q){
     head.innerHTML='<div class="pageHead"><h1>搜索</h1></div>';
     const pls=loadPlaylists().filter(pl=>pl.name.toLowerCase().includes(q));
@@ -1047,9 +1108,6 @@ function render(){
   if(view.type==='playlist'&&!pl){view={type:'home'};render();return}
   const songs=pl?playlistTracks(pl):tracks;
   const plName=pl?pl.name:'全部音乐';
-  const back=document.createElement('button');back.className='backBtn';back.textContent='‹ 歌单';
-  back.onclick=()=>{view={type:'home'};render()};
-  head.appendChild(back);
   if(!songs.length&&!pl){
     list.innerHTML='<div class="emptyGuide glass"><img src="logo.png" alt=""><h2>还没有音乐</h2><p>导入本地音乐或视频，提取后存在本机离线听。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button></div>';
     list.querySelector('#emptyImportBtn').onclick=openSheet;
@@ -1057,7 +1115,9 @@ function render(){
   }
   head.appendChild(playlistHero(plName,songs,pl));
   if(!songs.length){
-    list.innerHTML='<div class="emptyList">歌单里还没有歌曲<br>点上方「添加歌曲」</div>';
+    list.innerHTML='<div class="emptyList">歌单里还没有歌曲</div>';
+    if(pl){const add=document.createElement('button');add.className='plAddSongs';add.textContent='＋ 添加歌曲';
+      add.onclick=()=>addSongsMenu(pl);list.appendChild(add)}
     return;
   }
   const box=document.createElement('div');box.style.display='flex';box.style.flexDirection='column';box.style.gap='2px';
@@ -1069,6 +1129,8 @@ function render(){
     m.textContent='显示更多（已显示 '+renderLimit+' / '+songs.length+'）';
     m.onclick=()=>{renderLimit+=200;render()};box.appendChild(m)}
   list.appendChild(box);
+  if(pl){const add=document.createElement('button');add.className='plAddSongs';add.textContent='＋ 添加歌曲';
+    add.onclick=()=>addSongsMenu(pl);list.appendChild(add)}
 }
 function clearSearch(){
   searchQuery='';$('searchInput').value='';$('searchWrap').classList.remove('open');
@@ -2498,6 +2560,7 @@ function stopPlayer(){
   const mp=document.querySelector('#miniProgress i');if(mp)mp.style.width='0';
   setCover('阿诺音乐');syncFavButtons();resetLyrics('暂无歌词');
 }
+$('plBackBtn').onclick=()=>{view={type:'home'};render()};
 $('addBtn').onclick=openSheet;
 $('searchBtn').onclick=()=>{
   const w=$('searchWrap');w.classList.toggle('open');
