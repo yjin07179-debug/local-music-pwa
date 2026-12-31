@@ -218,12 +218,6 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 .headBtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--gold-deep);background:rgba(255,255,255,.65);border:1px solid var(--line)}
 .headBtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #addBtn{background:linear-gradient(145deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));color:#fff;border:0;box-shadow:0 10px 24px rgba(106,169,216,.32)}
-#searchWrap{overflow:hidden;max-height:0;opacity:0;transition:max-height .32s cubic-bezier(.32,.72,.24,1),opacity .25s ease,margin .32s ease;margin:0}
-#searchWrap.open{max-height:64px;opacity:1;margin-bottom:16px}
-.searchBox{display:flex;align-items:center;gap:9px;padding:0 16px;border-radius:18px;background:rgba(255,255,255,.78);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.searchBox svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8;stroke-linecap:round;flex:0 0 auto}
-#searchInput{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;color:var(--text);min-height:50px}
-#searchInput::placeholder{color:#5f7d94}
 .pageHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font-size:34px}
 #newPlaylistBtn{color:var(--gold-deep);font-size:14px;font-weight:650;padding:8px 4px;min-height:44px}
@@ -366,9 +360,8 @@ body.playlistView #plBackBtn{display:grid;place-items:center;width:40px;height:4
 body.playlistView .logo{justify-content:center}
 body.playlistView .logo img{height:42px}
 body.playlistView .headActions{justify-content:flex-end}
-body.playlistView #searchBtn,body.playlistView #addBtn{display:none}
+body.playlistView #addBtn{display:none}
 body.playlistView #settingsBtn{width:40px;height:40px;min-width:40px;min-height:40px;background:rgba(255,255,255,.88);border:0;color:#2c5f8a;box-shadow:0 6px 18px rgba(70,130,190,.18)}
-body.playlistView #searchWrap{display:none}
 body.playlistView #status{margin:0 20px 6px}
 body.playlistView #statusActions{margin-left:20px;margin-right:20px}
 body.playlistView #list{padding:0 14px}
@@ -638,12 +631,17 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 .prow:active{background:rgba(255,255,255,.72)}
 .prow .moreBtn{flex:0 0 40px;width:40px;min-width:40px;letter-spacing:-3px;font-size:16px;padding:0;white-space:nowrap}
 
-/* V2.0.7 phone fixed shell: no zoom, no bounce, content scrolls only */
+/* V2.0.8 phone fixed shell: no zoom, no bounce, content scrolls only */
 html{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{position:fixed;inset:0;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;-webkit-user-select:none;user-select:none}
 input,textarea,select{font-size:16px!important;-webkit-user-select:text;user-select:text}
 button,a{touch-action:manipulation}
 img{-webkit-user-drag:none}
+
+/* V2.0.8 mini player sits low: small gap above home indicator, no double safe-area */
+#miniWrap{bottom:calc(10px + env(safe-area-inset-bottom)*0.55)}
+body{padding-bottom:calc(128px + env(safe-area-inset-bottom)*0.55)}
+#updatePrompt{bottom:calc(124px + env(safe-area-inset-bottom)*0.55)}
 </style>
 
 <script>
@@ -656,7 +654,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.7</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.8</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -675,12 +673,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <button id="plBackBtn" aria-label="返回歌单">‹</button>
   <div class="logo"><img src="logo.png" alt="阿诺音乐 ANO MUSIC"></div>
   <div class="headActions">
-    <button class="headBtn" id="searchBtn" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
     <button class="headBtn" id="addBtn" aria-label="添加音乐"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="headBtn" id="settingsBtn" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></button>
   </div>
 </header>
-<div id="searchWrap"><div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input type="text" id="searchInput" aria-label="搜索歌曲或歌单" placeholder="搜索歌曲或歌单" autocomplete="off"></div></div>
 <div id="pageHead"></div>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="statusActions"><button id="statusRetry" type="button">重试提取</button><button id="statusCopyDiag" type="button">复制诊断信息</button></div>
@@ -804,10 +800,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.0.7</div>
+   <div class="aboutVer" id="aboutVersion">V2.0.8</div>
   </div>
-<div class="changelog"><b>V2.0.7 更新说明</b>
- · 界面固定
+<div class="changelog"><b>V2.0.8 更新说明</b>
+ · 播放栏位置
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -821,7 +817,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.0.7',BUILD_ID='ano-2.0.7-20261231-1728',BUILD_TIME='2026-12-31 17:28 KST';
+const APP_VERSION='V2.0.8',BUILD_ID='ano-2.0.8-20261231-1736',BUILD_TIME='2026-12-31 17:36 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -955,7 +951,6 @@ async function refresh(){
 /* Playlists: custom playlists reference track IDs only, audio never duplicated.
    Stored per account in localStorage; IndexedDB tracks untouched. */
 let view={type:'home'};let renderLimit=120; /* home | all | playlist(id) */
-let searchQuery='';
 function playlistsKey(){return 'playlists:'+currentAccount}
 function parsePlaylists(raw){try{const v=JSON.parse(raw||'[]');return Array.isArray(v)?v.filter(pl=>pl&&Array.isArray(pl.trackIds)):[]}catch(e){return[]}}
 function loadPlaylists(){
@@ -1359,34 +1354,8 @@ function playlistHero(name,songs,pl){
 }
 function render(){
   const list=$('list'),head=$('pageHead');list.innerHTML='';head.innerHTML='';
-  const q=searchQuery.trim().toLowerCase();
-  document.body.classList.toggle('playlistView',!q&&view.type!=='home');
-  document.body.classList.toggle('homeView',!q&&view.type==='home');
-  if(q){
-    head.innerHTML='<div class="pageHead"><h1>搜索</h1></div>';
-    const pls=loadPlaylists().filter(pl=>pl.name.toLowerCase().includes(q));
-    const songs=tracks.filter(t=>t.name.toLowerCase().includes(q)||artistOf(t).toLowerCase().includes(q));
-    if(pls.length){
-      const lab=document.createElement('div');lab.className='sectionLabel';lab.textContent='歌单';list.appendChild(lab);
-      const box=document.createElement('div');box.className='plist';
-      pls.forEach(pl=>{const ts=playlistTracks(pl);
-        box.appendChild(playlistRow(pl.name,ts.length,ts[0],()=>{clearSearch();view={type:'playlist',id:pl.id};render()},()=>playlistMenu(pl)))});
-      list.appendChild(box);
-    }
-    if(songs.length){
-      const lab=document.createElement('div');lab.className='sectionLabel';lab.textContent='歌曲';list.appendChild(lab);
-      const box=document.createElement('div');box.id='songList';box.className='songCard';box.style.display='flex';box.style.flexDirection='column';box.style.gap='2px';
-      const frag=document.createDocumentFragment();
-      songs.slice(0,renderLimit).forEach((t,i)=>frag.appendChild(trackRow(t,null,i,songs.map(x=>x.id),'搜索')));
-      box.appendChild(frag);
-      if(songs.length>renderLimit){const m=document.createElement('button');m.className='menuBtn';m.style.justifyContent='center';
-        m.textContent='显示更多（已显示 '+renderLimit+' / '+songs.length+'）';
-        m.onclick=()=>{renderLimit+=200;render()};box.appendChild(m)}
-      list.appendChild(box);
-    }
-    if(!pls.length&&!songs.length)list.innerHTML='<div class="emptyList">没有找到相关歌曲或歌单</div>';
-    return;
-  }
+  document.body.classList.toggle('playlistView',view.type!=='home');
+  document.body.classList.toggle('homeView',view.type==='home');
   if(view.type==='home'){
     head.innerHTML='<div class="pageHead"><h1>我的音乐</h1><button id="newPlaylistBtn">新建歌单</button></div><div id="count"></div>';
     head.querySelector('#count').textContent='歌单 '+(loadPlaylists().length+1)+' · 歌曲 '+tracks.length+' 首';
@@ -1438,10 +1407,6 @@ function render(){
   if(pl){const add=document.createElement('button');add.className='plAddSongs';add.textContent='＋ 添加歌曲';
     add.onclick=()=>addSongsMenu(pl);list.appendChild(add)}
 }
-function clearSearch(){
-  searchQuery='';$('searchInput').value='';$('searchWrap').classList.remove('open');
-}
-
 /* Video -> MP3 */
 /* Trim MP3 by cutting whole frames: no decode/re-encode, so no garbled audio. */
 async function trimMp3Frames(file,trimSeconds){
@@ -2794,7 +2759,7 @@ async function enterCloud(user){
     const migrated=await migrateLocalToCloud(user);
     setActiveAccount(cloudEmail());
     $('auth').classList.add('hide');
-    view={type:'home'};searchQuery='';
+    view={type:'home'};
     stopPlayer();
     await refresh();
     setStatus('云端账号 '+cloudDisplayName()
@@ -2864,7 +2829,7 @@ async function hashPass(salt,pass){
 async function enterApp(name){
   name=setActiveAccount(name);
   $('auth').classList.add('hide');
-  view={type:'home'};searchQuery='';
+  view={type:'home'};
   stopPlayer();
   await refresh();
   setStatus('欢迎回来，'+name);
@@ -2908,14 +2873,6 @@ function stopPlayer(){
 }
 $('plBackBtn').onclick=()=>{view={type:'home'};render()};
 $('addBtn').onclick=openSheet;
-$('searchBtn').onclick=()=>{
-  const w=$('searchWrap');w.classList.toggle('open');
-  if(w.classList.contains('open'))setTimeout(()=>$('searchInput').focus(),60);
-  else if(searchQuery){searchQuery='';$('searchInput').value='';render()}
-};
-let searchTimer=null;
-$('searchInput').addEventListener('input',e=>{const v=e.target.value;clearTimeout(searchTimer);
-  searchTimer=setTimeout(()=>{searchQuery=v;renderLimit=120;render()},90)});
 $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu()});
 $('lyricsEditSave').onclick=()=>{void saveManualLyrics()};
 $('lyricsEditCancel').onclick=closeLyricsEditor;
@@ -2957,7 +2914,7 @@ $('settingsBtn').onclick=()=>{
     ...(isCloudAccount()
       ?[{icon:'☁',label:'云端账号 · '+cloudDisplayName()+'（自动同步）',fn:()=>setStatus('云端账号 '+cloudDisplayName()+'，添加、删除、重命名、收藏后自动同步。')}]
       :[{icon:'☁',label:'升级为账号（换设备同步）',fn:()=>{
-          stopPlayer();view={type:'home'};clearSearch();
+          stopPlayer();view={type:'home'};
           $('authMsg').textContent='登录后本机歌曲会自动迁移并同步到云端。';
           $('auth').classList.remove('hide');
         }}]),
@@ -2973,7 +2930,7 @@ $('settingsBtn').onclick=()=>{
       if(!await uiConfirm('退出登录？本机和云端的音乐都不会被删除。','退出'))return;
       if(cloudUser&&supabaseClient){try{await supabaseClient.auth.signOut()}catch(e){}cloudUser=null}
       logout();
-      stopPlayer();view={type:'home'};clearSearch();
+      stopPlayer();view={type:'home'};
       $('authPass').value='';$('authMsg').textContent='';
       $('auth').classList.remove('hide');
     }}
