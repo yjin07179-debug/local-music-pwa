@@ -643,7 +643,7 @@ img{-webkit-user-drag:none}
 body{padding-bottom:calc(128px + env(safe-area-inset-bottom)*0.55)}
 #updatePrompt{bottom:calc(124px + env(safe-area-inset-bottom)*0.55)}
 
-/* ===== V2.1.1 bottom color fix: unified white base + fixed background layer =====
+/* ===== V2.1.2 bottom color fix: unified white base + fixed background layer =====
    iPhone standalone exposes a bottom safe-area strip that the body background
    (100dvh, scroll-attached sky) did not cover, leaving a two-tone band under
    the mini player. Fix per GPT report: html/body share one white bottom
@@ -672,7 +672,7 @@ body.playlistView #appBackground{
   body{height:100vh;max-height:100vh}
   #appBackground{height:100vh}
 }
-/* V2.1.1 bottom band: mini player large blue downward shadow tinted strip below bar.
+/* V2.1.2 bottom band: mini player large blue downward shadow tinted strip below bar.
    Neutral small shadow, background layer extends beyond viewport. */
 #mini{box-shadow:0 4px 14px rgba(30,50,80,.10),inset 0 1px 0 #fff}
 #appBackground{height:calc(100dvh + 120px);bottom:auto}
@@ -690,7 +690,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <div id="appBackground" aria-hidden="true"></div>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.1</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.2</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -836,9 +836,9 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.1.1</div>
+   <div class="aboutVer" id="aboutVersion">V2.1.2</div>
   </div>
-<div class="changelog"><b>V2.1.1 更新说明</b>
+<div class="changelog"><b>V2.1.2 更新说明</b>
  · 底部色带
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
@@ -853,7 +853,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.1.1',BUILD_ID='ano-2.1.1-20261231-1754',BUILD_TIME='2026-12-31 17:54 KST';
+const APP_VERSION='V2.1.2',BUILD_ID='ano-2.1.2-20261231-2350',BUILD_TIME='2026-12-31 23:50 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1482,7 +1482,7 @@ async function extractMp3(file,trimEndSeconds=0){
     /* Douyin link imports carry a spoken 抖音 tail: drop last 2s, skip if <=4s */
     const trimmed=trimEndSeconds>0&&decoded.duration>4;
     const total=trimmed?Math.max(0,Math.floor((decoded.duration-trimEndSeconds)*sr)):decoded.length;
-    const enc=new lamejs.Mp3Encoder(ch,sr,96); /* 96k: faster encode + smaller file, fine for phone listening */
+    const enc=new lamejs.Mp3Encoder(ch,sr,128); /* 128k: 96k stereo forces lamejs downsample to 32kHz garble, 128k keeps sample rate */
     const L=decoded.getChannelData(0),R=ch>1?decoded.getChannelData(1):null;
     const parts=[],block=8192;
     const to16=f=>{const o=new Int16Array(f.length);for(let i=0;i<f.length;i++){const v=Math.max(-1,Math.min(1,f[i]));o[i]=v<0?v*32768:v*32767}return o};
