@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f7fbff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -635,12 +637,26 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
   box-shadow:0 14px 34px rgba(45,105,175,.16),inset 0 1px 0 rgba(255,255,255,.85);padding:12px}
 .prow:active{background:rgba(255,255,255,.72)}
 .prow .moreBtn{flex:0 0 40px;width:40px;min-width:40px;letter-spacing:-3px;font-size:16px;padding:0;white-space:nowrap}
+
+/* V2.0.7 phone fixed shell: no zoom, no bounce, content scrolls only */
+html{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;-webkit-user-select:none;user-select:none}
+input,textarea,select{font-size:16px!important;-webkit-user-select:text;user-select:text}
+button,a{touch-action:manipulation}
+img{-webkit-user-drag:none}
 </style>
+
+<script>
+/* Block pinch/double-tap zoom like a native app; single-finger scroll and rapid button taps untouched */
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+</script>
 </head>
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.6</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.7</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -788,10 +804,10 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.0.6</div>
+   <div class="aboutVer" id="aboutVersion">V2.0.7</div>
   </div>
-<div class="changelog"><b>V2.0.6 更新说明</b>
- · 播放器细节
+<div class="changelog"><b>V2.0.7 更新说明</b>
+ · 界面固定
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -805,7 +821,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.0.6',BUILD_ID='ano-2.0.6-20261231-1721',BUILD_TIME='2026-12-31 17:21 KST';
+const APP_VERSION='V2.0.7',BUILD_ID='ano-2.0.7-20261231-1728',BUILD_TIME='2026-12-31 17:28 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
