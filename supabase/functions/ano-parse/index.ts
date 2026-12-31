@@ -2,6 +2,8 @@
 // POST /parse {url: "<share text or link>"} -> {ok,title,author,audioUrl,videoUrl,cover,proxyAudioUrl,proxyVideoUrl,notice}
 // GET  /proxy?url=<encoded media url>     -> streamed media with CORS (allowlisted CDN hosts only)
 // GET  /health                            -> {ok:true,...}
+// POST /transcribe                        -> 501 ai_not_available_on_this_line
+//   (Supabase Edge has no Workers AI; frontend falls back to Cloudflare line)
 //
 // Honest scope: this only follows a public share link server-side (the thing a
 // browser cannot do because of CORS / platform checks) and reads the public
@@ -296,6 +298,9 @@ async function handleRequest(request, fetchImpl = fetch) {
   if (url.pathname.endsWith('/proxy') && request.method === 'GET') {
     try { return await handleProxy(request, origin, fetchImpl); }
     catch (e) { return fail('媒体代理失败，请重新解析或保存到相册导入。', 502, origin, 'proxy_failed'); }
+  }
+  if (url.pathname.endsWith('/transcribe') && request.method === 'POST') {
+    return fail('这条线路不支持歌词转化。', 501, origin, 'ai_not_available_on_this_line');
   }
   if (url.pathname.endsWith('/parse') && request.method === 'POST') {
     let body;
