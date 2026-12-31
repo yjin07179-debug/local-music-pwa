@@ -644,7 +644,7 @@ img{-webkit-user-drag:none}
 body{padding-bottom:calc(128px + env(safe-area-inset-bottom)*0.55)}
 #updatePrompt{bottom:calc(124px + env(safe-area-inset-bottom)*0.55)}
 
-/* ===== V2.1.4 bottom color fix: unified white base + fixed background layer =====
+/* ===== V2.1.5 bottom color fix: unified white base + fixed background layer =====
    iPhone standalone exposes a bottom safe-area strip that the body background
    (100dvh, scroll-attached sky) did not cover, leaving a two-tone band under
    the mini player. Fix per GPT report: html/body share one white bottom
@@ -673,7 +673,7 @@ body.playlistView #appBackground{
   body{height:100vh;max-height:100vh}
   #appBackground{height:100vh}
 }
-/* V2.1.4 bottom band: mini player large blue downward shadow tinted strip below bar.
+/* V2.1.5 bottom band: mini player large blue downward shadow tinted strip below bar.
    Neutral small shadow, background layer extends beyond viewport. */
 #mini{box-shadow:0 4px 14px rgba(30,50,80,.10),inset 0 1px 0 #fff}
 #appBackground{height:calc(100dvh + 120px);bottom:auto}
@@ -691,7 +691,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <div id="appBackground" aria-hidden="true"></div>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.4</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.5</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -837,10 +837,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.1.4</div>
+   <div class="aboutVer" id="aboutVersion">V2.1.5</div>
   </div>
-<div class="changelog"><b>V2.1.4 更新说明</b>
- · 切歌加速：预取下一首，听过的歌缓存，切歌立即停旧歌
+<div class="changelog"><b>V2.1.5 更新说明</b>
+ · 歌单大图可设置图片，设置菜单简化
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -854,7 +854,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.1.4',BUILD_ID='ano-2.1.4-20270101-0011',BUILD_TIME='2027-01-01 00:11 KST';
+const APP_VERSION='V2.1.5',BUILD_ID='ano-2.1.5-20270101-0017',BUILD_TIME='2027-01-01 00:17 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1019,11 +1019,36 @@ function loadPlaylists(){
 function savePlaylists(pl){localStorage.setItem(playlistsKey(),JSON.stringify(pl));scheduleCloudSync()}
 function playlistTracks(pl){return pl.trackIds.map(id=>tracks.find(t=>t.id===id)).filter(Boolean)}
 function artistOf(t){return (t&&(t.author||(t.identify&&t.identify.artist)))||'阿诺音乐'}
-function coverEl(t,cls,fallbackName){
-  const c=document.createElement('div');c.className=cls+((t&&t.artwork)?' hasArt':'');
+function coverEl(t,cls,fallbackName,customImage){
+  const art=customImage||(t&&t.artwork)||'';
+  const c=document.createElement('div');c.className=cls+(art?' hasArt':'');
   c.style.background=coverBg(fallbackName||(t?t.name:'阿诺音乐'));
-  if(t&&t.artwork){const im=document.createElement('img');im.src=t.artwork;im.alt='';im.loading='lazy';c.appendChild(im)}
+  if(art){const im=document.createElement('img');im.src=art;im.alt='';im.loading='lazy';c.appendChild(im)}
   return c;
+}
+/* Playlist custom cover: resized data URL on playlist object (localStorage),
+   synced via playlists cover column when present (cloudWrite strips if absent). */
+function setPlaylistCover(pl){
+  const input=document.createElement('input');input.type='file';input.accept='image/*';
+  input.onchange=async()=>{
+    const file=input.files&&input.files[0];if(!file)return;
+    try{
+      const url=URL.createObjectURL(file);
+      const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+      const side=Math.min(img.naturalWidth,img.naturalHeight,800);
+      const cv=document.createElement('canvas');cv.width=side;cv.height=side;
+      const ctx=cv.getContext('2d');
+      const sx=(img.naturalWidth-Math.min(img.naturalWidth,img.naturalHeight))/2;
+      const sy=(img.naturalHeight-Math.min(img.naturalWidth,img.naturalHeight))/2;
+      const ss=Math.min(img.naturalWidth,img.naturalHeight);
+      ctx.drawImage(img,sx,sy,ss,ss,0,0,side,side);
+      URL.revokeObjectURL(url);
+      const data=cv.toDataURL('image/jpeg',.85);
+      const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);
+      if(x){x.coverImage=data;x.updatedAt=Date.now();savePlaylists(all);render();setStatus('歌单图片已设置')}
+    }catch(e){setStatus('图片设置失败，换一张试试')}
+  };
+  input.click();
 }
 
 /* ===== V1.9.0 play queue: one queue for playlist/mini/full/MediaSession.
@@ -1077,7 +1102,7 @@ function qSetShuffle(q,on,rand){
 }
 const playQueue={ids:[],pos:-1,order:null};
 let queueSourceName='';
-/* ===== V2.1.4 cloud prefetch + memory LRU cache =====
+/* ===== V2.1.5 cloud prefetch + memory LRU cache =====
    Whole-blob playback kept (iOS signed-URL streaming garbles).
    Prefetch next queue song after current starts; cache max 3 songs /
    100MB soft in memory only (never IndexedDB, manual download unchanged).
@@ -1309,6 +1334,7 @@ function closeMenu(){$('menuWrap').classList.remove('open')}
 function playlistMenu(pl){
   openMenu(pl.name,[
     {icon:'＋',label:'添加歌曲',fn:()=>addSongsMenu(pl)},
+    {icon:'▣',label:'设置歌单图片',fn:()=>setPlaylistCover(pl)},
     {icon:'✎',label:'重命名歌单',fn:async()=>{
       const n=await uiPrompt('歌单名称',pl.name);if(!n||!n.trim())return;
       const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);if(x){x.name=n.trim();x.updatedAt=Date.now();savePlaylists(all);render()}
@@ -1392,14 +1418,14 @@ async function createPlaylist(firstTrackId){
   all.push({id:Date.now()+Math.random(),name:n.trim(),trackIds:firstTrackId?[firstTrackId]:[],created:Date.now(),updatedAt:Date.now()});
   savePlaylists(all);setStatus('已创建歌单「'+n.trim()+'」');render();
 }
-function playlistRow(name,count,coverTrack,onTap,onMore){
+function playlistRow(name,count,coverTrack,onTap,onMore,customImage){
   const row=document.createElement('div');row.className='prow';
   const info=document.createElement('button');info.className='pinfo';info.style.textAlign='left';info.style.padding='0';
   info.innerHTML='<div class="pname"></div><div class="pmeta"></div>';
   info.children[0].textContent=name;
   info.children[1].textContent=count+' 首';
   info.onclick=onTap;
-  const cover=coverEl(coverTrack,'pcover',name);cover.onclick=onTap;cover.style.cursor='pointer';
+  const cover=coverEl(coverTrack,'pcover',name,customImage);cover.onclick=onTap;cover.style.cursor='pointer';
   row.append(cover,info);
   if(onMore){
     const more=document.createElement('button');more.className='moreBtn';more.textContent='···';
@@ -1434,7 +1460,8 @@ function playlistHero(name,songs,pl){
   const wrap=document.createElement('div');wrap.className='vinylWrap';
   const vinyl=document.createElement('div');vinyl.className='vinyl';
   vinyl.innerHTML='<div class="vinylLabel">'+WAVE_SVG+'</div>';
-  const cover=coverEl(coverTrack,'plCover',name);
+  const cover=coverEl(coverTrack,'plCover',name,pl&&pl.coverImage);
+  if(pl){cover.style.cursor='pointer';cover.title='点击设置歌单图片';cover.onclick=()=>setPlaylistCover(pl)}
   wrap.append(vinyl,cover);hero.appendChild(wrap);
   const title=document.createElement('div');title.className='plTitle';title.textContent=name;hero.appendChild(title);
   const cnt=document.createElement('div');cnt.className='plCount';cnt.textContent=songs.length+' 首歌曲';hero.appendChild(cnt);
@@ -1469,7 +1496,7 @@ function render(){
     loadPlaylists().forEach(pl=>{
       const ts=playlistTracks(pl);
       box.appendChild(playlistRow(pl.name,ts.length,ts[0],
-        ()=>{view={type:'playlist',id:pl.id};render()},()=>playlistMenu(pl)));
+        ()=>{view={type:'playlist',id:pl.id};render()},()=>playlistMenu(pl),pl.coverImage));
     });
     list.appendChild(box);
     if(!tracks.length){
@@ -2742,10 +2769,10 @@ if(ly&&lyricsPriority(ly)>=lyricsPriority(local.lyrics))local.lyrics=ly;
       let pl=plByCloud.get(row.id);
       if(!pl){
         pl={id:Date.now()+Math.random(),cloudPlaylistId:row.id,
-          name:row.name||row.title||'云端歌单',trackIds:[],created:Date.now(),updatedAt:0};
+          name:row.name||row.title||'云端歌单',trackIds:[],coverImage:row.cover||row.cover_url||'',created:Date.now(),updatedAt:0};
         playlists.push(pl);plByCloud.set(row.id,pl);
       }else if((row.updated_at?Date.parse(row.updated_at)||0:0)>(pl.updatedAt||0)){
-        pl.name=row.name||row.title||pl.name;
+        pl.name=row.name||row.title||pl.name;if(row.cover||row.cover_url)pl.coverImage=row.cover||row.cover_url;
       }
     }
     const itemsByPlaylist=new Map();
@@ -2790,7 +2817,7 @@ if(ly&&lyricsPriority(ly)>=lyricsPriority(local.lyrics))local.lyrics=ly;
     for(const pl of playlists){
       if(!pl.cloudPlaylistId)pl.cloudPlaylistId=cloudUuid();
       const r=await cloudWrite('playlists',{id:pl.cloudPlaylistId,user_id:cloudUser.id,
-        name:pl.name,title:pl.name,deleted_at:null,
+        name:pl.name,title:pl.name,cover:pl.coverImage||'',cover_url:pl.coverImage||'',deleted_at:null,
         updated_at:new Date(pl.updatedAt||Date.now()).toISOString()},{onConflict:'id'});
       if(!r.ok){errors.push('歌单同步「'+pl.name+'」：'+cloudErr(r.error));continue}
       let pos=0;
@@ -3018,17 +3045,14 @@ $('passwordWrap').addEventListener('click',e=>{if(e.target===$('passwordWrap'))c
 $('passwordConfirm').addEventListener('keydown',e=>{if(e.key==='Enter')$('passwordSave').click()});
 $('passwordNew').addEventListener('keydown',e=>{if(e.key==='Enter')$('passwordConfirm').focus()});
 $('settingsBtn').onclick=()=>{
-  openMenu(currentAccount+' · '+APP_VERSION,[
+  openMenu((isCloudAccount()?cloudDisplayName():'游客')+' · '+APP_VERSION,[
     ...(isCloudAccount()
-      ?[{icon:'☁',label:'云端账号 · '+cloudDisplayName()+'（自动同步）',fn:()=>setStatus('云端账号 '+cloudDisplayName()+'，添加、删除、重命名、收藏后自动同步。')}]
+      ?[{icon:'☁',label:'云端账号 · '+cloudDisplayName(),fn:()=>setStatus('云端账号 '+cloudDisplayName()+'，添加、删除、重命名、收藏后自动同步。')}]
       :[{icon:'☁',label:'升级为账号（换设备同步）',fn:()=>{
           stopPlayer();view={type:'home'};
           $('authMsg').textContent='登录后本机歌曲会自动迁移并同步到云端。';
           $('auth').classList.remove('hide');
         }}]),
-    ...(isCloudAccount()
-      ?[{icon:'⚿',label:'设置登录密码',fn:()=>openPasswordModal()}]
-      :[]),
     {icon:'ⓘ',label:'关于与版本（'+APP_VERSION+'）',fn:()=>openAbout()},
     {icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},
     {icon:'＋',label:'添加音乐',fn:openSheet},
