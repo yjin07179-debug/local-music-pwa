@@ -691,7 +691,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <div id="appBackground" aria-hidden="true"></div>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.6</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.2.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -837,10 +837,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.1.6</div>
+   <div class="aboutVer" id="aboutVersion">V2.2.0</div>
   </div>
-<div class="changelog"><b>V2.1.6 更新说明</b>
- · 全部音乐大图可设置图片
+<div class="changelog"><b>V2.2.0 更新说明</b>
+ · 抖音提取只下载音频，不下载视频
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -854,7 +854,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.1.6',BUILD_ID='ano-2.1.6-20270101-0030',BUILD_TIME='2027-01-01 00:30 KST';
+const APP_VERSION='V2.2.0',BUILD_ID='ano-2.2.0-20270101-0033',BUILD_TIME='2027-01-01 00:33 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1688,7 +1688,7 @@ async function addFile(file,options={}){
   const sourceType=options.sourceType||(isVideo?'video':'import');
   const sourceMeta={sourceType,sourceUrl:options.sourceUrl||'',candidateTitle:options.candidateTitle?stripDouyinSuffix(options.candidateTitle):'',...(options.artwork?{artwork:options.artwork}:{}),...(options.author?{author:options.author}:{})};
   if(isAudio){
-    let blob=file,duration=0,endTrim=options.trimEndSeconds||0;
+    let blob=file,duration=0,endTrim=options.endTrim!=null?options.endTrim:(options.trimEndSeconds||0);
     if(options.trimEndSeconds>0){
       /* Decode once: extractMp3 reports source duration, so no separate
          metadata probe. <=4s keeps the original file (no re-encode). */
@@ -1790,12 +1790,18 @@ async function parseLink(shareText,url){
   }
   throw lastErr||new Error('提取服务不可用');
 }
-async function downloadMedia(mediaUrl,onProgress){
+async function downloadMediaMeta(mediaUrl,onProgress){
   return withRetry(async()=>{
-    const r=await fetchTimeout(mediaUrl,{},60000);
+    const r=await fetchTimeout(mediaUrl,{},120000);
     if(!r.ok){const e=new Error('媒体下载失败（'+r.status+'），链接可能已过期');if(r.status<500)e.noRetry=true;throw e}
-    if(!r.body||!r.body.getReader)return r.blob();
     const total=Number(r.headers.get('content-length'))||0;
+    const meta={duration:Number(r.headers.get('x-ano-duration'))||0,
+      sourceDuration:Number(r.headers.get('x-ano-source-duration'))||0,total};
+    if(!r.body||!r.body.getReader){
+      const blob=await r.blob();
+      if(total&&blob.size!==total)throw new Error('下载不完整（'+blob.size+'/'+total+'），正在重试');
+      return {blob,...meta};
+    }
     const reader=r.body.getReader(),parts=[];let got=0,lastPct=-1;
     for(;;){
       const {done,value}=await reader.read();if(done)break;
@@ -1803,8 +1809,28 @@ async function downloadMedia(mediaUrl,onProgress){
       if(total&&onProgress){const pct=Math.round(got/total*100);
         if(pct!==lastPct){lastPct=pct;onProgress(pct)}}
     }
-    return new Blob(parts,{type:r.headers.get('content-type')||''});
+    /* Integrity: a truncated download must never enter the library
+       (153MB 青衣 once arrived as ~1 minute and was saved silently). */
+    if(total&&got!==total)throw new Error('下载不完整（'+got+'/'+total+'），正在重试');
+    return {blob:new Blob(parts,{type:r.headers.get('content-type')||''}),...meta};
   });
+}
+async function downloadMedia(mediaUrl,onProgress){
+  return (await downloadMediaMeta(mediaUrl,onProgress)).blob;
+}
+/* V2.2.0 audio-only: server streams the Douyin MP4, keeps only AAC
+   sample bytes, remuxes M4A (tail 3.5s already cut). Phone downloads
+   ~5MB instead of the whole video. Any failure -> caller falls back
+   to the old whole-file path. */
+async function extractAudioOnly(videoUrl,onProgress){
+  if(!videoUrl||!lastParseApi)throw new Error('audio-only unavailable');
+  const url=lastParseApi+'/audio?trim=3.5&url='+encodeURIComponent(videoUrl);
+  const {blob,duration,sourceDuration}=await downloadMediaMeta(url,onProgress);
+  if(!blob||!blob.size||!duration)throw new Error('audio-only empty');
+  const actual=await blobDuration(blob);
+  if(!actual||Math.abs(actual-duration)>2.5)
+    throw new Error('音频时长校验失败（'+actual+'/'+duration+'）');
+  return {blob,duration,sourceDuration};
 }
 function friendlyLinkError(e){
   const msg=String((e&&e.message)||e||'');
@@ -1862,22 +1888,37 @@ async function extractLink(){
         embeddedAudio,j.proxyVideoUrl,j.videoUrl].filter(Boolean))];
       if(!candidates.length)throw new Error('解析成功但没有可下载的音频/视频地址。');
       stage='下载媒体';
-      let blob=null,usedUrl='',lastErr=null;
-      for(const mediaUrl of candidates){ /* alternate hosts: one blocked host shouldn't fail the import */
-        try{
-          blob=await downloadMedia(mediaUrl,pct=>setStatus('2/4 正在下载媒体 '+pct+'%'));
-          if(blob&&blob.size){usedUrl=mediaUrl;break}
-        }catch(e){lastErr=e}
-      }
-      if(!blob||!blob.size)throw lastErr||new Error('媒体下载失败，请重试。');
-      const isAudio=usedUrl===j.proxyAudioUrl||usedUrl===j.audioUrl||blob.type.startsWith('audio/');
       const title=stripDouyinSuffix((j.title||candidateFromShare(shareText,url)||'链接音乐').slice(0,80))||'链接音乐';
-      stage='提取音频';
-      setStatus('3/4 正在提取音频…');
-      const track=await addFile(
-        new File([blob],title+'.'+(isAudio?'mp3':'mp4'),{type:blob.type||(isAudio?'audio/mpeg':'video/mp4')}),
-        {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||'',trimEndSeconds:3.5}
-      );
+      let track=null;
+      if(!j.audioUrl&&!embeddedAudio&&j.videoUrl){
+        try{
+          setStatus('2/4 正在只下载音频…');
+          const ao=await extractAudioOnly(j.videoUrl,pct=>setStatus('2/4 正在只下载音频 '+pct+'%'));
+          stage='提取音频';
+          setStatus('3/4 正在提取音频…');
+          track=await addFile(
+            new File([ao.blob],title+'.m4a',{type:'audio/mp4'}),
+            {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||'',endTrim:-3.5}
+          );
+        }catch(e){track=null;stage='下载媒体'} /* old backend / unsupported: fall through */
+      }
+      if(!track){
+        let blob=null,usedUrl='',lastErr=null;
+        for(const mediaUrl of candidates){ /* alternate hosts: one blocked host shouldn't fail the import */
+          try{
+            blob=await downloadMedia(mediaUrl,pct=>setStatus('2/4 正在下载媒体 '+pct+'%'));
+            if(blob&&blob.size){usedUrl=mediaUrl;break}
+          }catch(e){lastErr=e}
+        }
+        if(!blob||!blob.size)throw lastErr||new Error('媒体下载失败，请重试。');
+        const isAudio=usedUrl===j.proxyAudioUrl||usedUrl===j.audioUrl||blob.type.startsWith('audio/');
+        stage='提取音频';
+        setStatus('3/4 正在提取音频…');
+        track=await addFile(
+          new File([blob],title+'.'+(isAudio?'mp3':'mp4'),{type:blob.type||(isAudio?'audio/mpeg':'video/mp4')}),
+          {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||'',trimEndSeconds:3.5}
+        );
+      }
       stage='保存';
       setStatus('4/4 正在保存…');
       await refresh();setStatus(track.localOnly?'云端保存失败，已保存在本机':'');$('linkInput').value='';
@@ -3368,7 +3409,7 @@ $('aboutPrivacy').onclick=()=>{$('aboutWrap').style.display='none';$('privacyWra
 $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
-  dbAll,dbPut,dbDel,addFile,extractMp3,trackEndTrim,effectiveDuration,checkEndTrim,DOUYIN_END_TRIM,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
+  dbAll,dbPut,dbDel,addFile,extractMp3,extractAudioOnly,downloadMediaMeta,trackEndTrim,effectiveDuration,checkEndTrim,DOUYIN_END_TRIM,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
   syncNow,enterCloud,cloudWrite,downloadCloudBlob,cloudCacheGet,cloudCachePut,cloudCacheBytes,fetchCloudBlobCached,prefetchNextCloud,qPeekNextId,CLOUD_CACHE_MAX_SONGS,CLOUD_CACHE_MAX_BYTES,uploadCloudBlob,scheduleCloudSync,isCloudAccount,downloadTrackToLocal,downloadAllToLocal,persistAddedTrack,exceedsCloudLimit,isCloudSizeError,CLOUD_MAX_BYTES,
   get cloudUser(){return cloudUser},get supabaseClient(){return supabaseClient},
   get tracks(){return tracks},get allTracks(){return allTracks},
