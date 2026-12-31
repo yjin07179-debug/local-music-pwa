@@ -1,9 +1,9 @@
 /* 阿诺音乐 Service Worker — keep in sync with index.html version config */
-const APP_VERSION='V1.9.4';
-const BUILD_ID='ano-1.9.4-20261231-1519';
-const BUILD_TIME='2026-12-31 15:19 KST';
+const APP_VERSION='V1.9.5';
+const BUILD_ID='ano-1.9.5-20261231-1534';
+const BUILD_TIME='2026-12-31 15:34 KST';
 const CACHE='ano-music-'+BUILD_ID;
-const ASSETS=['.','index.html','manifest.webmanifest','icon-v4.svg','logo.png','apple-touch-icon.png','icon-192.png','icon-512.png','release.json','lame.min.js'];
+const ASSETS=['.','index.html','manifest.webmanifest','icon-v4.svg','logo.png','sky-bg.webp','apple-touch-icon.png','icon-192.png','icon-512.png','release.json','lame.min.js'];
 
 /* Install: precache the whole new version atomically. If any asset fails,
    install fails and the old version keeps serving (fallback). No skipWaiting

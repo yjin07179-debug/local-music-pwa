@@ -561,12 +561,36 @@ body{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
 #miniFav.on{color:#1673e6}
 #miniFav.on svg{fill:#1673e6;stroke:#1673e6}
 @media (max-width:360px){#mini{padding:8px 9px 10px}#miniMain{gap:4px}#miniCover{flex-basis:54px;width:54px;height:54px}#miniName{font-size:15px}#miniArtist{font-size:12px}#miniMode,#miniNext,#miniQueue{flex-basis:30px;width:30px;min-width:30px}#miniPlay{flex-basis:52px;width:52px;height:52px;min-width:52px;min-height:52px}#miniFav{flex-basis:46px;width:46px;height:46px;min-width:46px;min-height:46px}}
+
+/* ===== V1.9.5 cloud sky background (full quality sky-bg.webp) ===== */
+body.playlistView{
+  background-color:#eaf6fe;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,0) 0px,rgba(255,255,255,0) 400px,rgba(255,255,255,.38) 540px,rgba(255,255,255,.82) 640px,#ffffff 730px),
+    url("sky-bg.webp");
+  background-size:100% 760px,100% auto;
+  background-position:top center,top center;
+  background-repeat:no-repeat,no-repeat;
+  background-attachment:scroll,scroll;
+}
+body.playlistView .logo img{filter:drop-shadow(0 0 6px rgba(255,255,255,.85)) drop-shadow(0 2px 10px rgba(255,255,255,.55))}
+body.playlistView .plTitle{text-shadow:0 1px 3px rgba(255,255,255,.95),0 2px 16px rgba(255,255,255,.85)}
+body.playlistView .plCount{color:#4d6a82;text-shadow:0 1px 3px rgba(255,255,255,.95),0 1px 10px rgba(255,255,255,.8)}
+#splash,#auth,#nowPlaying{
+  background-color:#dff1fd;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 34%,rgba(255,255,255,.55) 72%,rgba(255,255,255,.92) 100%),
+    url("sky-bg.webp");
+  background-size:cover,cover;
+  background-position:center,top center;
+  background-repeat:no-repeat,no-repeat;
+}
 </style>
 </head>
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.4</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.5</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -714,10 +738,10 @@ body{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.9.4</div>
+   <div class="aboutVer" id="aboutVersion">V1.9.5</div>
   </div>
-<div class="changelog"><b>V1.9.4 更新说明</b>
- · 底部播放器新样式
+<div class="changelog"><b>V1.9.5 更新说明</b>
+ · 云彩背景
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -731,7 +755,7 @@ body{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.9.4',BUILD_ID='ano-1.9.4-20261231-1519',BUILD_TIME='2026-12-31 15:19 KST';
+const APP_VERSION='V1.9.5',BUILD_ID='ano-1.9.5-20261231-1534',BUILD_TIME='2026-12-31 15:34 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
