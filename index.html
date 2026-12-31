@@ -678,6 +678,66 @@ body.playlistView #appBackground{
 #mini{box-shadow:0 4px 14px rgba(30,50,80,.10),inset 0 1px 0 #fff}
 #appBackground{height:calc(100dvh + 120px);bottom:auto}
 @media (display-mode:standalone){#appBackground{height:calc(100vh + 120px)}}
+
+/* ===== V2.2.1 playlist sticky topbar + plus add-songs sheet (GPT A+C) =====
+   Whole topbar sticks as one bar (back / + / ... move together on scroll);
+   never split into separate fixed buttons. Body is the scroll container
+   (position:fixed + overflow-y:auto), sticky is relative to it. Topbar owns
+   the top safe-area in playlist view; body top padding removed there so the
+   safe area is counted once. Mini player z20 < topbar z35 < sheets z40+. */
+.topCenter{display:contents}
+#plTopTitle{display:none}
+body.playlistView{padding-top:0}
+body.playlistView .topbar{position:sticky;top:0;z-index:35;align-self:stretch;flex-shrink:0;
+  grid-template-columns:44px minmax(0,1fr) 92px;height:calc(env(safe-area-inset-top) + 66px);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;margin-bottom:6px;
+  transition:background .18s ease,box-shadow .18s ease,border-color .18s ease;
+  border-bottom:1px solid transparent}
+body.playlistView.scrolled .topbar{background:linear-gradient(180deg,rgba(235,247,255,.86),rgba(235,247,255,.74));
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  border-bottom-color:rgba(120,170,220,.28);box-shadow:0 8px 24px rgba(60,120,185,.14)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body.playlistView.scrolled .topbar{background:rgba(235,247,255,.96)}
+}
+body.playlistView .topCenter{display:block;position:relative;height:44px;min-width:0}
+body.playlistView .logo{position:absolute;inset:0;justify-content:center;
+  transition:opacity .18s ease,transform .18s ease}
+body.playlistView .logo img{height:42px;max-width:min(52vw,220px)}
+body.playlistView #plTopTitle{display:block;position:absolute;inset:0;padding:0 4px;
+  font-size:17px;font-weight:750;line-height:44px;text-align:center;color:#17242f;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;
+  opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease}
+body.playlistView.scrolled .logo{opacity:0;transform:translateY(-6px) scale(.96);pointer-events:none}
+body.playlistView.scrolled #plTopTitle{opacity:1;transform:none}
+body.playlistView .headActions{gap:4px}
+body.playlistView #plBackBtn,body.playlistView #addBtn,body.playlistView #settingsBtn{
+  width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(240,248,255,.82));
+  border:1px solid rgba(255,255,255,.9);color:#2c5f8a;box-shadow:0 8px 22px rgba(60,120,185,.20),inset 0 1px 0 #fff}
+body.playlistView #addBtn svg,body.playlistView #settingsBtn svg{width:22px;height:22px}
+body.playlistView #addBtn:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){
+  body.playlistView .logo,body.playlistView #plTopTitle,body.playlistView .topbar{transition:none}
+}
+/* Add existing songs to current playlist: multi-select bottom sheet */
+#addSongsWrap{position:fixed;inset:0;z-index:47;background:rgba(70,110,150,.35);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+#addSongsWrap.open{opacity:1;visibility:visible}
+#addSongsSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:12px 18px calc(16px + env(safe-area-inset-bottom)*0.55);transform:translateY(24px);transition:transform .34s cubic-bezier(.32,.72,.24,1);max-height:82dvh;display:flex;flex-direction:column}
+#addSongsWrap.open #addSongsSheet{transform:none}
+#addSongsSearch{width:100%;flex:none;margin-bottom:10px}
+#addSongsList{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.addSongRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 8px;border-radius:16px;min-height:56px}
+.addSongRow .check{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(106,169,216,.55);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
+.addSongRow.on .check{background:#2b83e6;border-color:#2b83e6}
+.addSongRow .info{flex:1;min-width:0}
+.addSongRow .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
+.addSongRow .meta{color:var(--muted);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addSongsEmpty{color:var(--muted);text-align:center;padding:36px 16px;font-size:15px;line-height:1.8}
+.addSongsFoot{display:flex;gap:10px;margin-top:12px}
+.addSongsFoot button{flex:1;padding:14px;border-radius:18px;font-size:16px;font-weight:700;min-height:52px}
+#addSongsCancel{background:rgba(255,255,255,.75);border:1px solid var(--line);color:var(--gold-deep)}
+#addSongsConfirm{background:linear-gradient(120deg,#4aa3ec,#2b83e6);color:#fff}
+#addSongsConfirm:disabled{background:rgba(150,180,205,.55);color:rgba(255,255,255,.9)}
 </style>
 
 <script>
@@ -691,7 +751,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <div id="appBackground" aria-hidden="true"></div>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.2.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.2.1</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -707,8 +767,8 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   </div>
 </div>
 <header class="topbar">
-  <button id="plBackBtn" aria-label="返回歌单">‹</button>
-  <div class="logo"><img src="logo.png" alt="阿诺音乐 ANO MUSIC"></div>
+  <button id="plBackBtn" aria-label="返回">‹</button>
+  <div class="topCenter"><div class="logo"><img src="logo.png" alt="阿诺音乐 ANO MUSIC"></div><div id="plTopTitle" aria-hidden="true"></div></div>
   <div class="headActions">
     <button class="headBtn" id="addBtn" aria-label="添加音乐"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="headBtn" id="settingsBtn" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></button>
@@ -780,6 +840,15 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
     <div id="menuItems"></div>
   </div>
 </div>
+<div id="addSongsWrap" role="dialog" aria-modal="true" aria-labelledby="addSongsTitle">
+  <div id="addSongsSheet" class="glass">
+    <div class="grab"></div>
+    <div class="menuTitle" id="addSongsTitle"></div>
+    <input type="text" id="addSongsSearch" aria-label="搜索歌曲" placeholder="搜索歌曲">
+    <div id="addSongsList"></div>
+    <div class="addSongsFoot"><button id="addSongsCancel" type="button">取消</button><button id="addSongsConfirm" type="button" disabled>添加（0）</button></div>
+  </div>
+</div>
 
 <div id="lyricsEditWrap" role="dialog" aria-modal="true" aria-labelledby="lyricsEditTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
 <div class="glass" style="margin:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%">
@@ -837,10 +906,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.2.0</div>
+   <div class="aboutVer" id="aboutVersion">V2.2.1</div>
   </div>
-<div class="changelog"><b>V2.2.0 更新说明</b>
- · 抖音提取只下载音频，不下载视频
+<div class="changelog"><b>V2.2.1 更新说明</b>
+ · 歌单顶栏吸顶，加号添加歌曲
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -854,7 +923,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.2.0',BUILD_ID='ano-2.2.0-20270101-0033',BUILD_TIME='2027-01-01 00:33 KST';
+const APP_VERSION='V2.2.1',BUILD_ID='ano-2.2.1-20270101-0058',BUILD_TIME='2027-01-01 00:58 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1360,16 +1429,52 @@ function playlistMenu(pl){
     }}
   ]);
 }
-function addSongsMenu(pl){
-  const inPl=new Set(pl.trackIds);
-  const rest=tracks.filter(t=>!inPl.has(t.id));
-  if(!rest.length){openMenu('添加歌曲到「'+pl.name+'」',[{icon:'♪',label:tracks.length?'全部歌曲已在歌单里':'还没有音乐，先点右上角＋添加',fn:null}]);return}
-  openMenu('添加歌曲到「'+pl.name+'」',rest.map(t=>({icon:'＋',label:t.name,fn:()=>{
-    const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);
-    if(x&&!x.trackIds.includes(t.id)){x.trackIds.push(t.id);savePlaylists(all)}
-    setStatus('');render();
-  }})));
+/* V2.2.1 add existing library songs to current playlist (multi-select sheet).
+   Pure helpers kept separate for tests; sheet appends to playlist end,
+   preserves scroll position, never imports new music here. */
+function addSongsCandidates(allTracks,inIds,query){
+  const inPl=new Set(inIds||[]),q=String(query||'').trim().toLowerCase();
+  return (allTracks||[]).filter(t=>!inPl.has(t.id)&&(!q||(t.name+' '+artistOf(t)).toLowerCase().includes(q)));
 }
+function mergePlaylistTrackIds(existing,selected){
+  const out=[...(existing||[])];
+  for(const id of selected||[])if(!out.includes(id))out.push(id);
+  return out;
+}
+let addSongsPlId=null;const addSongsSelected=new Set();
+function closeAddSongsSheet(){$('addSongsWrap').classList.remove('open');addSongsPlId=null;addSongsSelected.clear()}
+function renderAddSongsList(){
+  const pl=loadPlaylists().find(x=>x.id===addSongsPlId);if(!pl)return;
+  const box=$('addSongsList');box.innerHTML='';
+  const rest=addSongsCandidates(tracks,pl.trackIds,$('addSongsSearch').value);
+  if(!rest.length){
+    const e=document.createElement('div');e.className='addSongsEmpty';
+    e.textContent=tracks.length?($('addSongsSearch').value.trim()?'没有找到这首歌':'全部歌曲已在歌单里'):'还没有音乐，先添加音乐';
+    box.appendChild(e);
+  }
+  for(const t of rest){
+    const row=document.createElement('button');row.type='button';
+    row.className='addSongRow'+(addSongsSelected.has(t.id)?' on':'');
+    row.setAttribute('aria-pressed',addSongsSelected.has(t.id)?'true':'false');
+    row.innerHTML='<span class="check"></span><span class="info"><span class="name"></span><span class="meta" style="display:block"></span></span>';
+    row.querySelector('.check').textContent=addSongsSelected.has(t.id)?'✓':'';
+    row.querySelector('.name').textContent=t.name;
+    row.querySelector('.meta').textContent=artistOf(t);
+    row.onclick=()=>{addSongsSelected.has(t.id)?addSongsSelected.delete(t.id):addSongsSelected.add(t.id);renderAddSongsList()};
+    box.appendChild(row);
+  }
+  const btn=$('addSongsConfirm');
+  btn.disabled=!addSongsSelected.size;
+  btn.textContent='添加（'+addSongsSelected.size+'）';
+}
+function openAddSongsSheet(pl){
+  addSongsPlId=pl.id;addSongsSelected.clear();
+  $('addSongsTitle').textContent='添加歌曲到「'+pl.name+'」';
+  $('addSongsSearch').value='';
+  renderAddSongsList();
+  $('addSongsWrap').classList.add('open');
+}
+function addSongsMenu(pl){openAddSongsSheet(pl)}
 function trackMenu(t,pl){
   const favPl=loadPlaylists().find(x=>x.name==='收藏'||x.name==='我的收藏');
   const isFav=!!(favPl&&favPl.trackIds.includes(t.id));
@@ -1497,6 +1602,9 @@ function render(){
   const list=$('list'),head=$('pageHead');list.innerHTML='';head.innerHTML='';
   document.body.classList.toggle('playlistView',view.type!=='home');
   document.body.classList.toggle('homeView',view.type==='home');
+  $('plTopTitle').textContent=view.type==='home'?'':(view.type==='playlist'?((loadPlaylists().find(x=>x.id===view.id)||{}).name||''):'全部音乐');
+  $('addBtn').setAttribute('aria-label',view.type==='playlist'?'向当前歌单添加音乐':'添加音乐');
+  syncTopbarScrolled();
   if(view.type==='home'){
     head.innerHTML='<div class="pageHead"><h1>我的音乐</h1><button id="newPlaylistBtn">新建歌单</button></div><div id="count"></div>';
     head.querySelector('#count').textContent='歌单 '+(loadPlaylists().length+1)+' · 歌曲 '+tracks.length+' 首';
@@ -1818,7 +1926,7 @@ async function downloadMediaMeta(mediaUrl,onProgress){
 async function downloadMedia(mediaUrl,onProgress){
   return (await downloadMediaMeta(mediaUrl,onProgress)).blob;
 }
-/* V2.2.0 audio-only: server streams the Douyin MP4, keeps only AAC
+/* V2.2.1 audio-only: server streams the Douyin MP4, keeps only AAC
    sample bytes, remuxes M4A (tail 3.5s already cut). Phone downloads
    ~5MB instead of the whole video. Any failure -> caller falls back
    to the old whole-file path. */
@@ -3060,7 +3168,34 @@ function stopPlayer(){
   setCover('阿诺音乐');syncFavButtons();resetLyrics('暂无歌词');
 }
 $('plBackBtn').onclick=()=>{view={type:'home'};render()};
-$('addBtn').onclick=openSheet;
+$('addBtn').onclick=()=>{
+  /* Playlist + adds existing library songs; 全部音乐/home + adds new music */
+  if(view.type==='playlist'){const pl=loadPlaylists().find(x=>x.id===view.id);if(pl){openAddSongsSheet(pl);return}}
+  openSheet();
+};
+$('addSongsWrap').addEventListener('click',e=>{if(e.target===$('addSongsWrap'))closeAddSongsSheet()});
+$('addSongsCancel').onclick=closeAddSongsSheet;
+$('addSongsSearch').addEventListener('input',renderAddSongsList);
+$('addSongsConfirm').onclick=()=>{
+  const all=loadPlaylists(),x=all.find(y=>y.id===addSongsPlId);
+  const picked=tracks.filter(t=>addSongsSelected.has(t.id)).map(t=>t.id);
+  const keepScroll=document.body.scrollTop;
+  if(x&&picked.length){x.trackIds=mergePlaylistTrackIds(x.trackIds,picked);x.updatedAt=Date.now();savePlaylists(all)}
+  closeAddSongsSheet();setStatus('');render();document.body.scrollTop=keepScroll;
+};
+/* Sticky topbar scrolled state: logo fades to playlist name past 48px.
+   Body is the scroller; passive listener + rAF, class only on threshold. */
+let topbarScrollTick=false;
+function syncTopbarScrolled(){
+  const y=document.body.scrollTop||document.documentElement.scrollTop||0;
+  document.body.classList.toggle('scrolled',document.body.classList.contains('playlistView')&&y>48);
+}
+function onTopbarScroll(){
+  if(topbarScrollTick)return;topbarScrollTick=true;
+  requestAnimationFrame(()=>{topbarScrollTick=false;syncTopbarScrolled()});
+}
+document.body.addEventListener('scroll',onTopbarScroll,{passive:true});
+window.addEventListener('scroll',onTopbarScroll,{passive:true});
 $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu()});
 $('lyricsEditSave').onclick=()=>{void saveManualLyrics()};
 $('lyricsEditCancel').onclick=closeLyricsEditor;
