@@ -1,11 +1,11 @@
 {
   "app": "阿诺音乐",
-  "version": "V2.0",
-  "buildId": "ano-2.0-20261231-1639",
-  "buildTime": "2026-12-31 16:39 KST",
+  "version": "V2.0.1",
+  "buildId": "ano-2.0.1-20261231-1649",
+  "buildTime": "2026-12-31 16:49 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "修复抖音提示音，正式版"
+    "自动剪掉最后两秒"
   ]
 }

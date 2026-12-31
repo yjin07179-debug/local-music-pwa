@@ -640,7 +640,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0.1</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -788,10 +788,10 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.0</div>
+   <div class="aboutVer" id="aboutVersion">V2.0.1</div>
   </div>
-<div class="changelog"><b>V2.0 更新说明</b>
- · 修复抖音提示音，正式版
+<div class="changelog"><b>V2.0.1 更新说明</b>
+ · 自动剪掉最后两秒
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -805,7 +805,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.0',BUILD_ID='ano-2.0-20261231-1639',BUILD_TIME='2026-12-31 16:39 KST';
+const APP_VERSION='V2.0.1',BUILD_ID='ano-2.0.1-20261231-1649',BUILD_TIME='2026-12-31 16:49 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1047,10 +1047,10 @@ function setMiniPlayIcon(){
 /* V2.0 Douyin tail: spoken 抖音 prompt sits in the last ~2s.
    MP3 imports are frame-trimmed at import (no re-encode); video /
    non-MP3 files are kept original (re-encode garbles), so playback
-   stops 2.5s early instead. Existing library songs benefit too:
+   stops 2s early instead. Existing library songs benefit too:
    unknown Douyin tracks get the playback trim unless they are MP3
    (already frame-trimmed, never double-trim). */
-const DOUYIN_END_TRIM=2.5;
+const DOUYIN_END_TRIM=2;
 function isDouyinTrack(t){
   if(!t)return false;
   if(/douyin|iesdouyin/i.test(t.sourceUrl||''))return true;
@@ -1058,7 +1058,7 @@ function isDouyinTrack(t){
 }
 function trackEndTrim(t){
   if(!t)return 0;
-  if(t.endTrim!=null&&isFinite(t.endTrim))return Math.max(0,Number(t.endTrim)||0);
+  if(t.endTrim!=null&&isFinite(t.endTrim))return Math.min(DOUYIN_END_TRIM,Math.max(0,Number(t.endTrim)||0));
   if(!isDouyinTrack(t))return 0;
   const mime=t.mime||(t.blob&&t.blob.type)||'';
   if(/mpeg|mp3/i.test(mime))return 0; /* already frame-trimmed */
@@ -1752,7 +1752,7 @@ async function extractLink(){
       setStatus('3/4 正在提取音频…');
       const track=await addFile(
         new File([blob],title+'.'+(isAudio?'mp3':'mp4'),{type:blob.type||(isAudio?'audio/mpeg':'video/mp4')}),
-        {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||'',trimEndSeconds:2.5}
+        {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||'',trimEndSeconds:2}
       );
       stage='保存';
       setStatus('4/4 正在保存…');
@@ -1767,7 +1767,7 @@ async function extractLink(){
       stage='提取音频';
       const track=await addFile(
         new File([blob],'链接音乐.'+(blob.type.includes('audio')?'mp3':'mp4'),{type:blob.type}),
-        {sourceType:'link',sourceUrl:url,candidateTitle,trimEndSeconds:/(^|\.)(douyin|iesdouyin)\.com$/i.test(new URL(url).hostname)?2.5:0}
+        {sourceType:'link',sourceUrl:url,candidateTitle,trimEndSeconds:/(^|\.)(douyin|iesdouyin)\.com$/i.test(new URL(url).hostname)?2:0}
       );
       await refresh();setStatus(track.localOnly?'云端保存失败，已保存在本机':'');$('linkInput').value='';
       return;
