@@ -640,7 +640,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.7</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -788,10 +788,10 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.9.7</div>
+   <div class="aboutVer" id="aboutVersion">V2.0</div>
   </div>
-<div class="changelog"><b>V1.9.7 更新说明</b>
- · 主页天空与列表突出
+<div class="changelog"><b>V2.0 更新说明</b>
+ · 修复抖音提示音，正式版
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -805,7 +805,7 @@ body.homeView #newPlaylistBtn{color:#0f5fa8}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.9.7',BUILD_ID='ano-1.9.7-20261231-1556',BUILD_TIME='2026-12-31 15:56 KST';
+const APP_VERSION='V2.0',BUILD_ID='ano-2.0-20261231-1639',BUILD_TIME='2026-12-31 16:39 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1044,12 +1044,53 @@ function setMiniPlayIcon(){
     ?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>'
     :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.4 0-1.8l-10-6.8c-.7-.4-1.6.1-1.6.9z"/></svg>';
 }
-function miniDuration(){
+/* V2.0 Douyin tail: spoken 抖音 prompt sits in the last ~2s.
+   MP3 imports are frame-trimmed at import (no re-encode); video /
+   non-MP3 files are kept original (re-encode garbles), so playback
+   stops 2.5s early instead. Existing library songs benefit too:
+   unknown Douyin tracks get the playback trim unless they are MP3
+   (already frame-trimmed, never double-trim). */
+const DOUYIN_END_TRIM=2.5;
+function isDouyinTrack(t){
+  if(!t)return false;
+  if(/douyin|iesdouyin/i.test(t.sourceUrl||''))return true;
+  return t.sourceType==='link';
+}
+function trackEndTrim(t){
+  if(!t)return 0;
+  if(t.endTrim!=null&&isFinite(t.endTrim))return Math.max(0,Number(t.endTrim)||0);
+  if(!isDouyinTrack(t))return 0;
+  const mime=t.mime||(t.blob&&t.blob.type)||'';
+  if(/mpeg|mp3/i.test(mime))return 0; /* already frame-trimmed */
+  if(t.duration&&t.duration<=4)return 0;
+  return DOUYIN_END_TRIM;
+}
+function rawDuration(){
   if(isFinite(audio.duration)&&audio.duration>0)return audio.duration;
   const t=tracks.find(x=>x.id===currentId);return (t&&t.duration)||0;
 }
+function effectiveDuration(){
+  const raw=rawDuration();if(!raw)return 0;
+  const t=tracks.find(x=>x.id===currentId);
+  return Math.max(0,raw-trackEndTrim(t));
+}
+function miniDuration(){return effectiveDuration()}
+let endTrimFiredFor=null;
+function checkEndTrim(){
+  if(!currentId||audio.paused)return false;
+  const t=tracks.find(x=>x.id===currentId);
+  if(!trackEndTrim(t))return false;
+  const eff=effectiveDuration();
+  if(!eff||audio.currentTime<eff-0.05)return false;
+  if(endTrimFiredFor===currentId)return true;
+  endTrimFiredFor=currentId;
+  if(mode==='one'){audio.currentTime=0;endTrimFiredFor=null;audio.play().catch(()=>{})}
+  else step(1);
+  return true;
+}
+setInterval(checkEndTrim,100);
 function syncMiniProgress(){
-  const dur=miniDuration(),cur=isFinite(audio.currentTime)?audio.currentTime:0;
+  const dur=miniDuration(),cur=Math.min(isFinite(audio.currentTime)?audio.currentTime:0,dur||Infinity);
   const pct=dur?Math.max(0,Math.min(100,cur/dur*100)):0;
   const fill=document.querySelector('#miniProgress i');if(fill)fill.style.width=pct+'%';
   const thumb=$('miniProgressThumb');if(thumb)thumb.style.left=pct+'%';
@@ -1486,6 +1527,7 @@ async function persistAddedTrack(t,options={}){
           throw new Error('提取后仍超过云端大小限制');
         t.blob=r.blob;
         if(r.duration)t.duration=r.duration;
+        if(r.trimmed)t.endTrim=0;
         t.mime=t.blob.type||'audio/mpeg';t.size=t.blob.size;
       }catch(e){return saveLocalOnly()}
     }
@@ -1522,7 +1564,7 @@ async function addFile(file,options={}){
   const sourceType=options.sourceType||(isVideo?'video':'import');
   const sourceMeta={sourceType,sourceUrl:options.sourceUrl||'',candidateTitle:options.candidateTitle?stripDouyinSuffix(options.candidateTitle):'',...(options.artwork?{artwork:options.artwork}:{}),...(options.author?{author:options.author}:{})};
   if(isAudio){
-    let blob=file,duration=0;
+    let blob=file,duration=0,endTrim=options.trimEndSeconds||0;
     if(options.trimEndSeconds>0){
       /* Decode once: extractMp3 reports source duration, so no separate
          metadata probe. <=4s keeps the original file (no re-encode). */
@@ -1532,7 +1574,7 @@ async function addFile(file,options={}){
         const r=(/mpeg|mp3/i.test(file.type)||/\.mp3$/i.test(file.name))
           ?await trimMp3Frames(file,options.trimEndSeconds)
           :null;
-        if(r&&r.trimmed&&r.blob.size){blob=r.blob;duration=r.duration}
+        if(r&&r.trimmed&&r.blob.size){blob=r.blob;duration=r.duration;endTrim=0}
         else if(r)duration=r.sourceDuration||0;
       }catch(e){/* trim failed: fall through to probe, keep original */}
     }
@@ -1540,14 +1582,14 @@ async function addFile(file,options={}){
       duration=await blobDuration(file);
       if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
     }
-    const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
+    const t={id:Date.now()+Math.random(),name,blob,created:Date.now(),updatedAt:Date.now(),duration,endTrim,owner:currentAccount,...sourceMeta};
     return persistAddedTrack(t,options);
   }
   /* Video: keep original file and play its audio track directly.
      Re-encoding garbles on iPhone; original plays clean. */
   const duration=await blobDuration(file);
   if(!duration)throw new Error('「'+name+'」无法播放，可能已损坏，未添加。');
-  const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),updatedAt:Date.now(),duration,owner:currentAccount,...sourceMeta};
+  const t={id:Date.now()+Math.random(),name,blob:file,created:Date.now(),updatedAt:Date.now(),duration,endTrim:options.trimEndSeconds||0,owner:currentAccount,...sourceMeta};
   return persistAddedTrack(t,options);
 }
 
@@ -1710,7 +1752,7 @@ async function extractLink(){
       setStatus('3/4 正在提取音频…');
       const track=await addFile(
         new File([blob],title+'.'+(isAudio?'mp3':'mp4'),{type:blob.type||(isAudio?'audio/mpeg':'video/mp4')}),
-        {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||'',trimEndSeconds:2}
+        {sourceType:'link',sourceUrl:url,candidateTitle:title,artwork:j.cover||'',author:j.author||'',trimEndSeconds:2.5}
       );
       stage='保存';
       setStatus('4/4 正在保存…');
@@ -1725,7 +1767,7 @@ async function extractLink(){
       stage='提取音频';
       const track=await addFile(
         new File([blob],'链接音乐.'+(blob.type.includes('audio')?'mp3':'mp4'),{type:blob.type}),
-        {sourceType:'link',sourceUrl:url,candidateTitle,trimEndSeconds:/(^|\.)(douyin|iesdouyin)\.com$/i.test(new URL(url).hostname)?2:0}
+        {sourceType:'link',sourceUrl:url,candidateTitle,trimEndSeconds:/(^|\.)(douyin|iesdouyin)\.com$/i.test(new URL(url).hostname)?2.5:0}
       );
       await refresh();setStatus(track.localOnly?'云端保存失败，已保存在本机':'');$('linkInput').value='';
       return;
@@ -2253,7 +2295,7 @@ async function play(id,opts){
     qSet(playQueue,tracks.map(x=>x.id),Math.max(0,tracks.findIndex(x=>x.id===id)),mode==='shuffle');
     queueSourceName='全部音乐';
   }
-  currentId=id;
+  currentId=id;endTrimFiredFor=null;
   let src=null;
   if(t.blob){
     if(objectUrl)URL.revokeObjectURL(objectUrl);
@@ -2370,14 +2412,16 @@ audio.onplay=()=>{resumeLyricAnim();document.body.classList.add('playing');$('pl
 audio.onpause=()=>{freezeLyricAnim();document.body.classList.remove('playing');$('playBtn').textContent='▶';setMiniPlayIcon();if(currentId)$('miniState').textContent='已暂停'};
 audio.onended=()=>{if(mode==='one'){audio.currentTime=0;audio.play()}else step(1)};
 audio.ontimeupdate=()=>{
+  if(checkEndTrim())return;
+  const eff=effectiveDuration();
   syncLyrics(audio.currentTime);
-  $('cur').textContent=fmt(audio.currentTime);
-  $('dur').textContent=fmt(audio.duration);
-  if(audio.duration)$('seek').value=audio.currentTime/audio.duration*100;
+  $('cur').textContent=fmt(Math.min(audio.currentTime,eff||audio.currentTime));
+  $('dur').textContent=fmt(eff);
+  if(eff)$('seek').value=Math.min(audio.currentTime,eff)/eff*100;
   syncMiniProgress();
 };
-$('seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/100*audio.duration};
-audio.addEventListener('loadedmetadata',syncMiniProgress);
+$('seek').oninput=e=>{const eff=effectiveDuration();if(eff)audio.currentTime=e.target.value/100*eff};
+audio.addEventListener('loadedmetadata',()=>{syncMiniProgress();$('dur').textContent=fmt(effectiveDuration())});
 
 function renderModes(){
   document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
@@ -2462,7 +2506,7 @@ function trackCloudRow(t){
     cover:t.artwork||'',cover_url:t.artwork||'',
     lyrics:t.lyrics?JSON.stringify(t.lyrics):null,
     duration:t.duration||0,storage_path:t.storagePath||null,
-    source_url:t.sourceUrl||'',source_type:t.sourceType||'import',
+    source_url:t.sourceUrl||'',source_type:t.sourceType||'import',end_trim:(t.endTrim!=null?t.endTrim:null),
     mime:(t.blob&&t.blob.type)||t.mime||'',content_type:(t.blob&&t.blob.type)||t.mime||'',
     size:(t.blob&&t.blob.size)||t.size||0,file_size:(t.blob&&t.blob.size)||t.size||0,
     deleted_at:null,updated_at:new Date(t.updatedAt||Date.now()).toISOString()};
@@ -2589,7 +2633,7 @@ if(ly&&lyricsPriority(ly)>=lyricsPriority(local.lyrics))local.lyrics=ly;
           author:row.author||row.artist||'',artwork:row.cover||row.cover_url||'',
           lyrics:parseCloudLyrics(row.lyrics),storagePath:row.storage_path||'',
           mime:row.mime||row.content_type||'',size:row.size||row.file_size||0,localDownloaded:false,
-          sourceType:row.source_type||'cloud',sourceUrl:row.source_url||'',candidateTitle:''};
+          sourceType:row.source_type||'cloud',sourceUrl:row.source_url||'',candidateTitle:'',...(row.end_trim!=null?{endTrim:row.end_trim}:{})};
         await dbPut(t);mine.push(t);byCloudId.set(row.id,t);pulled++;
       }
     }
@@ -3016,7 +3060,7 @@ async function buildBackupBlob(){
     songs.push({id:t.id,name:t.name,file,format:extOf(t),mime:t.blob.type||'',size:bytes.length,
       sha256:await sha256Hex(bytes),duration:t.duration||0,created:t.created||0,
       artwork:t.artwork||'',lyrics:t.lyrics||null,author:t.author||'',identify:t.identify||null,
-      sourceType:t.sourceType||'import',sourceUrl:t.sourceUrl||'',candidateTitle:t.candidateTitle||''});
+      sourceType:t.sourceType||'import',sourceUrl:t.sourceUrl||'',candidateTitle:t.candidateTitle||'',endTrim:(t.endTrim!=null?t.endTrim:null)});
   }
   const manifest={format:BACKUP_FORMAT,backupVersion:BACKUP_VERSION,appVersion:APP_VERSION,
     buildId:BUILD_ID,exportedAt:new Date().toISOString(),account:currentAccount,
@@ -3098,7 +3142,7 @@ async function restoreBackup(file,mode){
     toWrite.push({id:s.id,name:stripDouyinSuffix(s.name)||s.name,blob:new Blob([data],{type:s.mime||'audio/mpeg'}),
       created:s.created||Date.now(),updatedAt:Date.now(),duration:s.duration||0,owner:currentAccount,
       artwork:s.artwork||'',lyrics:s.lyrics||undefined,author:s.author||'',identify:s.identify||undefined,
-      sourceType:s.sourceType||'import',sourceUrl:s.sourceUrl||'',candidateTitle:s.candidateTitle?stripDouyinSuffix(s.candidateTitle):''});
+      sourceType:s.sourceType||'import',sourceUrl:s.sourceUrl||'',candidateTitle:s.candidateTitle?stripDouyinSuffix(s.candidateTitle):'',...(s.endTrim!=null?{endTrim:s.endTrim}:{})});
   }
   const incoming=Array.isArray(manifest.playlists)?manifest.playlists:[];
   let finalPlaylists;
@@ -3205,7 +3249,7 @@ $('aboutPrivacy').onclick=()=>{$('aboutWrap').style.display='none';$('privacyWra
 $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
-  dbAll,dbPut,dbDel,addFile,extractMp3,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
+  dbAll,dbPut,dbDel,addFile,extractMp3,trackEndTrim,effectiveDuration,checkEndTrim,DOUYIN_END_TRIM,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
   syncNow,enterCloud,cloudWrite,downloadCloudBlob,uploadCloudBlob,scheduleCloudSync,isCloudAccount,downloadTrackToLocal,downloadAllToLocal,persistAddedTrack,exceedsCloudLimit,isCloudSizeError,CLOUD_MAX_BYTES,
   get cloudUser(){return cloudUser},get supabaseClient(){return supabaseClient},
   get tracks(){return tracks},get allTracks(){return allTracks},
