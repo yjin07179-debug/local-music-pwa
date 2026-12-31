@@ -283,7 +283,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.6.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.7.0</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -378,7 +378,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div style="font-size:14px;line-height:1.75;color:var(--text)">
    <p>阿诺音乐默认是本地播放器：不登录云端账号时，音乐文件、歌单、歌词缓存和设置只保存在这台设备的浏览器本地存储（IndexedDB / localStorage）里。登录云端账号后，为实现换设备同步，你的歌曲信息、歌单、收藏和音频文件会上传到 Supabase 云端（音频存放在只有你本人可访问的私有存储桶中）。</p>
    <p>云端账号用邮箱注册，密码由 Supabase 托管，忘记密码可通过邮箱6位验证码找回；换设备登录同一邮箱即可同步收藏、歌单和音频。游客登录只保存在本机，清除浏览器数据会删除本机数据；可在右上角菜单里升级为邮箱账号，歌曲会自动迁移同步，云端数据可重新登录恢复。</p>
-   <p>为匹配封面和歌词，应用会把歌曲名（或链接分享中的标题）发送给第三方服务：iTunes Search（封面）、LRCLIB（歌词）。这些服务会按各自的隐私政策处理请求；不发送你的音频文件本身。</p>
+   <p>为匹配封面，应用会把歌曲名发送给 iTunes Search。歌词由实时转化生成：音频会发送到你自己的提取服务（Cloudflare Workers AI）转成带时间的歌词，转化一次后缓存，不再靠歌名搜索歌词库。</p>
    <p>抖音链接提取：你主动粘贴的分享链接会发送到应用的提取服务，解析公开分享页并代理下载媒体；提取失败时应用会如实提示，并建议换个网络重试。不会绕过登录、付费或私密内容限制。请只提取你有权保存的内容。</p>
    <p>删除：在歌曲菜单里删除音乐会删除该歌曲并自动同步；退出登录不会删除音乐。云端歌曲默认在线播放，只有你点「下载到本地」后音频才会保存到这台设备。</p>
    <p>应用不含广告、统计分析或行为追踪，不收集设备标识。除上述封面/歌词查询、你主动粘贴的链接，以及登录云端账号后的同步数据（Supabase）外，不向第三方发送数据。完整数据流说明见仓库 PRIVACY.md 与 DATA_FLOW.md。</p>
@@ -392,10 +392,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.6.0</div>
+   <div class="aboutVer" id="aboutVersion">V1.7.0</div>
   </div>
-<div class="changelog"><b>V1.6.0 更新说明</b>
- · 歌词系统修复：搜不到不再误判纯音乐，标题清洗+精确匹配，可手动添加歌词
+<div class="changelog"><b>V1.7.0 更新说明</b>
+ · 歌词实时转化：直接听音频生成带时间歌词，不再靠歌名搜索
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -409,7 +409,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.6.0',BUILD_ID='ano-1.6.0-20261231-1214',BUILD_TIME='2026-12-31 12:14 KST';
+const APP_VERSION='V1.7.0',BUILD_ID='ano-1.7.0-20261231-1318',BUILD_TIME='2026-12-31 13:18 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -643,12 +643,12 @@ function trackMenu(t,pl){
       render();scheduleRenameEnrich(t);
     }},
     {icon:'♪',label:(t.lyrics&&t.lyrics.lines&&t.lyrics.lines.length)?'编辑歌词':'添加歌词',fn:()=>openLyricsEditor(t)},
-{icon:'↻',label:'重新搜索歌词',fn:async()=>{
-if(t.lyrics&&t.lyrics.source==='manual'){setStatus('这是手动添加的歌词，不会被自动搜索覆盖。');return}
-delete t.lyrics;t.updatedAt=Date.now();await dbPut(t);setStatus('正在重新搜索歌词…');
+{icon:'↻',label:'重新转化歌词',fn:async()=>{
+if(t.lyrics&&t.lyrics.source==='manual'){setStatus('这是手动添加的歌词，不会被自动转化覆盖。');return}
+delete t.lyrics;t.updatedAt=Date.now();await dbPut(t);setStatus('正在重新转化歌词…');
 await enrich(t);
 if(t.id===currentId)renderLyrics(t);
-setStatus(t.lyrics&&t.lyrics.status==='success'?'歌词已找到。':'暂未找到歌词，可手动添加。');
+setStatus(t.lyrics&&t.lyrics.status==='success'?'歌词转化完成。':'歌词转化未成功，可手动添加。');
 }},
 {icon:'＋',label:'添加到歌单',fn:()=>{
       const pls=loadPlaylists();
@@ -1126,9 +1126,9 @@ async function extractLink(){
 $('linkBtn').onclick=extractLink;
 
 
-/* ===== Lyrics Engine v2 (V1.6.0) =====
-没找到歌词 ≠ 纯音乐。Only a verified LRCLIB instrumental hit may be
-cached as 纯音乐; no-hit -> not_found (retry 7d), network/HTTP error
+/* ===== Lyrics Engine (V1.7.0) =====
+没找到歌词 ≠ 纯音乐。Lyrics come from transcribing the audio itself;
+empty transcription -> not_found (retry 7d), network/HTTP error
 -> error (retry 30min), success/manual -> permanent. */
 let lyricLines=[],lyricIdx=-1;
 function searchTerm(name){return cleanLyricsTitle(name).replace(/[\(（].*?[\)）]/g,' ').replace(/\s+/g,' ').trim()||name}
@@ -1226,72 +1226,108 @@ const ly=migrateLyrics(t.lyrics);
 if(ly!==t.lyrics)t.lyrics=ly;
 if(!ly)return true;
 if(ly.source==='manual'||ly.status==='success')return false;
-if(ly.status==='not_found'||ly.status==='error')
+if(ly.status==='not_found')
+return (ly.schemaVersion||0)<3||!ly.nextRetryAt||Date.now()>=ly.nextRetryAt;
+if(ly.status==='error')
 return!ly.nextRetryAt||Date.now()>=ly.nextRetryAt;
 return false;
 }
-async function fetchLyricsJson(url,timeout){
+/* ===== Lyrics transcription (V1.7.0): convert the audio itself =====
+No lyrics-database search. Whole song is sent in background to the
+Cloudflare line /transcribe (Workers AI Whisper); Supabase line returns
+501 and is skipped. Result cached once; manual/success permanent. */
+const convertingLyricsIds=new Set();
+let transcribeChain=Promise.resolve();
+function queueTranscribe(job){
+const run=transcribeChain.then(job,job); /* concurrency 1 */
+transcribeChain=run.catch(()=>{});
+return run;
+}
+function cleanTranscribeLines(raw){
+const out=[];
+for(const item of Array.isArray(raw)?raw:[]){
+if(!Array.isArray(item))continue;
+const t=Number(item[0]);
+const text=String(item[1]==null?'':item[1]).replace(/\s+/g,' ').trim();
+if(!Number.isFinite(t)||!text)continue;
+out.push([Math.max(0,Math.round(t*100)/100),text]);
+}
+out.sort((a,b)=>a[0]-b[0]);
+return out.filter((line,i)=>i===0||line[1]!==out[i-1][1]||line[0]-out[i-1][0]>20);
+}
+function encodeWavPcm16(samples,sampleRate){
+const buffer=new ArrayBuffer(44+samples.length*2);
+const view=new DataView(buffer);
+const writeStr=(off,str)=>{for(let i=0;i<str.length;i++)view.setUint8(off+i,str.charCodeAt(i))};
+writeStr(0,'RIFF');view.setUint32(4,36+samples.length*2,true);writeStr(8,'WAVE');
+writeStr(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);
+view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);
+view.setUint32(28,sampleRate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+writeStr(36,'data');view.setUint32(40,samples.length*2,true);
+for(let i=0;i<samples.length;i++){
+const v=Math.max(-1,Math.min(1,samples[i]));
+view.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true);
+}
+return new Blob([buffer],{type:'audio/wav'});
+}
+/* Optional downsample to 16k mono WAV, only when it actually shrinks the
+   upload and stays under 20MB. Any failure falls back to original blob. */
+async function prepareTranscribeBlob(blob,duration){
+try{
+const est=duration?Math.ceil(duration)*16000*2+44:0;
+if(!est||blob.size<=6*1024*1024||est>=blob.size||est>20*1024*1024)return blob;
+if(typeof OfflineAudioContext==='undefined'||typeof AudioContext==='undefined')return blob;
+const ctx=new AudioContext();
+const decoded=await ctx.decodeAudioData(await blob.arrayBuffer());
+if(ctx.close)ctx.close();
+const frames=Math.ceil(decoded.duration*16000);
+const offline=new OfflineAudioContext(1,frames,16000);
+const src=offline.createBufferSource();src.buffer=decoded;src.connect(offline.destination);src.start();
+const rendered=await offline.startRendering();
+const wav=encodeWavPcm16(rendered.getChannelData(0),16000);
+return wav.size<blob.size&&wav.size<=20*1024*1024?wav:blob;
+}catch(e){return blob}
+}
+async function postTranscribe(blob){
+let lastErr=null;
+for(const base of parseApis()){
 const controller=new AbortController();
-const timer=setTimeout(()=>controller.abort(),timeout||5000);
+const timer=setTimeout(()=>controller.abort(),120000);
 try{
-const res=await fetch(url,{signal:controller.signal});
-if(res.status===404)return null; /* exact-match miss, not an error */
-if(!res.ok)throw new Error('HTTP '+res.status);
-return await res.json();
-}finally{clearTimeout(timer)}
+const res=await fetch(base+'/transcribe',{
+method:'POST',
+headers:{'Content-Type':blob.type||'application/octet-stream'},
+body:blob,signal:controller.signal});
+if(res.status===501){lastErr=new Error('ai_not_available_on_this_line');continue}
+const j=await res.json().catch(()=>null);
+if(!res.ok||!j||!j.ok)throw new Error((j&&(j.code||j.error))||('HTTP '+res.status));
+return j;
+}catch(e){lastErr=e}
+finally{clearTimeout(timer)}
 }
-function lyricsFromHit(hit,sc){
-const base={schemaVersion:2,status:'success',source:'lrclib',
-sourceId:hit.id||null,trackName:hit.trackName||'',artistName:hit.artistName||'',
-matchScore:Math.round(sc.score),fetchedAt:Date.now()};
-if(hit.instrumental)return {...base,type:'instrumental',verified:true};
-if(hit.syncedLyrics){
-const lines=parseLrc(hit.syncedLyrics);
-if(lines.length)return {...base,type:'synced',lines};
+throw lastErr||new Error('transcribe_failed');
 }
-if(hit.plainLyrics&&hit.plainLyrics.trim())
-return {...base,type:'plain',lines:hit.plainLyrics.split(/\r?\n/).map(x=>[null,x])};
-return null;
-}
-async function resolveLyrics(t,termOverride){
+async function resolveLyrics(t){
 const attempts=((t.lyrics&&t.lyrics.attempts)||0)+1;
-const titles=lyricsTitleCandidates(t,termOverride);
-/* Exact artist only from music metadata, never the Douyin video author. */
-const exactArtist=[t.musicArtist,t.artist,t.identify&&t.identify.artist]
-.find(a=>a&&!isCreatorTitle(a))||'';
-const searchArtist=exactArtist||((t.author&&!isCreatorTitle(t.author))?t.author:'');
-const duration=t.duration?Math.round(t.duration):0;
-let sawError=false,best=null;
-const consider=(hit,queryTitle)=>{
-if(!hit)return;
-const sc=scoreLyricsCandidate(queryTitle,searchArtist,duration,hit);
-if(!lyricsCandidateAccepted(sc,!!searchArtist))return;
-const ly=lyricsFromHit(hit,sc);
-if(!ly)return;
-const rank=sc.score+(ly.type==='synced'?2:0);
-if(!best||rank>best.rank)best={rank,lyrics:ly};
-};
-for(const title of titles){
-const queries=[];
-if(exactArtist)queries.push('https://lrclib.net/api/get?track_name='+encodeURIComponent(title)
-+'&artist_name='+encodeURIComponent(exactArtist)+(duration?'&duration='+duration:''));
-queries.push('https://lrclib.net/api/search?track_name='+encodeURIComponent(title)
-+(searchArtist?'&artist_name='+encodeURIComponent(searchArtist):''));
-queries.push('https://lrclib.net/api/search?q='+encodeURIComponent(title+(searchArtist?' '+searchArtist:'')));
-for(const url of queries){
-try{
-const j=await fetchLyricsJson(url,5000);
-if(Array.isArray(j))for(const hit of j)consider(hit,title);
-else consider(j,title);
-}catch(e){sawError=true}
-if(best&&best.lyrics.type==='synced')return best.lyrics;
+const fail=(code,retryMs)=>({schemaVersion:3,status:'error',type:null,attempts,
+code,nextRetryAt:Date.now()+(retryMs||30*60*1000)});
+if(t.duration&&t.duration>600)return fail('audio_too_long',7*24*60*60*1000);
+return queueTranscribe(async()=>{
+let blob=t.blob||null;
+if(!blob){
+try{blob=await downloadCloudBlob(t)}catch(e){return fail('audio_unavailable')}
 }
-if(best)return best.lyrics;
-}
-if(sawError)return {schemaVersion:2,status:'error',type:null,attempts,
-nextRetryAt:Date.now()+30*60*1000};
-return {schemaVersion:2,status:'not_found',type:null,attempts,
-nextRetryAt:Date.now()+7*24*60*60*1000};
+if(!blob||!blob.size)return fail('audio_unavailable');
+blob=await prepareTranscribeBlob(blob,t.duration);
+if(blob.size>20*1024*1024)return fail('audio_too_large',7*24*60*60*1000);
+let j;
+try{j=await postTranscribe(blob)}catch(e){return fail(String(e&&e.message||'transcribe_failed'))}
+const lines=cleanTranscribeLines(j.lines);
+if(!lines.length)return {schemaVersion:3,status:'not_found',type:null,attempts,
+source:'cloudflare_whisper',nextRetryAt:Date.now()+7*24*60*60*1000};
+return {schemaVersion:3,status:'success',type:'synced',source:'cloudflare_whisper',
+model:j.model||'',aiGenerated:true,verified:false,lines,fetchedAt:Date.now(),attempts};
+});
 }
 const enrichInFlight=new Map();
 const renameTimers=new Map();
@@ -1323,7 +1359,9 @@ changed=true;
 })());
 if(needLy)tasks.push((async()=>{
 if(!(t.lyrics&&t.lyrics.source==='manual')){
-t.lyrics=await resolveLyrics(t,termOverride);
+convertingLyricsIds.add(String(t.id));
+if(t.id===currentId)renderLyrics(t);
+try{t.lyrics=await resolveLyrics(t)}finally{convertingLyricsIds.delete(String(t.id))}
 changed=true;
 }
 })());
@@ -1335,7 +1373,7 @@ await new Promise((res,rej)=>{const tx=d.transaction('tracks','readwrite');const
 const q=st.get(t.id);
 q.onsuccess=()=>{if(q.result){const cur=q.result;
 if(needArt)cur.artwork=t.artwork;
-/* Never let auto search overwrite manual lyrics saved meanwhile. */
+/* Never let auto transcription overwrite manual lyrics saved meanwhile. */
 if(needLy&&!(cur.lyrics&&cur.lyrics.source==='manual'))cur.lyrics=t.lyrics;
 st.put(cur)}};
 tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
@@ -1352,7 +1390,7 @@ if(t.id===currentId){setCover(t.name,t);renderLyrics(t)}
 enrichInFlight.set(key,job);
 try{await job}finally{enrichInFlight.delete(key)}
 }
-/* Manual lyrics: paste plain text or LRC; locked against auto search. */
+/* Manual lyrics: paste plain text or LRC; locked against auto transcription. */
 let lyricsEditTrack=null;
 function openLyricsEditor(t){
 lyricsEditTrack=t;
@@ -1446,7 +1484,9 @@ function renderLyrics(t,atTime){
     box.classList.remove('plain');
  const ly=t?migrateLyrics(t.lyrics):null;
 if(t&&ly!==t.lyrics)t.lyrics=ly;
-if(!t||ly===undefined||ly===null){
+if(t&&convertingLyricsIds.has(String(t.id))&&(!ly||!ly.lines||!ly.lines.length)){
+track.innerHTML='<div class="none">歌词转化中…</div>';
+}else if(!t||ly===undefined||ly===null){
 track.innerHTML='<div class="none">歌词加载中…</div>';
 }else if(ly.type==='instrumental'&&ly.verified){
 track.innerHTML='<div class="none">纯音乐无歌词</div>';
@@ -2122,7 +2162,7 @@ function stopPlayer(){
   audio.pause();audio.removeAttribute('src');audio.load();currentId=null;
   document.body.classList.remove('playing');
   $('now').textContent='未播放';$('miniName').textContent='未播放';$('miniArtist').textContent='阿诺音乐';$('miniState').textContent='点一首开始';
-  $('cur').textContent='0:00';$('dur').textContent='0:00';$('seek').value=0;setCover('阿诺音乐');resetLyrics('纯音乐无歌词');
+  $('cur').textContent='0:00';$('dur').textContent='0:00';$('seek').value=0;setCover('阿诺音乐');resetLyrics('暂无歌词');
 }
 $('addBtn').onclick=openSheet;
 $('searchBtn').onclick=()=>{
