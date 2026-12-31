@@ -279,7 +279,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.8.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v2.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.8.1</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="icon-v2.svg" alt="阿诺音乐">
@@ -365,6 +365,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 <button id="lyricsEditCancel" class="menuBtn" style="justify-content:center">取消</button>
 </div>
 </div>
+<div id="passwordWrap" role="dialog" aria-modal="true" aria-labelledby="passwordTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
+<div class="glass" style="margin:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%">
+<h3 id="passwordTitle" style="margin:0 0 6px">设置登录密码</h3>
+<p style="margin:0 0 12px;font-size:14px;color:var(--muted,#5b7a94)">设置后可用用户名或邮箱加这个密码登录。</p>
+<input type="password" id="passwordNew" aria-label="新密码" placeholder="新密码（至少6位）" autocomplete="new-password" style="width:100%;box-sizing:border-box;border:1px solid rgba(106,169,216,.35);border-radius:16px;padding:13px 14px;font-size:16px;background:rgba(255,255,255,.75);color:var(--text);margin-bottom:10px">
+<input type="password" id="passwordConfirm" aria-label="再输一次新密码" placeholder="再输一次新密码" autocomplete="new-password" style="width:100%;box-sizing:border-box;border:1px solid rgba(106,169,216,.35);border-radius:16px;padding:13px 14px;font-size:16px;background:rgba(255,255,255,.75);color:var(--text)">
+<div id="passwordMsg" role="status" aria-live="polite" style="min-height:20px;margin-top:10px;font-size:14px;color:#d9534f"></div>
+<button id="passwordSave" class="menuBtn" style="justify-content:center;margin-top:6px">设置</button>
+<button id="passwordCancel" class="menuBtn" style="justify-content:center">取消</button>
+</div>
+</div>
 <input type="file" id="fileInput" accept="video/*,audio/*" multiple hidden>
 <input type="file" id="backupInput" accept=".zip,application/zip" hidden>
 <div id="privacyWrap" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
@@ -387,10 +398,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
   <div class="aboutHead">
    <img src="icon-v2.svg" alt="阿诺音乐">
    <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.8.0</div>
+   <div class="aboutVer" id="aboutVersion">V1.8.1</div>
   </div>
-<div class="changelog"><b>V1.8.0 更新说明</b>
- · 登录改用户名+密码，不再用邮箱验证码
+<div class="changelog"><b>V1.8.1 更新说明</b>
+ · 修复设置登录密码没反应
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -404,7 +415,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.8.0',BUILD_ID='ano-1.8.0-20261231-1341',BUILD_TIME='2026-12-31 13:41 KST';
+const APP_VERSION='V1.8.1',BUILD_ID='ano-1.8.1-20261231-1353',BUILD_TIME='2026-12-31 13:53 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -2159,6 +2170,38 @@ $('menuWrap').addEventListener('click',e=>{if(e.target===$('menuWrap'))closeMenu
 $('lyricsEditSave').onclick=()=>{void saveManualLyrics()};
 $('lyricsEditCancel').onclick=closeLyricsEditor;
 $('lyricsEditWrap').addEventListener('click',e=>{if(e.target===$('lyricsEditWrap'))closeLyricsEditor()});
+/* In-app password modal: window.prompt() is ignored by iOS standalone
+   PWAs, so 设置登录密码 must never use prompt()/confirm(). */
+function openPasswordModal(){
+  $('passwordNew').value='';$('passwordConfirm').value='';$('passwordMsg').textContent='';
+  $('passwordSave').disabled=false;
+  $('passwordWrap').style.display='flex';
+  setTimeout(()=>$('passwordNew').focus(),60);
+}
+function closePasswordModal(){
+  $('passwordWrap').style.display='none';
+  $('passwordNew').value='';$('passwordConfirm').value='';$('passwordMsg').textContent='';
+}
+async function saveLoginPassword(){
+  const pass=$('passwordNew').value,again=$('passwordConfirm').value,msg=$('passwordMsg');
+  if(pass.length<6){msg.textContent='密码至少6位';return}
+  if(pass!==again){msg.textContent='两次输入的密码不一致';return}
+  if(!supabaseClient){msg.textContent='云端服务未连接，请检查网络后重试';return}
+  const btn=$('passwordSave');btn.disabled=true;msg.textContent='正在设置…';
+  try{
+    const {error}=await supabaseClient.auth.updateUser({password:pass});
+    if(error){msg.textContent='设置失败：'+cloudAuthError(error);btn.disabled=false;return}
+    closePasswordModal();
+    setStatus('登录密码已设置');
+  }catch(e){
+    msg.textContent='设置失败：'+cloudAuthError(e);btn.disabled=false;
+  }
+}
+$('passwordSave').onclick=()=>{void saveLoginPassword()};
+$('passwordCancel').onclick=closePasswordModal;
+$('passwordWrap').addEventListener('click',e=>{if(e.target===$('passwordWrap'))closePasswordModal()});
+$('passwordConfirm').addEventListener('keydown',e=>{if(e.key==='Enter')$('passwordSave').click()});
+$('passwordNew').addEventListener('keydown',e=>{if(e.key==='Enter')$('passwordConfirm').focus()});
 $('settingsBtn').onclick=()=>{
   openMenu(currentAccount+' · '+APP_VERSION,[
     ...(isCloudAccount()
@@ -2169,13 +2212,7 @@ $('settingsBtn').onclick=()=>{
           $('auth').classList.remove('hide');
         }}]),
     ...(isCloudAccount()
-      ?[{icon:'⚿',label:'设置登录密码',fn:async()=>{
-          const pass=prompt('设置新密码（至少6位）。之后可用用户名或邮箱加这个密码登录。');
-          if(pass===null)return;
-          if(pass.length<6){setStatus('密码至少6位');return}
-          const {error}=await supabaseClient.auth.updateUser({password:pass});
-          setStatus(error?('设置失败：'+cloudAuthError(error)):'登录密码已设置');
-        }}]
+      ?[{icon:'⚿',label:'设置登录密码',fn:()=>openPasswordModal()}]
       :[]),
     {icon:'ⓘ',label:'关于与版本（'+APP_VERSION+'）',fn:()=>openAbout()},
     {icon:'♪',label:'新建歌单',fn:()=>createPlaylist()},

@@ -1,11 +1,11 @@
 {
   "app": "阿诺音乐",
-  "version": "V1.8.0",
-  "buildId": "ano-1.8.0-20261231-1341",
-  "buildTime": "2026-12-31 13:41 KST",
+  "version": "V1.8.1",
+  "buildId": "ano-1.8.1-20261231-1353",
+  "buildTime": "2026-12-31 13:53 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "登录改用户名+密码，不再用邮箱验证码"
+    "修复设置登录密码没反应"
   ]
 }
