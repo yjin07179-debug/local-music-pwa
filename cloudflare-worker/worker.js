@@ -28,7 +28,8 @@ function corsHeaders(origin) {
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Range',
+    'Access-Control-Expose-Headers': 'Content-Length, Content-Range, X-Ano-Duration, X-Ano-Source-Duration',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -274,19 +275,330 @@ export function proxyAllowed(urlStr) {
   } catch (e) { return false; }
 }
 
+
+/* ===== Audio-only extraction (V2.2.0) =====
+   Douyin MP4 interleaves ~1 AAC sample per chunk among video data
+   (青衣: 13724 audio chunks scattered over 153MB), so client-side
+   sparse Range would need >10k requests. Instead the server streams
+   the source once, keeps only AAC sample bytes and remuxes them into
+   an M4A (no decode, no re-encode): the phone downloads ~5MB audio,
+   never the video. Requires faststart MP4 (moov before mdat, the
+   Douyin norm); anything else returns audio_unsupported and the app
+   falls back to the old whole-file path with integrity checks. */
+function mp4Boxes(u8, start, end) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const out = [];
+  let o = start;
+  while (o + 8 <= end) {
+    let size = dv.getUint32(o);
+    const type = String.fromCharCode(u8[o + 4], u8[o + 5], u8[o + 6], u8[o + 7]);
+    let hdr = 8;
+    if (size === 1) { size = Number(dv.getBigUint64(o + 8)); hdr = 16; }
+    else if (size === 0) size = end - o;
+    if (size < hdr) break;
+    out.push({ type, start: o, size, hdr, end: o + size });
+    o += size;
+  }
+  return out;
+}
+function mp4Find(u8, start, end, type) {
+  return mp4Boxes(u8, start, end).find((b) => b.type === type) || null;
+}
+export function parseMp4AudioTrack(u8, baseOffset, totalSize) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const moov = mp4Find(u8, 0, u8.length, 'moov');
+  if (!moov || moov.end > u8.length) throw Object.assign(new Error('moov 不完整'), { code: 'audio_unsupported' });
+  for (const trak of mp4Boxes(u8, moov.start + moov.hdr, moov.end).filter((b) => b.type === 'trak')) {
+    const mdia = mp4Find(u8, trak.start + trak.hdr, trak.end, 'mdia');
+    if (!mdia) continue;
+    const hdlr = mp4Find(u8, mdia.start + mdia.hdr, mdia.end, 'hdlr');
+    if (!hdlr || String.fromCharCode(u8[hdlr.start + 16], u8[hdlr.start + 17], u8[hdlr.start + 18], u8[hdlr.start + 19]) !== 'soun') continue;
+    const mdhd = mp4Find(u8, mdia.start + mdia.hdr, mdia.end, 'mdhd');
+    const minf = mp4Find(u8, mdia.start + mdia.hdr, mdia.end, 'minf');
+    const stbl = minf && mp4Find(u8, minf.start + minf.hdr, minf.end, 'stbl');
+    if (!mdhd || !stbl) continue;
+    const ver = u8[mdhd.start + 8];
+    const timescale = ver ? dv.getUint32(mdhd.start + 28) : dv.getUint32(mdhd.start + 20);
+    const durationUnits = ver ? Number(dv.getBigUint64(mdhd.start + 32)) : dv.getUint32(mdhd.start + 24);
+    const stsd = mp4Find(u8, stbl.start + stbl.hdr, stbl.end, 'stsd');
+    const stts = mp4Find(u8, stbl.start + stbl.hdr, stbl.end, 'stts');
+    const stsc = mp4Find(u8, stbl.start + stbl.hdr, stbl.end, 'stsc');
+    const stsz = mp4Find(u8, stbl.start + stbl.hdr, stbl.end, 'stsz');
+    const stco = mp4Find(u8, stbl.start + stbl.hdr, stbl.end, 'stco') || mp4Find(u8, stbl.start + stbl.hdr, stbl.end, 'co64');
+    const ctts = mp4Find(u8, stbl.start + stbl.hdr, stbl.end, 'ctts');
+    if (!stsd || !stts || !stsc || !stsz || !stco) continue;
+    const entryType = String.fromCharCode(u8[stsd.start + 20], u8[stsd.start + 21], u8[stsd.start + 22], u8[stsd.start + 23]);
+    if (entryType !== 'mp4a') throw Object.assign(new Error('音轨不是 AAC: ' + entryType), { code: 'audio_unsupported' });
+    const sampleSize = dv.getUint32(stsz.start + 12);
+    const sampleCount = dv.getUint32(stsz.start + 16);
+    const sizes = [];
+    for (let i = 0; i < sampleCount; i++) sizes.push(sampleSize || dv.getUint32(stsz.start + 20 + i * 4));
+    const durations = [];
+    const sttsCount = dv.getUint32(stts.start + 12);
+    for (let i = 0; i < sttsCount; i++) {
+      const n = dv.getUint32(stts.start + 16 + i * 8), d = dv.getUint32(stts.start + 20 + i * 8);
+      for (let k = 0; k < n; k++) durations.push(d);
+    }
+    let ctoffs = null;
+    if (ctts) {
+      ctoffs = [];
+      const cttsCount = dv.getUint32(ctts.start + 12);
+      for (let i = 0; i < cttsCount; i++) {
+        const n = dv.getUint32(ctts.start + 16 + i * 8), d = dv.getUint32(ctts.start + 20 + i * 8);
+        for (let k = 0; k < n; k++) ctoffs.push(d);
+      }
+      if (ctoffs.length !== sampleCount) ctoffs = null;
+    }
+    const chunkCount = dv.getUint32(stco.start + 12);
+    const chunkOffsets = [];
+    for (let i = 0; i < chunkCount; i++) {
+      chunkOffsets.push(stco.type === 'co64'
+        ? Number(dv.getBigUint64(stco.start + 16 + i * 8))
+        : dv.getUint32(stco.start + 16 + i * 4));
+    }
+    const stscEntries = [];
+    const stscCount = dv.getUint32(stsc.start + 12);
+    for (let i = 0; i < stscCount; i++) {
+      stscEntries.push({
+        firstChunk: dv.getUint32(stsc.start + 16 + i * 12),
+        perChunk: dv.getUint32(stsc.start + 20 + i * 12),
+      });
+    }
+    const samples = [];
+    let si = 0;
+    for (let c = 0; c < chunkCount && si < sampleCount; c++) {
+      let per = 1;
+      for (const e of stscEntries) if (e.firstChunk <= c + 1) per = e.perChunk;
+      let off = chunkOffsets[c];
+      for (let k = 0; k < per && si < sampleCount; k++, si++) {
+        samples.push({ offset: off, size: sizes[si], dur: durations[si] || 1024, cto: ctoffs ? ctoffs[si] : 0 });
+        off += sizes[si];
+      }
+    }
+    if (samples.length !== sampleCount) throw Object.assign(new Error('sample 表不完整'), { code: 'audio_unsupported' });
+    if (totalSize) {
+      for (const s of samples) {
+        if (s.offset < 0 || s.offset + s.size > totalSize) throw Object.assign(new Error('sample 越界'), { code: 'audio_unsupported' });
+      }
+    }
+    let mediaTime = 0;
+    const edts = mp4Find(u8, trak.start + trak.hdr, trak.end, 'edts');
+    const elst = edts && mp4Find(u8, edts.start + edts.hdr, edts.end, 'elst');
+    if (elst && dv.getUint32(elst.start + 12) >= 1 && u8[elst.start + 8] === 0) {
+      mediaTime = dv.getInt32(elst.start + 20);
+      if (mediaTime < 0) mediaTime = 0;
+    }
+    return {
+      timescale, durationUnits,
+      durationSec: timescale ? durationUnits / timescale : 0,
+      stsd: u8.slice(stsd.start, stsd.end),
+      samples, hasCtts: !!ctoffs, mediaTime,
+    };
+  }
+  throw Object.assign(new Error('没有 AAC 音轨'), { code: 'audio_unsupported' });
+}
+function concatBytes(parts) {
+  let len = 0;
+  for (const p of parts) len += p.length;
+  const out = new Uint8Array(len);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+function mp4Box(type, payload) {
+  const out = new Uint8Array(8 + payload.length);
+  new DataView(out.buffer).setUint32(0, out.length);
+  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(payload, 8);
+  return out;
+}
+function u32s(vals) {
+  const out = new Uint8Array(vals.length * 4);
+  const dv = new DataView(out.buffer);
+  vals.forEach((v, i) => dv.setUint32(i * 4, v >>> 0));
+  return out;
+}
+export function buildM4aHeader(info, keepCount) {
+  const samples = info.samples.slice(0, keepCount);
+  const durUnits = samples.reduce((a, s) => a + s.dur, 0);
+  const durMs = Math.round(durUnits * 1000 / info.timescale);
+  const audioBytes = samples.reduce((a, s) => a + s.size, 0);
+  const runs = (vals) => {
+    const out = [];
+    for (const v of vals) {
+      if (out.length && out[out.length - 1][1] === v) out[out.length - 1][0]++;
+      else out.push([1, v]);
+    }
+    return out;
+  };
+  const sttsRuns = runs(samples.map((s) => s.dur));
+  const ftyp = mp4Box('ftyp', concatBytes([
+    new TextEncoder().encode('M4A '), u32s([0]),
+    new TextEncoder().encode('M4A mp42isom'),
+  ]));
+  const buildMoov = (chunkOffset) => {
+    const mvhd = mp4Box('mvhd', concatBytes([u32s([0, 0, 0, 1000, durMs, 0x00010000, 0x01000000, 0, 0,
+      0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000, 0, 0, 0, 0, 0, 0, 2])]));
+    const tkhd = mp4Box('tkhd', concatBytes([u32s([7, 0, 0, 1, 0, durMs, 0, 0, 0, 0,
+      0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000, 0, 0])]));
+    /* tkhd volume field: patch bytes 36..37 of payload (after size/type/version) */
+    const tkhdDv = new DataView(tkhd.buffer, tkhd.byteOffset, tkhd.byteLength);
+    tkhdDv.setUint16(8 + 36, 0x0100);
+    const edts = info.mediaTime > 0
+      ? mp4Box('edts', mp4Box('elst', concatBytes([u32s([0, 1, durMs, info.mediaTime, 0x00010000])])))
+      : new Uint8Array(0);
+    const mdhd = mp4Box('mdhd', concatBytes([u32s([0, 0, 0, info.timescale, durUnits, 0x55c40000])]));
+    const hdlr = mp4Box('hdlr', concatBytes([u32s([0, 0]),
+      new TextEncoder().encode('soun'), u32s([0, 0, 0]),
+      new TextEncoder().encode('SoundHandler\0')]));
+    const smhd = mp4Box('smhd', u32s([0, 0]));
+    const dinf = mp4Box('dinf', mp4Box('dref', concatBytes([u32s([0, 1]),
+      mp4Box('url ', u32s([1]))])));
+    const stts = mp4Box('stts', concatBytes([u32s([0, sttsRuns.length]),
+      u32s(sttsRuns.flat())]));
+    const stsc = mp4Box('stsc', u32s([0, 1, 1, samples.length, 1]));
+    const stsz = mp4Box('stsz', concatBytes([u32s([0, 0, samples.length]),
+      u32s(samples.map((s) => s.size))]));
+    const stco = mp4Box('stco', u32s([0, 1, chunkOffset]));
+    let ctts = new Uint8Array(0);
+    if (info.hasCtts) {
+      const cttsRuns = runs(samples.map((s) => s.cto));
+      ctts = mp4Box('ctts', concatBytes([u32s([0, cttsRuns.length]), u32s(cttsRuns.flat())]));
+    }
+    const stbl = mp4Box('stbl', concatBytes([info.stsd, stts, stsc, stsz, stco, ctts]));
+    const minf = mp4Box('minf', concatBytes([smhd, dinf, stbl]));
+    const mdia = mp4Box('mdia', concatBytes([mdhd, hdlr, minf]));
+    const trak = mp4Box('trak', concatBytes([tkhd, edts, mdia]));
+    return mp4Box('moov', concatBytes([mvhd, trak]));
+  };
+  const moovLen = buildMoov(0).length;
+  const moov = buildMoov(ftyp.length + moovLen + 8);
+  const mdatHeader = new Uint8Array(8);
+  new DataView(mdatHeader.buffer).setUint32(0, 8 + audioBytes);
+  mdatHeader.set(new TextEncoder().encode('mdat'), 4);
+  return {
+    header: concatBytes([ftyp, moov, mdatHeader]),
+    durationSec: durUnits / info.timescale,
+    audioBytes, samples,
+  };
+}
+async function fetchRangeBytes(fetchImpl, target, start, end) {
+  const res = await fetchImpl(target, {
+    headers: { 'User-Agent': UA, Referer: 'https://www.douyin.com/', Range: 'bytes=' + start + '-' + end },
+  });
+  if (res.status !== 206) {
+    try { if (res.body) await res.body.cancel(); } catch (e) { /* ignore */ }
+    throw Object.assign(new Error('源站不支持 Range'), { code: 'audio_unsupported' });
+  }
+  const cr = res.headers.get('content-range') || '';
+  const m = cr.match(/bytes (\d+)-(\d+)\/(\d+)/);
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (!m || Number(m[1]) !== start || buf.length !== Number(m[2]) - Number(m[1]) + 1) {
+    throw Object.assign(new Error('Range 响应不完整'), { code: 'audio_unsupported' });
+  }
+  return { buf, total: Number(m[3]) };
+}
+async function handleAudio(request, origin, fetchImpl = fetch) {
+  const params = new URL(request.url).searchParams;
+  const target = params.get('url') || '';
+  if (!proxyAllowed(target)) return fail('代理只允许抖音媒体域名。', 403, origin, 'proxy_forbidden');
+  const trim = Math.min(10, Math.max(0, Number(params.get('trim')) || 0));
+  let info, totalSize;
+  try {
+    const head = await fetchRangeBytes(fetchImpl, target, 0, 1048575);
+    totalSize = head.total;
+    let buf = head.buf;
+    const top = mp4Boxes(buf, 0, buf.length);
+    const moov = top.find((b) => b.type === 'moov');
+    const mdat = top.find((b) => b.type === 'mdat');
+    if (!moov) return fail('视频不是 faststart 格式，无法只提取音频。', 422, origin, 'audio_unsupported');
+    if (mdat && mdat.start < moov.start) return fail('视频不是 faststart 格式，无法只提取音频。', 422, origin, 'audio_unsupported');
+    if (moov.end > buf.length) {
+      const more = await fetchRangeBytes(fetchImpl, target, 0, moov.end - 1);
+      buf = more.buf;
+    }
+    info = parseMp4AudioTrack(buf, 0, totalSize);
+  } catch (e) {
+    if (e && e.code === 'audio_unsupported') return fail(e.message, 422, origin, 'audio_unsupported');
+    return fail('音频提取失败：' + String((e && e.message) || e), 502, origin, 'audio_failed');
+  }
+  let keep = info.samples.length;
+  if (trim > 0 && info.durationSec > trim + 4) {
+    const keepUnits = info.durationUnits - trim * info.timescale;
+    let acc = 0;
+    keep = 0;
+    while (keep < info.samples.length && acc < keepUnits) { acc += info.samples[keep].dur; keep++; }
+  }
+  const built = buildM4aHeader(info, keep);
+  const intervals = [];
+  for (const s of built.samples) {
+    const last = intervals[intervals.length - 1];
+    if (last && s.offset <= last.end) last.end = Math.max(last.end, s.offset + s.size);
+    else intervals.push({ start: s.offset, end: s.offset + s.size });
+  }
+  const upstream = await fetchImpl(target, {
+    headers: { 'User-Agent': UA, Referer: 'https://www.douyin.com/' },
+  });
+  if (!upstream.ok || !upstream.body) {
+    return fail('媒体下载失败（' + upstream.status + '），链接可能已过期，请重新解析。', 502, origin, 'proxy_upstream');
+  }
+  const stream = new ReadableStream({
+    async start(controller) {
+      try {
+        controller.enqueue(built.header);
+        const reader = upstream.body.getReader();
+        let pos = 0, idx = 0, emitted = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunkStart = pos, chunkEnd = pos + value.length;
+          pos = chunkEnd;
+          while (idx < intervals.length && intervals[idx].end <= chunkStart) idx++;
+          for (let i = idx; i < intervals.length && intervals[i].start < chunkEnd; i++) {
+            const s = Math.max(intervals[i].start, chunkStart);
+            const e = Math.min(intervals[i].end, chunkEnd);
+            if (e > s) {
+              controller.enqueue(value.subarray(s - chunkStart, e - chunkStart));
+              emitted += e - s;
+            }
+          }
+        }
+        if (pos !== totalSize || emitted !== built.audioBytes) {
+          controller.error(new Error('源文件下载不完整 ' + pos + '/' + totalSize));
+          return;
+        }
+        controller.close();
+      } catch (e) {
+        try { controller.error(e); } catch (_) { /* already closed */ }
+      }
+    },
+  });
+  const headers = new Headers(corsHeaders(origin));
+  headers.set('Content-Type', 'audio/mp4');
+  headers.set('Content-Length', String(built.header.length + built.audioBytes));
+  headers.set('X-Ano-Duration', built.durationSec.toFixed(3));
+  headers.set('X-Ano-Source-Duration', info.durationSec.toFixed(3));
+  headers.set('Cache-Control', 'no-store');
+  return new Response(stream, { status: 200, headers });
+}
+
 async function handleProxy(request, origin, fetchImpl = fetch) {
   const target = new URL(request.url).searchParams.get('url') || '';
   if (!proxyAllowed(target)) return fail('代理只允许抖音媒体域名。', 403, origin, 'proxy_forbidden');
+  const range = request.headers.get('range');
   const upstream = await fetchWithTimeout(fetchImpl, target, {
-    headers: { 'User-Agent': UA, Referer: 'https://www.douyin.com/' },
+    headers: { 'User-Agent': UA, Referer: 'https://www.douyin.com/', ...(range ? { Range: range } : {}) },
   }, 30000);
   if (!upstream.ok) return fail('媒体下载失败（' + upstream.status + '），链接可能已过期，请重新解析。', 502, origin, 'proxy_upstream');
   const headers = new Headers(corsHeaders(origin));
   headers.set('Content-Type', upstream.headers.get('content-type') || 'application/octet-stream');
   const len = upstream.headers.get('content-length');
   if (len) headers.set('Content-Length', len);
+  const cr = upstream.headers.get('content-range');
+  if (cr) headers.set('Content-Range', cr);
+  if (upstream.headers.get('accept-ranges')) headers.set('Accept-Ranges', upstream.headers.get('accept-ranges'));
   headers.set('Cache-Control', 'no-store');
-  return new Response(upstream.body, { status: 200, headers });
+  return new Response(upstream.body, { status: upstream.status === 206 ? 206 : 200, headers });
 }
 
 
@@ -396,6 +708,10 @@ export async function handleRequest(request, fetchImpl = fetch, env = null) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
   if (url.pathname === '/health' || url.pathname === '/') {
     return json({ ok: true, service: 'ano-music-douyin-parse', version: 'V1.3.0', notice: NOTICE }, 200, origin);
+  }
+  if (url.pathname === '/audio' && request.method === 'GET') {
+    try { return await handleAudio(request, origin, fetchImpl); }
+    catch (e) { return fail('音频提取失败，请重新解析。', 502, origin, 'audio_failed'); }
   }
   if (url.pathname === '/proxy' && request.method === 'GET') {
     try { return await handleProxy(request, origin, fetchImpl); }
