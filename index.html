@@ -597,12 +597,50 @@ body.playlistView .plCount{color:#4d6a82;text-shadow:0 1px 3px rgba(255,255,255,
 .plCount,body.playlistView .plCount{color:#3f5871;text-shadow:none}
 /* 我的音乐 heading: uniform solid black, no gradient shine */
 h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:#111;animation:none}
+
+/* ===== V1.9.7 home sky, mini logo, full title, frosted lists ===== */
+/* Home: sky only behind header + 我的音乐, fading to white before playlist rows */
+body.homeView{
+  background-color:#f7fbff;
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,0) 0px,rgba(255,255,255,0) 138px,rgba(255,255,255,.55) 172px,rgba(255,255,255,.94) 198px,#f7fbff 216px,#f7fbff 100%),
+    url("sky-bg.webp");
+  background-size:100% 100%,100% auto;
+  background-position:top center,center -150px;
+  background-repeat:no-repeat,no-repeat;
+  background-attachment:scroll,scroll;
+}
+body.homeView::before{display:none}
+body.homeView #count{color:#2e506e;font-weight:550}
+body.homeView #newPlaylistBtn{color:#0f5fa8}
+/* Mini player: logo mark instead of music-note placeholder when no artwork */
+#miniCover{background-image:url("icon-192.png")!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+#miniCover::after{display:none}
+/* Full player: smaller title, up to 2 lines, never clipped sideways */
+#now{font-size:19px;line-height:1.35;font-weight:720;white-space:normal;word-break:break-all;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  max-width:min(92vw,430px);padding:0 6px}
+#nowArtist{font-size:13.5px;margin-top:5px;max-width:min(92vw,430px)}
+/* Frosted prominent list card over cloud background */
+.songCard{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);border-radius:20px;
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 18px 44px rgba(45,105,175,.20),inset 0 1px 0 rgba(255,255,255,.85);padding:6px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .songCard{background:rgba(255,255,255,.88)}
+}
+/* Home playlist rows: same frosted prominent cards */
+.plist{gap:10px}
+.prow{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);border-radius:20px;
+  backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);
+  box-shadow:0 14px 34px rgba(45,105,175,.16),inset 0 1px 0 rgba(255,255,255,.85);padding:12px}
+.prow:active{background:rgba(255,255,255,.72)}
+.prow .moreBtn{flex:0 0 40px;width:40px;min-width:40px;letter-spacing:-3px;font-size:16px;padding:0;white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.6</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.7</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -750,10 +788,10 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.9.6</div>
+   <div class="aboutVer" id="aboutVersion">V1.9.7</div>
   </div>
-<div class="changelog"><b>V1.9.6 更新说明</b>
- · 外观调整
+<div class="changelog"><b>V1.9.7 更新说明</b>
+ · 主页天空与列表突出
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -767,7 +805,7 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.9.6',BUILD_ID='ano-1.9.6-20261231-1547',BUILD_TIME='2026-12-31 15:47 KST';
+const APP_VERSION='V1.9.7',BUILD_ID='ano-1.9.7-20261231-1556',BUILD_TIME='2026-12-31 15:56 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1264,6 +1302,7 @@ function render(){
   const list=$('list'),head=$('pageHead');list.innerHTML='';head.innerHTML='';
   const q=searchQuery.trim().toLowerCase();
   document.body.classList.toggle('playlistView',!q&&view.type!=='home');
+  document.body.classList.toggle('homeView',!q&&view.type==='home');
   if(q){
     head.innerHTML='<div class="pageHead"><h1>搜索</h1></div>';
     const pls=loadPlaylists().filter(pl=>pl.name.toLowerCase().includes(q));
@@ -1277,7 +1316,7 @@ function render(){
     }
     if(songs.length){
       const lab=document.createElement('div');lab.className='sectionLabel';lab.textContent='歌曲';list.appendChild(lab);
-      const box=document.createElement('div');box.id='songList';box.style.display='flex';box.style.flexDirection='column';box.style.gap='10px';
+      const box=document.createElement('div');box.id='songList';box.className='songCard';box.style.display='flex';box.style.flexDirection='column';box.style.gap='2px';
       const frag=document.createDocumentFragment();
       songs.slice(0,renderLimit).forEach((t,i)=>frag.appendChild(trackRow(t,null,i,songs.map(x=>x.id),'搜索')));
       box.appendChild(frag);
@@ -1328,7 +1367,7 @@ function render(){
       add.onclick=()=>addSongsMenu(pl);list.appendChild(add)}
     return;
   }
-  const box=document.createElement('div');box.style.display='flex';box.style.flexDirection='column';box.style.gap='2px';
+  const box=document.createElement('div');box.className='songCard';box.style.display='flex';box.style.flexDirection='column';box.style.gap='2px';
   const frag=document.createDocumentFragment();
   const ctxIds=songs.map(x=>x.id);
   songs.slice(0,renderLimit).forEach((t,i)=>frag.appendChild(trackRow(t,pl,i,ctxIds,plName)));
