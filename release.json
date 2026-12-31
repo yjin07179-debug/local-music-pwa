@@ -1,11 +1,11 @@
 {
   "app": "阿诺音乐",
-  "version": "V1.9.2",
-  "buildId": "ano-1.9.2-20261231-1501",
-  "buildTime": "2026-12-31 15:01 KST",
+  "version": "V1.9.3",
+  "buildId": "ano-1.9.3-20261231-1506",
+  "buildTime": "2026-12-31 15:06 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "界面还原效果图"
+    "质感提升"
   ]
 }
