@@ -1,7 +1,7 @@
 /* 阿诺音乐 Service Worker — keep in sync with index.html version config */
-const APP_VERSION='V2.1.3';
-const BUILD_ID='ano-2.1.3-20270101-0003';
-const BUILD_TIME='2027-01-01 00:03 KST';
+const APP_VERSION='V2.1.4';
+const BUILD_ID='ano-2.1.4-20270101-0011';
+const BUILD_TIME='2027-01-01 00:11 KST';
 const CACHE='ano-music-'+BUILD_ID;
 const ASSETS=['.','index.html','manifest.webmanifest','icon-v4.svg','logo.png','sky-bg.webp','apple-touch-icon.png','icon-192.png','icon-512.png','release.json','lame.min.js'];
 
