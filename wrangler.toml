@@ -1,0 +1,7 @@
+name = "ano-music-douyin-parse"
+main = "cloudflare-worker/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
