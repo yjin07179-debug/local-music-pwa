@@ -2,6 +2,9 @@
 // POST /parse {url: "<share text or link>"} -> {ok,title,author,audioUrl,videoUrl,cover,proxyAudioUrl,proxyVideoUrl,notice}
 // GET  /proxy?url=<encoded media url>     -> streamed media with CORS (allowlisted CDN hosts only)
 // GET  /health                            -> {ok:true,...}
+// POST /transcribe (raw audio body)       -> {ok,source,model,text,lines:[[sec,text],...]}
+//   Cloudflare Workers AI Whisper; requires [ai] binding="AI" in wrangler.toml
+//   (or AI binding added in dashboard). Without it: 501 ai_binding_missing.
 //
 // Honest scope: this only follows a public share link server-side (the thing a
 // browser cannot do because of CORS / platform checks) and reads the public
@@ -286,7 +289,108 @@ async function handleProxy(request, origin, fetchImpl = fetch) {
   return new Response(upstream.body, { status: 200, headers });
 }
 
-export async function handleRequest(request, fetchImpl = fetch) {
+
+const TRANSCRIBE_MODEL = '@cf/openai/whisper-large-v3-turbo';
+const TRANSCRIBE_MAX_BYTES = 20 * 1024 * 1024;
+const TRANSCRIBE_PROMPT =
+  '这是一段中文歌曲演唱。请逐句转录实际听到的歌词，保留重复歌词，不要翻译、总结或补写。';
+
+/* Clean ASR lines: [[seconds,text],...] sorted, clamped >=0, empty and
+   consecutive-duplicate lines dropped. */
+export function cleanTranscribeLines(raw) {
+  const out = [];
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (!Array.isArray(item)) continue;
+    const t = Number(item[0]);
+    const text = String(item[1] == null ? '' : item[1]).replace(/\s+/g, ' ').trim();
+    if (!Number.isFinite(t) || !text) continue;
+    out.push([Math.max(0, Math.round(t * 100) / 100), text]);
+  }
+  out.sort((a, b) => a[0] - b[0]);
+  return out.filter((line, i) => i === 0 || line[1] !== out[i - 1][1] || line[0] - out[i - 1][0] > 20);
+}
+export function segmentsToLines(segments) {
+  return cleanTranscribeLines(
+    (Array.isArray(segments) ? segments : []).map((seg) => [
+      seg && (seg.start != null ? seg.start : seg.begin),
+      seg && seg.text,
+    ])
+  );
+}
+export function parseVtt(vtt) {
+  const lines = [];
+  const blocks = String(vtt || '').replace(/\r\n/g, '\n').split(/\n\n+/);
+  for (const block of blocks) {
+    const m = block.match(/(\d+):(\d+):(\d+(?:\.\d+)?)\s*-->/);
+    if (!m) continue;
+    const start = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+    const text = block
+      .split('\n')
+      .filter((l) => !l.includes('-->') && !/^\d+$/.test(l.trim()) && !/^WEBVTT/i.test(l.trim()))
+      .join(' ')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+    if (text) lines.push([start, text]);
+  }
+  return cleanTranscribeLines(lines);
+}
+export function transcribeResultToLines(result) {
+  if (!result || typeof result !== 'object') return [];
+  const fromSegments = segmentsToLines(result.segments);
+  if (fromSegments.length) return fromSegments;
+  if (result.vtt) return parseVtt(result.vtt);
+  const text = String(result.text || '').trim();
+  return text ? [[0, text]] : [];
+}
+
+async function handleTranscribe(request, origin, env) {
+  if (!env || !env.AI || typeof env.AI.run !== 'function') {
+    return fail('歌词转化服务未启用（缺少 AI 绑定）。', 501, origin, 'ai_binding_missing');
+  }
+  const ctype = (request.headers.get('content-type') || '').toLowerCase();
+  if (ctype && !ctype.startsWith('audio/') && !ctype.startsWith('video/') &&
+      !ctype.startsWith('application/octet-stream')) {
+    return fail('请上传音频文件。', 400, origin, 'bad_audio_type');
+  }
+  const declared = Number(request.headers.get('content-length') || 0);
+  if (declared > TRANSCRIBE_MAX_BYTES) {
+    return fail('音频超过 20MB，无法转化。', 413, origin, 'audio_too_large');
+  }
+  let bytes;
+  try {
+    bytes = new Uint8Array(await request.arrayBuffer());
+  } catch (e) {
+    return fail('音频读取失败，请重试。', 400, origin, 'bad_audio');
+  }
+  if (!bytes.length) return fail('音频是空的。', 400, origin, 'bad_audio');
+  if (bytes.length > TRANSCRIBE_MAX_BYTES) {
+    return fail('音频超过 20MB，无法转化。', 413, origin, 'audio_too_large');
+  }
+  let result;
+  try {
+    result = await env.AI.run(TRANSCRIBE_MODEL, {
+      audio: [...bytes],
+      task: 'transcribe',
+      language: 'zh',
+      initial_prompt: TRANSCRIBE_PROMPT,
+      vad_filter: false,
+    });
+  } catch (e) {
+    return fail('歌词转化失败：' + String((e && e.message) || e || 'AI 服务异常'), 502, origin, 'transcribe_failed');
+  }
+  const lines = transcribeResultToLines(result);
+  const text = String((result && result.text) || lines.map((l) => l[1]).join('\n')).trim();
+  return json({
+    ok: true,
+    source: 'cloudflare_whisper',
+    model: TRANSCRIBE_MODEL,
+    language: 'zh',
+    text,
+    lines,
+  }, 200, origin);
+}
+
+export async function handleRequest(request, fetchImpl = fetch, env = null) {
   const origin = request.headers.get('origin') || '';
   const url = new URL(request.url);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
@@ -296,6 +400,9 @@ export async function handleRequest(request, fetchImpl = fetch) {
   if (url.pathname === '/proxy' && request.method === 'GET') {
     try { return await handleProxy(request, origin, fetchImpl); }
     catch (e) { return fail('媒体代理失败，请重新解析或保存到相册导入。', 502, origin, 'proxy_failed'); }
+  }
+  if (url.pathname === '/transcribe' && request.method === 'POST') {
+    return handleTranscribe(request, origin, env);
   }
   if (url.pathname === '/parse' && request.method === 'POST') {
     let body;
@@ -314,5 +421,5 @@ export async function handleRequest(request, fetchImpl = fetch) {
 }
 
 export default {
-  fetch(request) { return handleRequest(request); },
+  fetch(request, env) { return handleRequest(request, fetch, env); },
 };
