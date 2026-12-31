@@ -1,11 +1,11 @@
 {
   "app": "阿诺音乐",
-  "version": "V2.2.2",
-  "buildId": "ano-2.2.2-20270101-0143",
-  "buildTime": "2027-01-01 01:43 KST",
+  "version": "V2.2.3",
+  "buildId": "ano-2.2.3-20270101-0149",
+  "buildTime": "2027-01-01 01:49 KST",
   "commit": "发布时填写",
   "icon": "apple-touch-icon.png",
   "changelog": [
-    "歌曲菜单精简"
+    "默认歌单图片晴空万里"
   ]
 }
