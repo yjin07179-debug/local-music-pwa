@@ -585,12 +585,24 @@ body.playlistView .plCount{color:#4d6a82;text-shadow:0 1px 3px rgba(255,255,255,
   background-position:center,top center;
   background-repeat:no-repeat,no-repeat;
 }
+
+/* ===== V1.9.6 visual fixes: deepened logo, no white halo, solid black heading ===== */
+/* Logo: deepen navy/blue, remove white glow, subtle dark definition shadow */
+.logo img,body.playlistView .logo img,#splash .splashBrand img,#authMascot,.aboutHead img,.emptyGuide img{
+  filter:saturate(1.55) contrast(1.3) brightness(.68) drop-shadow(0 1px 2px rgba(8,35,75,.35)) drop-shadow(0 4px 10px rgba(8,45,95,.18))}
+.logoText .cn{background:none;-webkit-background-clip:initial;background-clip:initial;color:#0b2f5e}
+.logoText .en{color:#315f8a}
+/* Playlist title/count: no white outline/halo, blend into sky background */
+.plTitle,body.playlistView .plTitle{color:#17242f;text-shadow:none}
+.plCount,body.playlistView .plCount{color:#3f5871;text-shadow:none}
+/* 我的音乐 heading: uniform solid black, no gradient shine */
+h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:#111;animation:none}
 </style>
 </head>
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.5</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.6</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -738,10 +750,10 @@ body.playlistView .plCount{color:#4d6a82;text-shadow:0 1px 3px rgba(255,255,255,
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.9.5</div>
+   <div class="aboutVer" id="aboutVersion">V1.9.6</div>
   </div>
-<div class="changelog"><b>V1.9.5 更新说明</b>
- · 云彩背景
+<div class="changelog"><b>V1.9.6 更新说明</b>
+ · 外观调整
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -755,7 +767,7 @@ body.playlistView .plCount{color:#4d6a82;text-shadow:0 1px 3px rgba(255,255,255,
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.9.5',BUILD_ID='ano-1.9.5-20261231-1534',BUILD_TIME='2026-12-31 15:34 KST';
+const APP_VERSION='V1.9.6',BUILD_ID='ano-1.9.6-20261231-1547',BUILD_TIME='2026-12-31 15:47 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1123,7 +1135,7 @@ function addSongsMenu(pl){
   openMenu('添加歌曲到「'+pl.name+'」',rest.map(t=>({icon:'＋',label:t.name,fn:()=>{
     const all=loadPlaylists(),x=all.find(y=>y.id===pl.id);
     if(x&&!x.trackIds.includes(t.id)){x.trackIds.push(t.id);savePlaylists(all)}
-    setStatus('已添加到「'+pl.name+'」');render();
+    setStatus('');render();
   }})));
 }
 function trackMenu(t,pl){
@@ -1135,7 +1147,7 @@ function trackMenu(t,pl){
       qInsertNext(playQueue,t.id);setStatus('下一首播放「'+t.name+'」');
     }},
     {icon:'＋',label:'添加到队列',fn:()=>{
-      qAppend(playQueue,t.id);setStatus('已添加到队列「'+t.name+'」');
+      qAppend(playQueue,t.id);setStatus('');
     }},
     {icon:'⇩',label:t.blob?'已下载到本地':'下载到本地',fn:()=>downloadTrackToLocal(t)},
     {icon:isFav?'♥':'♡',label:isFav?'取消收藏':'收藏',fn:()=>toggleFavorite(t)},
@@ -1158,7 +1170,7 @@ setStatus(t.lyrics&&t.lyrics.status==='success'?'歌词转化完成。':'歌词�
       if(!pls.length){openMenu('添加到歌单',[{icon:'＋',label:'新建歌单并添加',fn:()=>createPlaylist(t.id)}]);return}
       openMenu('添加到歌单',pls.map(x=>({icon:'♪',label:x.name,fn:()=>{
         const all=loadPlaylists(),y=all.find(z=>z.id===x.id);
-        if(y&&!y.trackIds.includes(t.id)){y.trackIds.push(t.id);savePlaylists(all);setStatus('已添加到「'+x.name+'」')}
+        if(y&&!y.trackIds.includes(t.id)){y.trackIds.push(t.id);savePlaylists(all);setStatus('')}
         else setStatus('已在「'+x.name+'」里');
         render();
       }})));
@@ -1515,7 +1527,7 @@ $('fileInput').onchange=async e=>{
     try{added.push(await addFile(files[i]))}catch(err){fails.push(err.message||('添加失败：'+files[i].name))}
   }
   if(files.length)await refresh(); /* once, not per file */
-  if(files.length)setStatus((added.length?'已添加 '+added.length+' 首。':'')+(fails.length?'\n'+fails.join('\n'):''));
+  if(files.length)setStatus(fails.length?fails.join('\n'):'');
 };
 
 /* Link extraction */
@@ -1663,7 +1675,7 @@ async function extractLink(){
       );
       stage='保存';
       setStatus('4/4 正在保存…');
-      await refresh();setStatus('已添加「'+track.name+'」'+(track.localOnly?'（保存在本机）':isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
+      await refresh();setStatus(track.localOnly?'云端保存失败，已保存在本机':'');$('linkInput').value='';
       return;
     }
     stage='下载媒体';
@@ -1676,7 +1688,7 @@ async function extractLink(){
         new File([blob],'链接音乐.'+(blob.type.includes('audio')?'mp3':'mp4'),{type:blob.type}),
         {sourceType:'link',sourceUrl:url,candidateTitle,trimEndSeconds:/(^|\.)(douyin|iesdouyin)\.com$/i.test(new URL(url).hostname)?2:0}
       );
-      await refresh();setStatus('已添加「'+track.name+'」'+(track.localOnly?'（保存在本机）':isCloudAccount()?'（云端，自动同步）':''));$('linkInput').value='';
+      await refresh();setStatus(track.localOnly?'云端保存失败，已保存在本机':'');$('linkInput').value='';
       return;
     }
     throw new Error('not media');
