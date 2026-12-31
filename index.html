@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="阿诺音乐">
 <title>阿诺音乐</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-v3.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="icon" href="icon-v4.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <style>
 :root{
   --bg:#eef6fd;--gold:#6aa9d8;--gold-bright:#a8d0f0;--gold-deep:#4a86c4;
@@ -42,8 +42,8 @@ button:active{transform:scale(.96)}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
 .brand{font-size:13px;letter-spacing:.34em;color:var(--gold-deep);font-weight:600}
 .brand small{display:block;letter-spacing:.18em;color:var(--muted);font-weight:400;margin-top:4px;font-size:10px}
-.logo{display:flex;align-items:center;gap:12px}
-.logo img{width:46px;height:46px;border-radius:14px;box-shadow:0 10px 24px rgba(106,169,216,.35),inset 0 1px 0 rgba(255,255,255,.8)}
+.logo{display:flex;align-items:center}
+.logo img{height:52px;width:auto;max-width:58vw;object-fit:contain}
 .logoText{line-height:1.05}
 .logoText .cn{font-size:21px;font-weight:800;letter-spacing:.28em;background:linear-gradient(100deg,#2c5f8a,#6aa9d8 55%,#a8d0f0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .logoText .en{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:9px;letter-spacing:.42em;color:var(--muted);font-weight:600}
@@ -174,7 +174,7 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 /* Auth gate */
 #auth{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(620px 460px at 50% -8%,rgba(106,169,216,.26),transparent 64%),linear-gradient(170deg,#f7fbff,var(--bg) 58%,#dceefb)}
 #auth.hide{display:none}
-#authMascot{width:150px;height:150px;border-radius:36px;margin-bottom:20px;box-shadow:0 24px 54px rgba(106,169,216,.35);animation:bob 2.4s ease-in-out infinite}
+#authMascot{width:min(300px,82vw);height:auto;margin:18px 0 8px}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
 #authDisc{width:132px;height:132px;border-radius:50%;position:relative;margin-bottom:22px;background:radial-gradient(120% 120% at 18% 8%,hsl(205 72% 74%) 0%,transparent 52%),linear-gradient(150deg,#eaf4fd,#bcd9f2 68%);border:1px solid rgba(106,169,216,.4);box-shadow:0 28px 64px rgba(106,169,216,.30),0 0 54px rgba(106,169,216,.22);animation:spinDisc 12s linear infinite}
 #authDisc::before{content:"";position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle,#ffffff 0 26%,rgba(106,169,216,.9) 27% 34%,#dceefb 35%)}
@@ -208,7 +208,7 @@ input[type=range]{filter:drop-shadow(0 0 6px rgba(106,169,216,.45))}
 #updatePrompt button{border:0;border-radius:999px;padding:8px 16px;min-height:44px;font-size:13px;font-weight:700;cursor:pointer}
 #updateApply{background:linear-gradient(145deg,#a8d0f0,#6aa9d8);color:#fff}
 #updateLater{background:transparent;color:#7d9db8}
-#splash .splashBrand img{width:52px;height:52px;border-radius:15px;box-shadow:0 8px 22px rgba(30,64,175,.4)}
+#splash .splashBrand img{width:min(240px,68vw);height:auto}
 
 /* Main page: playlist library (Kugou layout, blue-white iOS) */
 .topbar{margin-bottom:18px}
@@ -253,13 +253,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f7f
 .moreBtn{min-width:44px;min-height:44px}
 
 .emptyGuide{text-align:center;padding:34px 22px 40px;margin-top:14px}
-.emptyGuide img{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 30px rgba(106,169,216,.35)}
+.emptyGuide img{width:min(220px,70%);height:auto}
 .emptyGuide h2{font-size:21px;margin:16px 0 8px}
 .emptyGuide p{color:var(--muted);font-size:14px;line-height:1.75;margin:0 0 20px}
 .bigImport{display:block;width:100%;padding:17px;border-radius:20px;font-size:17px;font-weight:750;color:#fff;background:linear-gradient(120deg,#4a86c4,#6aa9d8);box-shadow:0 14px 28px rgba(74,134,196,.35)}
 .emptyGuide .subBtn{margin-top:12px;color:var(--gold-deep);font-weight:650;font-size:15px}
 .aboutHead{text-align:center;padding:6px 0 14px}
-.aboutHead img{width:84px;height:84px;border-radius:24px;box-shadow:0 16px 34px rgba(106,169,216,.38)}
+.aboutHead img{width:min(260px,78%);height:auto}
 .aboutHead h3{font-size:23px;margin:14px 0 4px;letter-spacing:.14em}
 .aboutVer{color:var(--gold-deep);font-weight:750;font-size:16px}
 .aboutMeta{color:var(--muted);font-size:12.5px;line-height:1.9;margin-top:8px;word-break:break-all}
@@ -353,11 +353,10 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
 <body>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="icon-v3.svg" alt=""><span>阿诺音乐</span></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.0</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V1.9.1</span></div></div>
 </div>
 <div id="auth">
-  <img id="authMascot" src="icon-v3.svg" alt="阿诺音乐">
-  <h2>阿诺音乐</h2>
+  <img id="authMascot" src="logo.png" alt="阿诺音乐">
   <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="authCard glass">
     <input type="text" id="authName" aria-label="用户名" placeholder="用户名" autocomplete="username" autocapitalize="none" autocorrect="off">
@@ -370,7 +369,7 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
   </div>
 </div>
 <header class="topbar">
-  <div class="logo"><img src="icon-v3.svg" alt=""><div class="logoText"><div class="cn">阿诺音乐</div><div class="en">ANO MUSIC</div></div></div>
+  <div class="logo"><img src="logo.png" alt="阿诺音乐 ANO MUSIC"></div>
   <div class="headActions">
     <button class="headBtn" id="searchBtn" aria-label="搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
     <button class="headBtn" id="addBtn" aria-label="添加音乐"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -493,13 +492,12 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
 <div id="aboutWrap" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" style="position:fixed;inset:0;z-index:60;background:rgba(70,110,150,.35);display:none;align-items:flex-end">
  <div class="glass" style="margin:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:86dvh;overflow-y:auto;width:100%">
   <div class="aboutHead">
-   <img src="icon-v3.svg" alt="阿诺音乐">
-   <h3 id="aboutTitle">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V1.9.0</div>
+   <img src="logo.png" alt="阿诺音乐">
+   <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
+   <div class="aboutVer" id="aboutVersion">V1.9.1</div>
   </div>
-<div class="changelog"><b>V1.9.0 更新说明</b>
- · 沉浸式歌单页+黑胶唱片+新Logo
- · 播放队列：下一首播放、添加到队列
+<div class="changelog"><b>V1.9.1 更新说明</b>
+ · Logo换新
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -513,7 +511,7 @@ body.playing .vinyl{animation:spinDisc 14s linear infinite}
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V1.9.0',BUILD_ID='ano-1.9.0-20261231-1414',BUILD_TIME='2026-12-31 14:14 KST';
+const APP_VERSION='V1.9.1',BUILD_ID='ano-1.9.1-20261231-1424',BUILD_TIME='2026-12-31 14:24 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1038,7 +1036,7 @@ function render(){
     list.appendChild(box);
     if(!tracks.length){
       const e=document.createElement('div');e.className='emptyGuide glass';
-      e.innerHTML='<img src="icon-v3.svg" alt=""><h2>还没有音乐</h2><p>把手机或电脑里的音乐、视频导入进来，<br>免费听歌。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button>';
+      e.innerHTML='<img src="logo.png" alt=""><h2>还没有音乐</h2><p>把手机或电脑里的音乐、视频导入进来，<br>免费听歌。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button>';
       list.appendChild(e);
       e.querySelector('#emptyImportBtn').onclick=openSheet;
     }
@@ -1053,7 +1051,7 @@ function render(){
   back.onclick=()=>{view={type:'home'};render()};
   head.appendChild(back);
   if(!songs.length&&!pl){
-    list.innerHTML='<div class="emptyGuide glass"><img src="icon-v3.svg" alt=""><h2>还没有音乐</h2><p>导入本地音乐或视频，提取后存在本机离线听。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button></div>';
+    list.innerHTML='<div class="emptyGuide glass"><img src="logo.png" alt=""><h2>还没有音乐</h2><p>导入本地音乐或视频，提取后存在本机离线听。</p><button class="bigImport" id="emptyImportBtn">导入本地音乐</button></div>';
     list.querySelector('#emptyImportBtn').onclick=openSheet;
     return;
   }
