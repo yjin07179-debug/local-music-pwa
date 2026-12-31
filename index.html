@@ -643,7 +643,7 @@ img{-webkit-user-drag:none}
 body{padding-bottom:calc(128px + env(safe-area-inset-bottom)*0.55)}
 #updatePrompt{bottom:calc(124px + env(safe-area-inset-bottom)*0.55)}
 
-/* ===== V2.1.2 bottom color fix: unified white base + fixed background layer =====
+/* ===== V2.1.3 bottom color fix: unified white base + fixed background layer =====
    iPhone standalone exposes a bottom safe-area strip that the body background
    (100dvh, scroll-attached sky) did not cover, leaving a two-tone band under
    the mini player. Fix per GPT report: html/body share one white bottom
@@ -672,7 +672,7 @@ body.playlistView #appBackground{
   body{height:100vh;max-height:100vh}
   #appBackground{height:100vh}
 }
-/* V2.1.2 bottom band: mini player large blue downward shadow tinted strip below bar.
+/* V2.1.3 bottom band: mini player large blue downward shadow tinted strip below bar.
    Neutral small shadow, background layer extends beyond viewport. */
 #mini{box-shadow:0 4px 14px rgba(30,50,80,.10),inset 0 1px 0 #fff}
 #appBackground{height:calc(100dvh + 120px);bottom:auto}
@@ -690,7 +690,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 <div id="appBackground" aria-hidden="true"></div>
 <div id="splash" role="presentation">
   <div class="slogan"><span class="free">就是免费</span></div>
-  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.2</span></div></div>
+  <div class="splashBrand"><div class="splashBrandRow"><img src="logo.png" alt="阿诺音乐"></div><div class="splashVersion"><i></i><span id="appVersion">V2.1.3</span></div></div>
 </div>
 <div id="auth">
   <img id="authMascot" src="logo.png" alt="阿诺音乐">
@@ -836,10 +836,10 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
   <div class="aboutHead">
    <img src="logo.png" alt="阿诺音乐">
    <h3 id="aboutTitle" class="srOnly" style="position:absolute;left:-9999px">阿诺音乐</h3>
-   <div class="aboutVer" id="aboutVersion">V2.1.2</div>
+   <div class="aboutVer" id="aboutVersion">V2.1.3</div>
   </div>
-<div class="changelog"><b>V2.1.2 更新说明</b>
- · 底部色带
+<div class="changelog"><b>V2.1.3 更新说明</b>
+ · 切歌加速：预取下一首，听过的歌缓存，切歌立即停旧歌
  </div>
   <button id="aboutPrivacy" class="menuBtn"><span>◐</span>隐私说明</button>
   <button id="aboutClose" class="menuBtn" style="justify-content:center">关闭</button>
@@ -853,7 +853,7 @@ document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:fa
 const $=id=>document.getElementById(id);
 const audio=$('audio');
 /* Unified version config: bump APP_VERSION + BUILD_ID + BUILD_TIME together each release, keep sw.js in sync */
-const APP_VERSION='V2.1.2',BUILD_ID='ano-2.1.2-20261231-2350',BUILD_TIME='2026-12-31 23:50 KST';
+const APP_VERSION='V2.1.3',BUILD_ID='ano-2.1.3-20270101-0003',BUILD_TIME='2027-01-01 00:03 KST';
 window.APP_VERSION=APP_VERSION;window.BUILD_ID=BUILD_ID;window.BUILD_TIME=BUILD_TIME;
 const versionEl=$('appVersion');if(versionEl)versionEl.textContent=APP_VERSION;
 let tracks=[],allTracks=[],currentId=null,mode=localStorage.getItem('mode')||'seq',objectUrl=null;
@@ -1076,6 +1076,70 @@ function qSetShuffle(q,on,rand){
 }
 const playQueue={ids:[],pos:-1,order:null};
 let queueSourceName='';
+/* ===== V2.1.3 cloud prefetch + memory LRU cache =====
+   Whole-blob playback kept (iOS signed-URL streaming garbles).
+   Prefetch next queue song after current starts; cache max 3 songs /
+   100MB soft in memory only (never IndexedDB, manual download unchanged).
+   One prefetch at a time; stale prefetch results are discarded. */
+const CLOUD_CACHE_MAX_SONGS=3,CLOUD_CACHE_MAX_BYTES=100*1024*1024;
+const cloudBlobCache=new Map(); /* String(id) -> {blob,size,lastUsed} */
+const cloudBlobInFlight=new Map(); /* String(id) -> Promise<blob> */
+let cloudPrefetchGen=0,cloudPrefetchKey=null;
+function qPeekNextId(q){
+  if(!q.ids.length||q.pos<0)return null;
+  if(mode==='one')return null;
+  const order=qEffectiveOrder(q);
+  return q.ids[order[(q.pos+1)%q.ids.length]];
+}
+function cloudCacheBytes(){let n=0;for(const e of cloudBlobCache.values())n+=e.size;return n}
+function cloudCacheGet(id){
+  const e=cloudBlobCache.get(String(id));if(!e)return null;
+  e.lastUsed=Date.now();return e.blob;
+}
+function cloudCachePut(id,blob){
+  if(!blob||!blob.size||blob.size>CLOUD_CACHE_MAX_BYTES)return false;
+  cloudBlobCache.set(String(id),{blob,size:blob.size,lastUsed:Date.now()});
+  const protect=new Set([String(currentId),String(qPeekNextId(playQueue)),String(id)]);
+  while(cloudBlobCache.size>CLOUD_CACHE_MAX_SONGS||cloudCacheBytes()>CLOUD_CACHE_MAX_BYTES){
+    let victim=null,oldest=Infinity;
+    for(const [k,e] of cloudBlobCache){
+      if(protect.has(k))continue;
+      if(e.lastUsed<oldest){oldest=e.lastUsed;victim=k}
+    }
+    if(victim===null)break; /* only protected entries left */
+    cloudBlobCache.delete(victim);
+  }
+  return cloudBlobCache.has(String(id));
+}
+function fetchCloudBlobCached(t,opts){
+  opts=opts||{};
+  const hit=cloudCacheGet(t.id);if(hit)return Promise.resolve(hit);
+  const key=String(t.id);
+  if(cloudBlobInFlight.has(key))return cloudBlobInFlight.get(key);
+  const job=(async()=>{
+    const blob=await downloadCloudBlob(t);
+    if(!blob||!blob.size)throw new Error('empty cloud file');
+    if(opts.cache!==false&&!opts.isStale?.())cloudCachePut(t.id,blob);
+    return blob;
+  })();
+  cloudBlobInFlight.set(key,job);
+  job.catch(()=>{}).finally(()=>{if(cloudBlobInFlight.get(key)===job)cloudBlobInFlight.delete(key)});
+  return job;
+}
+function prefetchNextCloud(){
+  const gen=++cloudPrefetchGen; /* any older prefetch is now stale */
+  const nid=qPeekNextId(playQueue);
+  if(nid==null||String(nid)===String(currentId))return;
+  const t=tracks.find(x=>x.id===nid);
+  if(!t||t.blob)return; /* local: already instant */
+  if(cloudCacheGet(t.id))return;
+  if(cloudPrefetchKey!==null&&cloudBlobInFlight.has(cloudPrefetchKey))return; /* concurrency 1 */
+  cloudPrefetchKey=String(t.id);
+  fetchCloudBlobCached(t,{isStale:()=>gen!==cloudPrefetchGen})
+    .catch(()=>{})
+    .finally(()=>{if(cloudPrefetchKey===String(t.id))cloudPrefetchKey=null});
+}
+function cancelStalePrefetch(){cloudPrefetchGen++}
 /* Favorites: single source of truth is the 收藏 playlist */
 function favPlaylist(){return loadPlaylists().find(x=>x.name==='收藏'||x.name==='我的收藏')}
 function isFavorite(id){const f=favPlaylist();return !!(f&&f.trackIds.includes(id))}
@@ -1273,7 +1337,7 @@ function trackMenu(t,pl){
   const items=[
     {icon:'▶',label:'下一首播放',fn:()=>{
       if(!currentId||!playQueue.ids.length){play(t.id,{queueIds:[t.id],queueName:''});return}
-      qInsertNext(playQueue,t.id);setStatus('下一首播放「'+t.name+'」');
+      qInsertNext(playQueue,t.id);setStatus('下一首播放「'+t.name+'」');prefetchNextCloud();
     }},
     {icon:'＋',label:'添加到队列',fn:()=>{
       qAppend(playQueue,t.id);setStatus('');
@@ -1992,9 +2056,9 @@ const fail=(code,retryMs)=>({schemaVersion:3,status:'error',type:null,attempts,
 code,nextRetryAt:Date.now()+(retryMs||30*60*1000)});
 if(t.duration&&t.duration>600)return fail('audio_too_long',7*24*60*60*1000);
 return queueTranscribe(async()=>{
-let blob=t.blob||null;
+let blob=t.blob||cloudCacheGet(t.id)||null;
 if(!blob){
-try{blob=await downloadCloudBlob(t)}catch(e){return fail('audio_unavailable')}
+try{blob=await fetchCloudBlobCached(t,{cache:String(t.id)===String(currentId)||String(t.id)===String(qPeekNextId(playQueue))})}catch(e){return fail('audio_unavailable')}
 }
 if(!blob||!blob.size)return fail('audio_unavailable');
 blob=await prepareTranscribeBlob(blob,t.duration);
@@ -2267,7 +2331,7 @@ async function downloadTrackToLocal(t,opts){
   if(!isCloudAccount()){if(!opts.quiet)setStatus('登录云端账号后，可把云端歌曲下载到本地。');return false}
   if(!opts.quiet)setStatus('正在下载「'+t.name+'」到本地…');
   try{
-    const blob=await downloadCloudBlob(t);
+    const blob=await fetchCloudBlobCached(t);
     t.blob=blob;t.localDownloaded=true;
     t.mime=blob.type||t.mime||'';t.size=blob.size||t.size||0;
     await dbPut(t);
@@ -2316,10 +2380,14 @@ async function play(id,opts){
     queueSourceName='全部音乐';
   }
   currentId=id;endTrimFiredFor=null;
+  audio.pause(); /* switch: stop old song immediately, never keep playing it while loading */
+  cancelStalePrefetch();
   let src=null;
-  if(t.blob){
+  const cachedBlob=!t.blob?cloudCacheGet(t.id):null;
+  if(t.blob||cachedBlob){
+    const playBlob=t.blob||cachedBlob;
     if(objectUrl)URL.revokeObjectURL(objectUrl);
-    objectUrl=URL.createObjectURL(t.blob);src=objectUrl;
+    objectUrl=URL.createObjectURL(playBlob);src=objectUrl;
   }else{
     setStatus('正在在线播放「'+t.name+'」…');
     try{
@@ -2327,8 +2395,9 @@ async function play(id,opts){
          Download the whole file to memory and play the blob; signed URL
          streaming is only the fallback. Memory only, not IndexedDB. */
       try{
-        const blob=await downloadCloudBlob(t);
+        const blob=await fetchCloudBlobCached(t);
         if(!blob||!blob.size)throw new Error('empty cloud file');
+        cloudCachePut(t.id,blob); /* current song stays cached for instant switch-back */
         if(objectUrl)URL.revokeObjectURL(objectUrl);
         objectUrl=URL.createObjectURL(new Blob([blob],{type:blob.type||'audio/mpeg'}));src=objectUrl;
       }catch(e){
@@ -2345,6 +2414,7 @@ async function play(id,opts){
   }
   audio.src=src;$('now').textContent=t.name;$('nowArtist').textContent=artistOf(t);$('miniName').textContent=t.name;$('miniArtist').textContent=artistOf(t);setCover(t.name,t);syncFavButtons();syncMiniProgress();renderLyrics(t,0);enrich(t);
   audio.play().catch(()=>setStatus('点播放键开始'));
+  prefetchNextCloud(); /* background whole-blob prefetch of next queue song */
   if('mediaSession' in navigator){
     navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:'阿诺音乐',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'},{src:new URL('logo.png',location.href).href,sizes:'1092x339',type:'image/png'}]});
     navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));
@@ -3262,7 +3332,7 @@ $('privacyClose').onclick=()=>{$('privacyWrap').style.display='none'};
 $('privacyWrap').addEventListener('click',e=>{if(e.target===$('privacyWrap'))$('privacyWrap').style.display='none'});
 window.__ano={storageError,buildBackupBlob,validateBackup,restoreBackup,exportBackup,sha256Hex,crc32,recoverRestore,deleteAccountData,clearStaging,
   dbAll,dbPut,dbDel,addFile,extractMp3,trackEndTrim,effectiveDuration,checkEndTrim,DOUYIN_END_TRIM,refresh,stripDouyinSuffix,cleanName,loadPlaylists,savePlaylists,normalizeAccount,setActiveAccount,logout,dataDiagnostics,enterApp,
-  syncNow,enterCloud,cloudWrite,downloadCloudBlob,uploadCloudBlob,scheduleCloudSync,isCloudAccount,downloadTrackToLocal,downloadAllToLocal,persistAddedTrack,exceedsCloudLimit,isCloudSizeError,CLOUD_MAX_BYTES,
+  syncNow,enterCloud,cloudWrite,downloadCloudBlob,cloudCacheGet,cloudCachePut,cloudCacheBytes,fetchCloudBlobCached,prefetchNextCloud,qPeekNextId,CLOUD_CACHE_MAX_SONGS,CLOUD_CACHE_MAX_BYTES,uploadCloudBlob,scheduleCloudSync,isCloudAccount,downloadTrackToLocal,downloadAllToLocal,persistAddedTrack,exceedsCloudLimit,isCloudSizeError,CLOUD_MAX_BYTES,
   get cloudUser(){return cloudUser},get supabaseClient(){return supabaseClient},
   get tracks(){return tracks},get allTracks(){return allTracks},
   get currentAccount(){return currentAccount}};
